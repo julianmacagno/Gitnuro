@@ -1,6 +1,7 @@
 package com.jetpackduba.gitnuro.domain.usecases
 
 import com.jetpackduba.gitnuro.common.TabScope
+import com.jetpackduba.gitnuro.common.printLog
 import com.jetpackduba.gitnuro.domain.UseCaseExecutor
 import com.jetpackduba.gitnuro.domain.interfaces.IFetchAllRemotesGitAction
 import com.jetpackduba.gitnuro.domain.models.RepositorySelectionState
@@ -11,6 +12,8 @@ import com.jetpackduba.gitnuro.domain.services.GlobalSettingsService
 import kotlinx.coroutines.flow.first
 import javax.inject.Inject
 
+private const val TAG = "AutoFetchAllUseCase"
+
 @TabScope
 class AutoFetchAllUseCase @Inject constructor(
     private val globalSettingsService: GlobalSettingsService,
@@ -20,9 +23,17 @@ class AutoFetchAllUseCase @Inject constructor(
     private val useCaseExecutor: UseCaseExecutor,
 ) {
     suspend operator fun invoke() {
-        if (repositoryDataRepository.repositorySelectionState.value !is RepositorySelectionState.Open) return
-        if (repositoryStateRepository.currentTask.value != null) return
-        if (!globalSettingsService.autoFetchAll.first()) return
+        val selectionState = repositoryDataRepository.repositorySelectionState.value
+        val currentTask = repositoryStateRepository.currentTask.value
+
+        when {
+            selectionState !is RepositorySelectionState.Open -> return skip("repository is not open ($selectionState)")
+            currentTask != null -> return skip("foreground task running ($currentTask)")
+            repositoryStateRepository.isBackgroundTaskRunning.value -> return skip("another background task is running")
+            !globalSettingsService.autoFetchAll.first() -> return skip("setting is disabled")
+        }
+
+        printLog(TAG, "Starting auto fetch")
 
         useCaseExecutor.executeLaunch(
             taskType = TaskType.Fetch,
@@ -33,4 +44,6 @@ class AutoFetchAllUseCase @Inject constructor(
             fetchAllGitAction(repositoryPath, null)
         }
     }
+
+    private fun skip(reason: String) = printLog(TAG, "Auto fetch skipped: $reason")
 }
