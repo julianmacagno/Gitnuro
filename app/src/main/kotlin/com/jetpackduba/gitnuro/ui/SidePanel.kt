@@ -467,6 +467,18 @@ private fun Branch(
             onClick = onBranchClicked,
             onDoubleClick = onBranchDoubleClicked,
         ) {
+            val behindCount = branch.trackingBranch?.behindCount ?: 0
+
+            if (behindCount > 0) {
+                Text(
+                    text = "↓$behindCount",
+                    color = MaterialTheme.colors.onBackgroundSecondary,
+                    style = MaterialTheme.typography.caption,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.padding(horizontal = 4.dp),
+                )
+            }
+
             if (isCurrentBranch) {
                 Text(
                     text = stringResource(Res.string.side_pane_local_branches_current_branch_label),
