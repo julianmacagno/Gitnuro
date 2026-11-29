@@ -161,13 +161,21 @@ object Installer {
         copyJar(jar)
         copyResource("icon.ico", icon)
 
+        // Values travel as environment variables: Java doesn't escape quotes in Windows command lines, so paths and
+        // the quoted jar in Arguments would be mangled if they were part of the -Command text.
         exec(
             "powershell", "-NoProfile", "-Command",
-            "\$s = (New-Object -ComObject WScript.Shell).CreateShortcut('${windowsShortcut()}'); " +
-                "\$s.TargetPath = '$javaBin'; " +
-                "\$s.Arguments = '$jvmFlags -jar \"$jar\"'; " +
-                "\$s.IconLocation = '$icon'; " +
+            "\$s = (New-Object -ComObject WScript.Shell).CreateShortcut(\$env:GITIA_LNK); " +
+                "\$s.TargetPath = \$env:GITIA_JAVA; " +
+                "\$s.Arguments = \$env:GITIA_ARGS; " +
+                "\$s.IconLocation = \$env:GITIA_ICON + ',0'; " +
                 "\$s.Save()",
+            env = mapOf(
+                "GITIA_LNK" to windowsShortcut().toString(),
+                "GITIA_JAVA" to javaBin.toString(),
+                "GITIA_ARGS" to "$jvmFlags -jar \"$jar\"",
+                "GITIA_ICON" to icon.toString(),
+            ),
         )
 
         mapOf(
@@ -176,7 +184,8 @@ object Installer {
             "DisplayIcon" to icon.toString(),
             "UninstallString" to "\"$javaBin\" -jar \"$jar\" --uninstall",
         ).forEach { (name, value) ->
-            exec("reg", "add", WINDOWS_UNINSTALL_KEY, "/v", name, "/d", value, "/f")
+            // reg.exe needs the embedded quotes of UninstallString escaped, Java leaves them as they are
+            exec("reg", "add", WINDOWS_UNINSTALL_KEY, "/v", name, "/d", value.replace("\"", "\\\""), "/f")
         }
     }
 
@@ -226,8 +235,10 @@ object Installer {
         target.setPosixFilePermissions(PosixFilePermissions.fromString(permission))
     }
 
-    private fun exec(vararg command: String) {
-        val exitCode = ProcessBuilder(*command).inheritIO().start().waitFor()
+    private fun exec(vararg command: String, env: Map<String, String> = emptyMap()) {
+        val builder = ProcessBuilder(*command).inheritIO()
+        builder.environment().putAll(env)
+        val exitCode = builder.start().waitFor()
 
         check(exitCode == 0) { "${command.first()} failed with exit code $exitCode" }
     }
