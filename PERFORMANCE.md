@@ -68,3 +68,21 @@ The open time does not change (that scan ran on another thread), the CPU does:
 | CPU, quick run (45 opens) | 28.7 s | **27.6 s** |
 | CPU, full run | 69.1 s | 68.5 s |
 | open, quick (median of 2 × 45) | 144 ms | 142 ms |
+
+## 4. Saving a file no longer rebuilds the log
+
+**Problem.** Any change in the working tree (saving a file in the editor) refreshed the status, the repository state and
+the whole log: branches, tags, remotes, stashes and the graph of 2,000 commits, though no commit or ref changed. The log
+only depended on it to know whether there are uncommitted changes.
+
+**Change.** Working tree changes refresh the status and the repository state; since change 1, the log is rebuilt only
+when the new status changes whether there are uncommitted changes. Changes inside `.git` (commits, refs, the index) still
+refresh everything.
+
+Measured by editing a tracked file of a 3,700-file repository 30 times, every 1.6 s, with the tab open (process CPU
+during the edits, 2 runs each):
+
+| | before | after |
+| --- | ---: | ---: |
+| CPU for 30 edits | 5.51 / 5.59 s | **4.56 / 4.59 s** |
+| CPU per edit | ~185 ms | **~153 ms** |

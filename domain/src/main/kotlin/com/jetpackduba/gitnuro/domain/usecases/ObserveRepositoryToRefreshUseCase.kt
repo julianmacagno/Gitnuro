@@ -80,7 +80,9 @@ class ObserveRepositoryToRefreshUseCase @Inject constructor(
                                     if (hasGitDirChanged) {
                                         refreshDataUseCase(DataToRefresh.ALL)
                                     } else {
-                                        refreshDataUseCase(DataToRefresh.STATUS, DataToRefresh.LOG, DataToRefresh.REPO_STATE)
+                                        // No LOG: the commits didn't change, and RefreshDataUseCase rebuilds the log if the new
+                                        // status changes whether there are uncommitted changes
+                                        refreshDataUseCase(DataToRefresh.STATUS, DataToRefresh.REPO_STATE)
                                     }
                                 } else {
                                     printDebug(TAG, "Ignoring detected changes because the time diff since last change is too short or currently running other tasks")
