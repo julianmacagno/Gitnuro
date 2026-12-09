@@ -256,6 +256,8 @@
     <string name="settings_proxy_proxy_authentication_description">Utilitza les teves credencials per identificar-te davant el servidor proxy</string>
     <string name="settings_proxy_login_title">Usuari</string>
     <string name="settings_proxy_password_title">Contrasenya</string>
+    <string name="settings_remote_actions_auto_fetch_all_title">Fer fetch de tots els remots automàticament</string>
+    <string name="settings_remote_actions_auto_fetch_all_description">Fa fetch en segon pla quan la finestra rep el focus o canvies de pestanya. Mai fa pull ni merge</string>
     <string name="settings_remote_actions_pull_with_rebase_title">Pull amb rebase per defecte</string>
     <string name="settings_remote_actions_pull_with_rebase_description">Fer rebase dels canvis en lloc de merge quan es fa pull</string>
     <string name="settings_remote_actions_force_push_with_lease_title">Force push amb lease</string>

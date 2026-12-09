@@ -25,7 +25,7 @@
     <string name="home_button_source_code">Código fuente</string>
     <string name="home_button_report_bug">Reportar un problema</string>
     <string name="home_button_additional_information">Información adicional</string>
-    <string name="home_button_settings">Configuración</string>
+    <string name="home_button_settings">Ajustes</string>
 
     <string name="home_recent_repositories_search_label">Búsqueda de repositorios recientes</string>
     <string name="home_recent_repositories_list_empty">¡No hay nada que ver aquí! Abre un repositorio primero</string>
@@ -54,8 +54,8 @@
     <string name="menu_terminal_tooltip">Abrir una terminal en la ruta del repositorio</string>
     <string name="menu_actions">Acciones</string>
     <string name="menu_actions_tooltip">Acciones adicionales</string>
-    <string name="menu_settings">Configuración</string>
-    <string name="menu_settings_tooltip">Configuración de GitIA</string>
+    <string name="menu_settings">Ajustes</string>
+    <string name="menu_settings_tooltip">Ajustes de GitIA</string>
 
     <string name="rebase_interactive_view_title">Rebase interactivo</string>
     <string name="rebase_interactive_view_button_complete_rebase">Completar rebase</string>
@@ -182,7 +182,7 @@
     <string name="tag_context_menu_delete_tag">Eliminar tag</string>
 
     <!-- Settings -->
-    <string name="settings_title">Configuración</string>
+    <string name="settings_title">Ajustes</string>
     <string name="settings_environment_default_clone_directory_title">Directorio de clonado por defecto</string>
     <string name="settings_environment_default_clone_directory_description">Directorio que se usará por defecto al clonar un repositorio</string>
     <string name="settings_section_user_interface">Interfaz de usuario</string>
@@ -256,6 +256,8 @@
     <string name="settings_proxy_proxy_authentication_description">Usa tus credenciales para identificarte ante el servidor proxy</string>
     <string name="settings_proxy_login_title">Usuario</string>
     <string name="settings_proxy_password_title">Contraseña</string>
+    <string name="settings_remote_actions_auto_fetch_all_title">Hacer fetch de todos los remotos automáticamente</string>
+    <string name="settings_remote_actions_auto_fetch_all_description">Hace fetch en segundo plano cuando la ventana recibe el foco o cambias de pestaña. Nunca hace pull ni merge</string>
     <string name="settings_remote_actions_pull_with_rebase_title">Pull con rebase por defecto</string>
     <string name="settings_remote_actions_pull_with_rebase_description">Hacer rebase de los cambios en lugar de merge al hacer pull</string>
     <string name="settings_remote_actions_force_push_with_lease_title">Force push con lease</string>
@@ -314,8 +316,8 @@
     <string name="app_info_open_source_projects">GitIA ha sido posible gracias a los siguientes proyectos de código abierto:</string>
 
     <!-- Author dialog -->
-    <string name="author_dialog_global_settings">Configuración global</string>
-    <string name="author_dialog_repository_settings">Configuración del repositorio</string>
+    <string name="author_dialog_global_settings">Ajustes globales</string>
+    <string name="author_dialog_repository_settings">Ajustes del repositorio</string>
     <string name="author_dialog_name">Nombre</string>
     <string name="author_dialog_email">Correo</string>
     <string name="author_dialog_override_global_values">Los valores a nivel de repositorio sobrescribirán los valores globales</string>

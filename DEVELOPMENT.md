@@ -98,8 +98,8 @@ it shows is `AppConstants.APP_VERSION`.
 
 The app is translated to English (`composeResources/values`), Spanish (`values-es`) and Catalan (`values-ca`). Every
 string added or changed in `values/strings.xml` must be added or changed in the other two in the same commit, keeping
-the same `%1$s` placeholders. Spanish is neutral Spanish: no voseo or regional words ("archivo", not "fichero";
-"Configuración", not "Ajustes"). Catalan uses infinitives for actions ("Eliminar fitxer").
+the same `%1$s` placeholders. Spanish is neutral Spanish: no voseo or regional words.
+Git terms stay in English ("Hacer stage de 3 archivos"). Catalan uses infinitives for actions ("Eliminar fitxer").
 
 ## Keeping up with upstream
 

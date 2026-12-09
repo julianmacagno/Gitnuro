@@ -361,8 +361,8 @@ private fun RemoteActions(settingsViewState: SettingsViewState, onAction: (Setti
     val autoFetchAll = settingsViewState.autoFetchAll
 
     SettingToggle(
-        title = "Fetch all remotes automatically",
-        subtitle = "Background fetch on window focus or tab change, every 10 minutes at most. Never pulls or merges",
+        title = stringResource(Res.string.settings_remote_actions_auto_fetch_all_title),
+        subtitle = stringResource(Res.string.settings_remote_actions_auto_fetch_all_description),
         value = autoFetchAll,
         onValueChanged = { value ->
             onAction(SettingsAction.SetConfig(GlobalConfig.AutoFetchAll(value)))
