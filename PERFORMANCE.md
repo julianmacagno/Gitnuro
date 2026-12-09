@@ -51,3 +51,20 @@ is logged instead of thrown.
 | update checks, full run (9 repositories) | 19 | **1** |
 | open, quick (median of 2 × 45) | 144 ms | 139 ms |
 | CPU, quick run | 30.4 s | 29.4 s |
+
+## 3. The file watcher reuses the tab's status
+
+**Problem.** When a tab opens, `ObserveRepositoryToRefreshUseCase` read a full `git status` of its own, only to know which
+folders are ignored and must not be watched. That is a third scan of the whole working tree on every open, next to the
+changes panel's.
+
+**Change.** It waits for the status the tab reads when it opens (`RepositoryDataRepository.status`), which already has
+the ignored files. New folders found later are still checked with a status limited to them.
+
+The open time does not change (that scan ran on another thread), the CPU does:
+
+| | before | after |
+| --- | ---: | ---: |
+| CPU, quick run (45 opens) | 28.7 s | **27.6 s** |
+| CPU, full run | 69.1 s | 68.5 s |
+| open, quick (median of 2 × 45) | 144 ms | 142 ms |

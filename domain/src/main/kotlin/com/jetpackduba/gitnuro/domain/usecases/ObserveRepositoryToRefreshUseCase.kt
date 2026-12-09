@@ -10,7 +10,9 @@ import com.jetpackduba.gitnuro.domain.errors.okOrNull
 import com.jetpackduba.gitnuro.domain.interfaces.IFileChangesWatcher
 import com.jetpackduba.gitnuro.domain.interfaces.IGetStatusGitAction
 import com.jetpackduba.gitnuro.domain.models.WatcherEvent
+import com.jetpackduba.gitnuro.domain.repositories.DataState
 import com.jetpackduba.gitnuro.domain.repositories.RepositoryDataRepository
+import com.jetpackduba.gitnuro.domain.repositories.dataOrNull
 import com.jetpackduba.gitnuro.domain.repositories.RepositoryStateRepository
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -97,7 +99,8 @@ class ObserveRepositoryToRefreshUseCase @Inject constructor(
             fileChangesWatcher.addPathToWatch("$repositoryPath${systemSeparator}refs", true)
             fileChangesWatcher.addPathToWatch("$repositoryPath${systemSeparator}modules", true)
 
-            val status = getStatusGitAction(repositoryPath).okOrNull()
+            // The status the tab reads when it opens, instead of a third full scan of the working tree just for the ignored files
+            val status = repositoryDataRepository.status.first { it !is DataState.Loading }.dataOrNull()
 
             val worktreeDirFile = File(worktreeDir)
 
