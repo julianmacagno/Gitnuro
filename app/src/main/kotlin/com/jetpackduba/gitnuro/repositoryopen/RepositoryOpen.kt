@@ -110,6 +110,11 @@ fun RepositoryOpenPage(
                         true
                     }
 
+                    it.matchesBinding(KeybindingOption.FIND) -> {
+                        repositoryOpenViewModel.openSearch(isDiffShown)
+                        true
+                    }
+
                     else -> false
                 }
 

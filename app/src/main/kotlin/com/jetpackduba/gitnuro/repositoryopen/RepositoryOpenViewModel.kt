@@ -210,6 +210,13 @@ class RepositoryOpenViewModel @Inject constructor(
     val requestTabFocusFlow: SharedFlow<Unit>
         field = MutableSharedFlow<Unit>()
 
+    val openSearchFlow: SharedFlow<CloseableView>
+        field = MutableSharedFlow<CloseableView>()
+
+    fun openSearch(isDiffShown: Boolean) = viewModelScope.launch {
+        openSearchFlow.emit(if (isDiffShown) CloseableView.DIFF_SEARCH else CloseableView.LOG_SEARCH)
+    }
+
     val diffSelected: StateFlow<DiffSelected?>
         field = MutableStateFlow<DiffSelected?>(null)
 
@@ -444,6 +451,7 @@ class RepositoryOpenViewModel @Inject constructor(
                 }
 
                 CloseableView.DIFF -> {}
+                CloseableView.DIFF_SEARCH -> {}
 
                 CloseableView.COMMIT_CHANGES_SEARCH -> commitChangesViewModelExtender.searchFilterToggled(false)
                 CloseableView.BLAME -> {}

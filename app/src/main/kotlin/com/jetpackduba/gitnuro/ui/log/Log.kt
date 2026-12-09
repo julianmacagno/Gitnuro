@@ -51,6 +51,7 @@ import com.jetpackduba.gitnuro.common.printLog
 import com.jetpackduba.gitnuro.domain.BranchesConstants.LOCAL_PREFIX_LENGTH
 import com.jetpackduba.gitnuro.domain.models.*
 import com.jetpackduba.gitnuro.domain.models.ui.SelectedItem
+import com.jetpackduba.gitnuro.domain.repositories.CloseableView
 import com.jetpackduba.gitnuro.extensions.*
 import com.jetpackduba.gitnuro.keybindings.KeybindingOption
 import com.jetpackduba.gitnuro.keybindings.matchesBinding
@@ -61,6 +62,7 @@ import com.jetpackduba.gitnuro.repositoryopen.RepositoryOpenViewModel
 import com.jetpackduba.gitnuro.theme.*
 import com.jetpackduba.gitnuro.ui.components.AvatarImage
 import com.jetpackduba.gitnuro.ui.components.ScrollableLazyColumn
+import com.jetpackduba.gitnuro.ui.components.SearchBar
 import com.jetpackduba.gitnuro.ui.components.tooltip.InstantTooltip
 import com.jetpackduba.gitnuro.ui.components.tooltip.InstantTooltipPosition
 import com.jetpackduba.gitnuro.ui.context_menu.*
@@ -119,6 +121,19 @@ fun Log(
     val logStatus = logStatusState.value
     val verticalScrollState by viewModel.verticalListState.collectAsState()
     var graphPadding by remember(viewModel) { mutableStateOf(viewModel.graphPadding) }
+    var searchFocusRequestKey by remember { mutableStateOf(0) }
+
+    LaunchedEffect(viewModel) {
+        viewModel.openSearchFlow.collect {
+            if (it == CloseableView.LOG_SEARCH) {
+                if (viewModel.logSearchFilterResults.value is LogSearch.NotSearching) {
+                    viewModel.onAction(LogAction.SearchValueChange(""))
+                }
+
+                searchFocusRequestKey++
+            }
+        }
+    }
 
     LaunchedEffect(verticalScrollState, logStatus.commitList) {
         launch {
@@ -165,6 +180,7 @@ fun Log(
                     logViewModel = viewModel,
                     searchFilterResults = it,
                     searchFocused = { viewModel.addSearchToCloseableView() },
+                    focusRequestKey = searchFocusRequestKey,
                 )
             }
         )
@@ -393,100 +409,26 @@ fun SearchFilter(
     logViewModel: RepositoryOpenViewModel,
     searchFilterResults: LogSearch.SearchResults,
     searchFocused: () -> Unit,
+    focusRequestKey: Int,
 ) {
     val scope = rememberCoroutineScope()
     var searchFilterText by remember { mutableStateOf(logViewModel.savedSearchFilter) }
-    val textFieldFocusRequester = remember { FocusRequester() }
 
-    LaunchedEffect(Unit) {
-        textFieldFocusRequester.requestFocus()
-    }
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(56.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        TextField(
-            value = searchFilterText,
-            onValueChange = {
-                searchFilterText = it
-                scope.launch {
-                    logViewModel.onSearchValueChanged(it)
-                }
-            },
-            maxLines = 1,
-            modifier = Modifier
-                .fillMaxSize()
-                .focusRequester(textFieldFocusRequester)
-                .onFocusChanged {
-                    if (it.isFocused) {
-                        searchFocused()
-                    }
-                }
-                .onPreviewKeyEvent { keyEvent ->
-                    when {
-                        keyEvent.matchesBinding(KeybindingOption.SIMPLE_ACCEPT) -> {
-                            scope.launch {
-                                logViewModel.selectNextFilterCommit()
-                            }
-                            true
-                        }
-
-                        else -> false
-                    }
-                },
-            label = {
-                Text("Search by message, author name or commit ID")
-            },
-            colors = textFieldColors(),
-            textStyle = MaterialTheme.typography.body1,
-            trailingIcon = {
-                Row(
-                    modifier = Modifier
-                        .fillMaxHeight(),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    if (searchFilterText.isNotEmpty()) {
-                        Text(
-                            "${searchFilterResults.index}/${searchFilterResults.totalCount}",
-                            color = MaterialTheme.colors.onBackgroundSecondary,
-                        )
-                    }
-
-                    IconButton(
-                        modifier = Modifier
-                            .handOnHover(),
-                        onClick = {
-                            scope.launch { logViewModel.selectPreviousFilterCommit() }
-                        }
-                    ) {
-                        Icon(painterResource(Res.drawable.arrow_up), contentDescription = null)
-                    }
-
-                    IconButton(
-                        modifier = Modifier
-                            .handOnHover(),
-                        onClick = {
-                            scope.launch { logViewModel.selectNextFilterCommit() }
-                        }
-                    ) {
-                        Icon(painterResource(Res.drawable.expand_more), contentDescription = null)
-                    }
-
-                    IconButton(
-                        modifier = Modifier
-                            .handOnHover()
-                            .padding(end = 4.dp),
-                        onClick = { logViewModel.closeSearch() }
-                    ) {
-                        Icon(painterResource(Res.drawable.close), contentDescription = null)
-                    }
-                }
-            }
-        )
-    }
+    SearchBar(
+        text = searchFilterText,
+        onTextChange = {
+            searchFilterText = it
+            logViewModel.onSearchValueChanged(it)
+        },
+        label = "Search by message, author name or commit ID",
+        index = searchFilterResults.index,
+        totalCount = searchFilterResults.totalCount,
+        onPrevious = { scope.launch { logViewModel.selectPreviousFilterCommit() } },
+        onNext = { scope.launch { logViewModel.selectNextFilterCommit() } },
+        onClose = { logViewModel.closeSearch() },
+        onFocused = searchFocused,
+        focusRequestKey = focusRequestKey,
+    )
 }
 
 @OptIn(ExperimentalComposeUiApi::class)
