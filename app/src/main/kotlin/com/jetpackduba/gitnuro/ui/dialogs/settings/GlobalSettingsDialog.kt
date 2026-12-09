@@ -508,6 +508,13 @@ private fun Layout(settingsViewState: SettingsViewState, onAction: (SettingsActi
             onAction(SettingsAction.SetConfig(GlobalConfig.ShowDiffWithLog(value)))
         }
     )
+
+    SettingIntInput(
+        title = stringResource(Res.string.settings_layout_diff_context_lines_title),
+        subtitle = stringResource(Res.string.settings_layout_diff_context_lines_description),
+        value = settingsViewState.diffContextLines,
+        onValueChanged = { onAction(SettingsAction.SetConfig(GlobalConfig.DiffContextLines(it.coerceIn(0, 100)))) },
+    )
 }
 
 @Composable

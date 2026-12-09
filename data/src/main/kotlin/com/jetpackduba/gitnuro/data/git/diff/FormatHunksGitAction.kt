@@ -13,8 +13,6 @@ import javax.inject.Inject
 import kotlin.math.max
 import kotlin.math.min
 
-private const val CONTEXT_LINES = 3
-
 /**
  * Generator of [com.jetpackduba.gitnuro.domain.models.Hunk] lists from [DiffEntry]
  */
@@ -24,9 +22,10 @@ class FormatHunksGitAction @Inject constructor() : IFormatHunksGitAction {
         rawOld: RawText,
         rawNew: RawText,
         isDisplayFullFile: Boolean,
+        contextLines: Int,
     ): List<Hunk> {
         return if (fileHeader.patchType == PatchType.UNIFIED)
-            format(fileHeader.toEditList(), rawOld, rawNew, isDisplayFullFile)
+            format(fileHeader.toEditList(), rawOld, rawNew, isDisplayFullFile, contextLines)
         else
             emptyList()
     }
@@ -36,6 +35,7 @@ class FormatHunksGitAction @Inject constructor() : IFormatHunksGitAction {
         oldRawText: RawText,
         newRawText: RawText,
         isDisplayFullFile: Boolean,
+        contextLines: Int,
     ): List<Hunk> {
         var curIdx = 0
         val hunksList = mutableListOf<Hunk>()
@@ -45,7 +45,7 @@ class FormatHunksGitAction @Inject constructor() : IFormatHunksGitAction {
             val endIdx: Int = if (isDisplayFullFile)
                 edits.lastIndex
             else
-                findCombinedEnd(edits, curIdx)
+                findCombinedEnd(edits, curIdx, contextLines)
 
             val endEdit = edits[endIdx]
 
@@ -60,10 +60,10 @@ class FormatHunksGitAction @Inject constructor() : IFormatHunksGitAction {
                 oldEndLine = oldRawText.size()
                 newEndLine = newRawText.size()
             } else {
-                oldCurrentLine = max(0, curEdit.beginA - CONTEXT_LINES)
-                newCurrentLine = max(0, curEdit.beginB - CONTEXT_LINES)
-                oldEndLine = min(oldRawText.size(), endEdit.endA + CONTEXT_LINES)
-                newEndLine = min(newRawText.size(), endEdit.endB + CONTEXT_LINES)
+                oldCurrentLine = max(0, curEdit.beginA - contextLines)
+                newCurrentLine = max(0, curEdit.beginB - contextLines)
+                oldEndLine = min(oldRawText.size(), endEdit.endA + contextLines)
+                newEndLine = min(newRawText.size(), endEdit.endB + contextLines)
             }
 
             val headerText = createHunkHeader(oldCurrentLine, oldEndLine, newCurrentLine, newEndLine)
@@ -128,22 +128,22 @@ class FormatHunksGitAction @Inject constructor() : IFormatHunksGitAction {
         }
     }
 
-    private fun findCombinedEnd(edits: List<Edit>, i: Int): Int {
+    private fun findCombinedEnd(edits: List<Edit>, i: Int, contextLines: Int): Int {
         var end = i + 1
 
         while (
             end < edits.size &&
-            (combineA(edits, end) || combineB(edits, end))
+            (combineA(edits, end, contextLines) || combineB(edits, end, contextLines))
         ) end++
         return end - 1
     }
 
-    private fun combineA(e: List<Edit>, i: Int): Boolean {
-        return e[i].beginA - e[i - 1].endA <= 2 * CONTEXT_LINES
+    private fun combineA(e: List<Edit>, i: Int, contextLines: Int): Boolean {
+        return e[i].beginA - e[i - 1].endA <= 2 * contextLines
     }
 
-    private fun combineB(e: List<Edit>, i: Int): Boolean {
-        return e[i].beginB - e[i - 1].endB <= 2 * CONTEXT_LINES
+    private fun combineB(e: List<Edit>, i: Int, contextLines: Int): Boolean {
+        return e[i].beginB - e[i - 1].endB <= 2 * contextLines
     }
 
     private fun end(edit: Edit, a: Int, b: Int): Boolean {

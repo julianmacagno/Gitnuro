@@ -34,6 +34,7 @@ class GlobalSettingsService @Inject constructor(
     val swapStatusPanes: Flow<Boolean> get() = globalSettingsRepository.swapStatusPanes.defaultIfNull { DEFAULT_SWAP_STATUS_PANES }
     val showChangesAsTree: Flow<Boolean> get() = globalSettingsRepository.showChangesAsTree.defaultIfNull { DEFAULT_SHOW_CHANGES_AS_TREE }
     val diffDisplayFullFile: Flow<Boolean> get() = globalSettingsRepository.diffDisplayFullFile.defaultIfNull { DEFAULT_DIFF_DISPLAY_FULL_FILE }
+    val diffContextLines: Flow<Int> get() = globalSettingsRepository.diffContextLines.defaultIfNull { DEFAULT_DIFF_CONTEXT_LINES }
     val diffTextViewType: Flow<DiffTextViewType> get() = globalSettingsRepository.diffTextViewType.defaultIfNull { DEFAULT_DIFF_TEXT_VIEW_TYPE }
     val pullWithRebase: Flow<Boolean> get() = globalSettingsRepository.pullWithRebase.defaultIfNull { DEFAULT_PULL_WITH_REBASE }
     val pushWithLease: Flow<Boolean> get() = globalSettingsRepository.pushWithLease.defaultIfNull { DEFAULT_PUSH_WITH_LEASE }
@@ -67,6 +68,7 @@ class GlobalSettingsService @Inject constructor(
         const val DEFAULT_SWAP_STATUS_PANES = true
         const val DEFAULT_SHOW_CHANGES_AS_TREE = false
         const val DEFAULT_DIFF_DISPLAY_FULL_FILE = false
+        const val DEFAULT_DIFF_CONTEXT_LINES = 3
         val DEFAULT_DIFF_TEXT_VIEW_TYPE = DiffTextViewType.Unified
         const val DEFAULT_PULL_WITH_REBASE = false
         const val DEFAULT_PUSH_WITH_LEASE = true

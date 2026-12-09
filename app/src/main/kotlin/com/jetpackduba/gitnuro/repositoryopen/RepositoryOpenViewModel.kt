@@ -987,6 +987,8 @@ class RepositoryOpenViewModel @Inject constructor(
         .distinctUntilChanged()
 
     val diffTypeFlow = settings.diffTextViewType
+    // re-emits when context lines change so the diff is reloaded with the new amount
+    private val diffTypeAndContextFlow = diffTypeFlow.combine(settings.diffContextLines) { type, _ -> type }
     val isDisplayFullFile = settings.diffDisplayFullFile
 
     val diffRefreshTrigger = repositoryStateRepository
@@ -997,7 +999,7 @@ class RepositoryOpenViewModel @Inject constructor(
     val diffResult: StateFlow<ViewDiffResult?> = combine(
         diffSelected,
         refreshDiffFlow,
-        diffTypeFlow,
+        diffTypeAndContextFlow,
         isDisplayFullFile,
         diffRefreshTrigger,
     ) { diffSelected, _, diffType, isDisplayFullFile, _ ->
