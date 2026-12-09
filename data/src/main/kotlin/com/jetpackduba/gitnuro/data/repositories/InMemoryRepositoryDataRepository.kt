@@ -8,6 +8,7 @@ import com.jetpackduba.gitnuro.domain.errors.GenericError
 import com.jetpackduba.gitnuro.domain.models.*
 import com.jetpackduba.gitnuro.domain.repositories.DataState
 import com.jetpackduba.gitnuro.domain.repositories.RepositoryDataRepository
+import com.jetpackduba.gitnuro.domain.repositories.dataOrNull
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -77,8 +78,13 @@ class InMemoryRepositoryDataRepository @Inject constructor() : RepositoryDataRep
         submodules.value = DataState.Loading
     }
 
+    @Volatile
+    override var hasUncommittedChanges = false
+        private set
+
     override suspend fun updateStatus(block: suspend () -> Either<Status, AppError>) {
         handleDataState(status, block)
+        status.value.dataOrNull()?.let { hasUncommittedChanges = it.staged.isNotEmpty() || it.unstaged.isNotEmpty() }
     }
 
     override suspend fun updateLocalBranches(block: suspend () -> Either<List<Branch>, AppError>) {

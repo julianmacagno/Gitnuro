@@ -1,0 +1,36 @@
+# Performance log
+
+What was changed to make GitIA faster or lighter, and how much it changed, measured with `--bench` (see
+[DEVELOPMENT.md](DEVELOPMENT.md#memory)).
+
+## How it is measured
+
+Linux, the launcher's JVM flags (`Installer.jvmFlags`), 3 groups of 3 real repositories (300 to 3,000 commits, 170 to
+3,700 files). Each change is compared against the build just before it, alternating the two builds to spread the noise:
+
+- **quick**: `--bench-quick=5`, 45 repository opens per run, 2 runs per build. The number is the median open time
+  (from opening the tab to the first commits of the log on screen).
+- **full**: `--bench --bench-limit=3`, 2 runs per build: open, commit and diff latency (median of the group medians),
+  scroll FPS, peak and final RSS, CPU seconds.
+
+Single runs vary a lot (the same build gave 262 and 325 ms for one group), so only differences that hold across runs are
+reported.
+
+## 1. The log no longer waits for `git status`
+
+**Problem.** Building the log read the working tree status first, only to know whether there are uncommitted changes
+(then the current branch takes the first lane, under the "Uncommitted changes" row). The status walks every file of the
+working tree: up to 200 ms in a 3,700-file repository, while the graph of 2,000 commits takes under 30 ms. The changes
+panel was reading the same status at the same time, so every refresh read it twice.
+
+**Change.** The log uses the last status read (`RepositoryDataRepository.hasUncommittedChanges`) and remembers which one
+it used (`GraphCommits.hasUncommittedChanges`). When a newer status changes the answer, `RefreshDataUseCase` rebuilds the
+log. Reading the branches, tags, remotes and stashes in parallel was tried too and gave nothing measurable (they take
+0 to 27 ms together), so it was dropped.
+
+| | before | after |
+| --- | ---: | ---: |
+| open, quick (median of 2 × 45) | 182 ms | **143 ms** |
+| open, full (median of 6 group medians) | 160 ms | **109 ms** |
+| commit / diff | 2 / 3 ms | 2 / 4 ms |
+| FPS, peak RSS, CPU | 23.7, 812 MB, 72 s | 24.0, 810 MB, 73 s |
