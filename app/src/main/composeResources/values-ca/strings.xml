@@ -42,6 +42,8 @@
     <string name="menu_push">Push</string>
     <string name="menu_push_tooltip">Fer push dels canvis de la branca actual</string>
     <string name="menu_push_tooltip_disabled">Push no disponible sense un repositori remot</string>
+    <string name="menu_undo">Desfer</string>
+    <string name="menu_undo_tooltip">Desfer l'últim commit, merge, pull o rebase de la branca actual</string>
     <string name="menu_branch">Branca</string>
     <string name="menu_branch_tooltip">Crear una nova branca</string>
     <string name="menu_stash">Stash</string>
@@ -457,6 +459,7 @@
         <item>Elimina diversos fitxers alhora.</item>
         <item>Tria l'idioma de l'aplicació: anglès, castellà o català.</item>
         <item>Confirmació abans d'eliminar branques, configurable.</item>
+        <item>Desfés l'últim commit, merge, pull o rebase amb el botó Desfer.</item>
     </string-array>
     <string-array name="whats_new_improved">
         <item>Funciona amb Java 17 o posterior.</item>

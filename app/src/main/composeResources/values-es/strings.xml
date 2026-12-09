@@ -42,6 +42,8 @@
     <string name="menu_push">Push</string>
     <string name="menu_push_tooltip">Hacer push de los cambios de la rama actual</string>
     <string name="menu_push_tooltip_disabled">Push no disponible sin un repositorio remoto</string>
+    <string name="menu_undo">Deshacer</string>
+    <string name="menu_undo_tooltip">Deshacer el último commit, merge, pull o rebase de la rama actual</string>
     <string name="menu_branch">Rama</string>
     <string name="menu_branch_tooltip">Crear una nueva rama</string>
     <string name="menu_stash">Stash</string>
@@ -424,6 +426,7 @@
         <item>Elimina varios archivos a la vez.</item>
         <item>Elige el idioma de la app: inglés, español o catalán.</item>
         <item>Confirmación antes de eliminar ramas, configurable.</item>
+        <item>Deshaz el último commit, merge, pull o rebase con el botón Deshacer.</item>
     </string-array>
     <string-array name="whats_new_improved">
         <item>Funciona con Java 17 o posterior.</item>

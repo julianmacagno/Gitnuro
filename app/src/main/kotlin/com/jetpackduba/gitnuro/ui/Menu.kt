@@ -145,6 +145,15 @@ fun Menu(
         Spacer(modifier = Modifier.width(32.dp))
 
         MenuButton(
+            modifier = Modifier.padding(end = 4.dp),
+            title = stringResource(Res.string.menu_undo),
+            icon = painterResource(Res.drawable.undo),
+            onClick = { viewModel.undo() },
+            tooltip = stringResource(Res.string.menu_undo_tooltip),
+            keybinding = null,
+        )
+
+        MenuButton(
             title = stringResource(Res.string.menu_branch),
             icon = painterResource(Res.drawable.branch),
             onClick = {

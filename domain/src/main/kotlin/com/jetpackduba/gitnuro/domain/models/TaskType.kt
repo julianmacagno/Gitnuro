@@ -21,6 +21,7 @@ sealed interface TaskType {
     data object CherryPickCommit : TaskType
     data object CheckoutCommit : TaskType
     data object ResetToCommit : TaskType
+    data object Undo : TaskType
     data object CheckoutBranch : TaskType
     data object CheckoutRemoteBranch : TaskType
     data object CreateBranch : TaskType

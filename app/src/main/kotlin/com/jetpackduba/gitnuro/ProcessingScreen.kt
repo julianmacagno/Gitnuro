@@ -107,6 +107,7 @@ fun getTitle(taskType: TaskType): String {
         TaskType.RepositoryOpen -> "Opening repository"
         TaskType.ResetRepoState -> "Resetting repository state"
         TaskType.ResetToCommit -> "Resetting to commit"
+        TaskType.Undo -> "Undoing last operation"
         TaskType.RevertCommit -> "Reverting commit"
         TaskType.SaveAuthor -> "Saving author"
         TaskType.SaveCustomTheme -> "Saving custom theme"
