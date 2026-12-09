@@ -106,27 +106,27 @@ fun getSyntaxHighlighterFromExtension(extension: String?): SyntaxHighlighter {
 private val defaultHighlighter = DefaultSyntaxHighlighter()
 
 private enum class HighlightLanguagesSupported(val extensions: List<String>, create: () -> SyntaxHighlighter) {
-    Kotlin(listOf("kt", "kts"), { KotlinSyntaxHighlighter() }),
-    Rust(listOf("rs"), { RustSyntaxHighlighter() }),
+    Kotlin(listOf("kt", "kts"), { kotlinSyntaxHighlighter() }),
+    Rust(listOf("rs"), { rustSyntaxHighlighter() }),
     TypeScript(listOf("js", "jsx", "ts", "tsx", "mjs", "cjs"), { typeScriptSyntaxHighlighter() }),
     Vue(listOf("vue", "astro", "svelte"), { vueSyntaxHighlighter() }),
     Html(listOf("html", "htm"), { htmlSyntaxHighlighter() }),
     Css(listOf("css"), { CssSyntaxHighlighter(isScss = false) }),
     Scss(listOf("scss", "less"), { CssSyntaxHighlighter(isScss = true) }),
-    Python(listOf("py"), { PythonSyntaxHighlighter() }),
+    Python(listOf("py"), { pythonSyntaxHighlighter() }),
     Java(listOf("java"), { javaSyntaxHighlighter() }),
-    CSharp(listOf("cs"), { CSharpSyntaxHighlighter() }),
-    Cpp(listOf("c", "cpp", "c", "h", "hh", "hpp"), { CppSyntaxHighlighter() }), // C files also included
-    PHP(listOf("php"), { PhpSyntaxHighlighter() }),
+    CSharp(listOf("cs"), { cSharpSyntaxHighlighter() }),
+    Cpp(listOf("c", "cpp", "c", "h", "hh", "hpp"), { cppSyntaxHighlighter() }), // C files also included
+    PHP(listOf("php"), { phpSyntaxHighlighter() }),
     SQL(listOf("sql"), { sqlSyntaxHighlighter() }),
-    Ruby(listOf("rb"), { RubySyntaxHighlighter() }),
-    Go(listOf("go"), { GoSyntaxHighlighter() }),
-    Dart(listOf("dart"), { DartSyntaxHighlighter() }),
-    Swift(listOf("swift"), { SwiftSyntaxHighlighter() }),
-    Scala(listOf("scala", "sc"), { ScalaSyntaxHighlighter() }),
-    Lua(listOf("lua"), { LuaSyntaxHighlighter() }),
-    ObjectiveC(listOf("m", "mm"), { ObjectiveCSyntaxHighlighter() }),
-    Bash(listOf("sh", "bash", "zsh"), { BashSyntaxHighlighter() });
+    Ruby(listOf("rb"), { rubySyntaxHighlighter() }),
+    Go(listOf("go"), { goSyntaxHighlighter() }),
+    Dart(listOf("dart"), { dartSyntaxHighlighter() }),
+    Swift(listOf("swift"), { swiftSyntaxHighlighter() }),
+    Scala(listOf("scala", "sc"), { scalaSyntaxHighlighter() }),
+    Lua(listOf("lua"), { luaSyntaxHighlighter() }),
+    ObjectiveC(listOf("m", "mm"), { objectiveCSyntaxHighlighter() }),
+    Bash(listOf("sh", "bash", "zsh"), { bashSyntaxHighlighter() });
 
     val highlighter: SyntaxHighlighter by lazy(create)
 }

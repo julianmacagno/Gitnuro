@@ -1,6 +1,7 @@
 package com.jetpackduba.gitnuro.ui.diff.syntax_highlighter
 
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import com.jetpackduba.gitnuro.ui.diff.syntax_highlighter.TokenType.*
 
@@ -106,9 +107,133 @@ class SyntaxHighlightersTest {
         )
     }
 
+    private fun assertHas(highlighter: SyntaxHighlighter, line: String, vararg expected: Pair<String, TokenType>) {
+        val actual = tokens(highlighter, line)
+        expected.forEach { assertTrue(it in actual, "$it not in $actual for: $line") }
+    }
+
     @Test
-    fun otherLanguagesKeepTheirBehaviour() {
-        assertEquals(listOf("fun" to KEYWORD), tokens(KotlinSyntaxHighlighter(), "fun main()".substringBefore("main")))
-        assertEquals(listOf("// c" to COMMENT), tokens(KotlinSyntaxHighlighter(), "  // c"))
+    fun kotlin() {
+        val kotlin = kotlinSyntaxHighlighter()
+
+        assertHas(
+            kotlin, "class UserService(private val repo: Repository) { // c",
+            "class" to KEYWORD, "UserService" to TYPE, "private" to KEYWORD, "Repository" to TYPE, "// c" to COMMENT,
+        )
+        assertHas(kotlin, "val x = y as? String", "as?" to KEYWORD, "String" to TYPE)
+        assertHas(kotlin, "if (a !in b) return", "!in" to KEYWORD, "if" to KEYWORD)
+        assertHas(kotlin, "val s = \"\"\"raw\"\"\"", "\"\"\"raw\"\"\"" to STRING)
+        assertHas(kotlin, "@Composable fun Foo()", "@Composable" to ANNOTATION, "fun" to KEYWORD, "Foo" to TYPE)
+        assertHas(kotlin, "val n = 1_000L", "1_000L" to NUMBER)
+    }
+
+    @Test
+    fun rust() {
+        val rust = rustSyntaxHighlighter()
+
+        assertHas(rust, "println!(\"hi {}\", 1);", "println!" to ANNOTATION, "\"hi {}\"" to STRING, "1" to NUMBER)
+        assertHas(rust, "#[derive(Debug)]", "#[derive(Debug)]" to ANNOTATION)
+        assertHas(rust, "let c = 'x';", "'x'" to STRING)
+        assertHas(rust, "fn f<'a>(s: &'a str) -> Foo", "fn" to KEYWORD, "'a" to ANNOTATION, "Foo" to TYPE)
+    }
+
+    @Test
+    fun python() {
+        val python = pythonSyntaxHighlighter()
+
+        assertEquals(listOf("# comment" to COMMENT), tokens(python, "    # comment"))
+        assertHas(python, "def foo(self): return f\"a{b}\"  # x", "def" to KEYWORD, "f\"a{b}\"" to STRING, "# x" to COMMENT)
+        assertHas(python, "@app.route(\"/\")", "@app.route" to ANNOTATION, "\"/\"" to STRING)
+        assertHas(python, "class Foo(Base):", "class" to KEYWORD, "Foo" to TYPE, "Base" to TYPE)
+    }
+
+    @Test
+    fun go() {
+        assertHas(
+            goSyntaxHighlighter(), "func (s *Server) Run() error { // x",
+            "func" to KEYWORD, "Server" to TYPE, "error" to KEYWORD, "// x" to COMMENT,
+        )
+        assertHas(goSyntaxHighlighter(), "s := `raw`", "`raw`" to STRING)
+    }
+
+    @Test
+    fun cSharp() {
+        assertHas(
+            cSharpSyntaxHighlighter(), "    [HttpGet] public async Task<IActionResult> Get()",
+            "[HttpGet]" to ANNOTATION, "public" to KEYWORD, "Task" to TYPE, "IActionResult" to TYPE,
+        )
+        assertHas(cSharpSyntaxHighlighter(), "var s = \$\"a{b}\";", "\$\"a{b}\"" to STRING)
+    }
+
+    @Test
+    fun cpp() {
+        val cpp = cppSyntaxHighlighter()
+
+        assertEquals(listOf("#include" to ANNOTATION, "<vector>" to STRING), tokens(cpp, "#include <vector>"))
+        assertHas(cpp, "std::size_t n = 0;", "size_t" to TYPE, "0" to NUMBER)
+    }
+
+    @Test
+    fun php() {
+        val php = phpSyntaxHighlighter()
+
+        assertHas(php, "<?php", "<?php" to KEYWORD)
+        assertHas(php, "return TRUE; # x", "return" to KEYWORD, "TRUE" to KEYWORD, "# x" to COMMENT)
+        assertHas(php, "#[Route('/a')]", "#[Route('/a')]" to ANNOTATION)
+    }
+
+    @Test
+    fun ruby() {
+        val ruby = rubySyntaxHighlighter()
+
+        assertHas(ruby, "class Foo < Bar", "class" to KEYWORD, "Foo" to TYPE, "Bar" to TYPE)
+        assertHas(ruby, "x = :name # c", ":name" to ANNOTATION, "# c" to COMMENT)
+    }
+
+    @Test
+    fun dart() {
+        assertHas(
+            dartSyntaxHighlighter(), "@override Widget build(BuildContext context)",
+            "@override" to ANNOTATION, "Widget" to TYPE, "BuildContext" to TYPE,
+        )
+    }
+
+    @Test
+    fun swift() {
+        val swift = swiftSyntaxHighlighter()
+
+        assertHas(swift, "@State private var name: String = \"x\"", "@State" to ANNOTATION, "String" to TYPE, "\"x\"" to STRING)
+        assertHas(swift, "#if DEBUG", "#if" to ANNOTATION)
+    }
+
+    @Test
+    fun scala() {
+        assertHas(scalaSyntaxHighlighter(), "@tailrec def f(c: Char) = 'x'", "@tailrec" to ANNOTATION, "Char" to TYPE, "'x'" to STRING)
+    }
+
+    @Test
+    fun lua() {
+        val lua = luaSyntaxHighlighter()
+
+        assertEquals(listOf("-- c" to COMMENT), tokens(lua, "-- c"))
+        assertHas(lua, "local s = [[a]]", "local" to KEYWORD, "[[a]]" to STRING)
+    }
+
+    @Test
+    fun objectiveC() {
+        val objc = objectiveCSyntaxHighlighter()
+
+        assertHas(objc, "@interface Foo : NSObject", "@interface" to KEYWORD, "NSObject" to TYPE)
+        assertHas(objc, "#import <Foundation/Foundation.h>", "#import" to ANNOTATION, "<Foundation/Foundation.h>" to STRING)
+        assertHas(objc, "NSString *s = @\"x\";", "NSString" to TYPE, "@\"x\"" to STRING)
+    }
+
+    @Test
+    fun bash() {
+        val bash = bashSyntaxHighlighter()
+
+        assertHas(bash, "echo \"\$HOME\" # c", "\"\$HOME\"" to STRING, "# c" to COMMENT)
+        assertHas(bash, "if [[ -n \$x ]]; then", "if" to KEYWORD, "[[" to KEYWORD, "]]" to KEYWORD, "\$x" to TYPE)
+        assertEquals(listOf("#!/bin/bash" to COMMENT), tokens(bash, "#!/bin/bash"))
     }
 }

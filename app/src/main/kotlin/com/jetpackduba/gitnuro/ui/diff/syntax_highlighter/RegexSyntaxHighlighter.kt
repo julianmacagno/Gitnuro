@@ -7,7 +7,9 @@ const val DOUBLE_QUOTED = """"(?:[^"\\]|\\.)*+(?:"|$)"""
 const val SINGLE_QUOTED = """'(?:[^'\\]|\\.)*+(?:'|$)"""
 const val BACKTICK_QUOTED = """`(?:[^`\\]|\\.)*+(?:`|$)"""
 const val ANNOTATION_PATTERN = """@[A-Za-z_][\w.]*"""
-const val NUMBER_PATTERN = """\b(?:0[xX][\da-fA-F_]+|0[bB][01_]+|\d[\d_]*(?:\.\d[\d_]*)?(?:[eE][+-]?\d+)?)[lLfFdDnN]?\b"""
+const val NUMBER_PATTERN = """\b(?:0[xX][\da-fA-F_]+|0[bB][01_]+|\d[\d_]*(?:\.\d[\d_]*)?(?:[eE][+-]?\d+)?)[uUlLfFdDnNmM]{0,3}\b"""
+const val TRIPLE_DOUBLE_QUOTED = "\"\"\"(?:.*?\"\"\"|.*$)"
+const val PREPROCESSOR = """^\s*#\s*\w+"""
 
 fun isCapitalizedType(word: String) = word[0].isUpperCase() && word.any { it.isLowerCase() }
 
