@@ -138,6 +138,7 @@ fun DiffPane(
     var isSearchVisible by remember { mutableStateOf(false) }
     var searchText by remember { mutableStateOf("") }
     var searchFocusRequestKey by remember { mutableStateOf(0) }
+    var selectedText by remember { mutableStateOf("") }
 
     fun closeDiffView() {
         viewModel.clearDiff()
@@ -164,6 +165,9 @@ fun DiffPane(
             val loadedDiff = viewModel.diffResult.value as? ViewDiffResult.Loaded
 
             if (it == CloseableView.DIFF_SEARCH && loadedDiff?.diffResult is DiffResult.TextDiff) {
+                if (selectedText.isNotBlank() && '\n' !in selectedText) {
+                    searchText = selectedText
+                }
                 isSearchVisible = true
                 searchFocusRequestKey++
             }
@@ -254,6 +258,7 @@ fun DiffPane(
                 ) {
                     when (diffResult) {
                         is DiffResult.TextSplit -> HunkSplitTextDiff(
+                            onSelectedTextChange = { selectedText = it },
                             diffType = diffType,
                             scrollState = scrollState,
                             diffResult = diffResult,
@@ -293,6 +298,7 @@ fun DiffPane(
                         )
 
                         is DiffResult.Text -> HunkUnifiedTextDiff(
+                            onSelectedTextChange = { selectedText = it },
                             diffType = diffType,
                             scrollState = scrollState,
                             diffResult = diffResult,
@@ -596,6 +602,7 @@ fun HunkUnifiedTextDiff(
     onDiscardLine: (DiffEntry, Hunk, Line) -> Unit,
     onApplyLineList: (DiffEntry, List<Pair<Hunk, List<Line>>>) -> Unit,
     onDiscardSelectedText: (DiffEntry, List<SelectedLineText>) -> Unit,
+    onSelectedTextChange: (String) -> Unit = {},
 ) {
     val hunks = diffResult.hunks
     var selectedText by remember { mutableStateOf(AnnotatedString("")) }
@@ -608,7 +615,10 @@ fun HunkUnifiedTextDiff(
     } else {
         CompositionLocalProvider(
             LocalTextContextMenu provides SelectionAwareTextContextMenu(
-                onIsTextSelected = { selectedText = it },
+                onIsTextSelected = {
+                    selectedText = it
+                    onSelectedTextChange(it.text)
+                },
                 getExtraItemList = { text ->
                     val anchorIndex = displayedLineList.indexOfFirst { it.second == pressedLine[0] }
 
@@ -698,6 +708,7 @@ fun HunkSplitTextDiff(
     onDiscardLine: (DiffEntry, Hunk, Line) -> Unit,
     onApplyLineList: (DiffEntry, List<Pair<Hunk, List<Line>>>) -> Unit,
     onDiscardSelectedText: (DiffEntry, List<SelectedLineText>) -> Unit,
+    onSelectedTextChange: (String) -> Unit = {},
 ) {
     val hunks = diffResult.hunks
 
@@ -722,7 +733,10 @@ fun HunkSplitTextDiff(
     } else {
         CompositionLocalProvider(
             LocalTextContextMenu provides SelectionAwareTextContextMenu(
-                onIsTextSelected = { selectedText = it },
+                onIsTextSelected = {
+                    selectedText = it
+                    onSelectedTextChange(it.text)
+                },
                 getExtraItemList = { text ->
                     val displayedLineList = if (pressedSide[0] == SelectableSide.OLD) oldLineList else newLineList
 
