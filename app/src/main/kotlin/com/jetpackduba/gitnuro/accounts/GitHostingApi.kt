@@ -32,7 +32,9 @@ data class DeviceCode(
     val expiresInSeconds: Int,
 )
 
-data class DevicePoll(val token: String?, val error: String?)
+data class DevicePoll(val token: String?, val refreshToken: String?, val error: String?)
+
+data class RefreshedToken(val token: String, val refreshToken: String?)
 
 object GitHostingApi {
     private const val PAGE_SIZE = 100
@@ -108,12 +110,8 @@ object GitHostingApi {
 
     fun pollDeviceToken(provider: GitProvider, host: String, deviceCode: String): DevicePoll {
         val clientId = oauthClientId(provider, host) ?: throw IOException("OAuth login is not configured for $provider")
-        val url = when (provider) {
-            GitProvider.GITHUB -> "https://github.com/login/oauth/access_token"
-            GitProvider.GITLAB -> "https://$host/oauth/token"
-        }
         val json = postForm(
-            url,
+            tokenUrl(provider, host),
             "client_id" to clientId,
             "device_code" to deviceCode,
             "grant_type" to GRANT_TYPE,
@@ -121,8 +119,27 @@ object GitHostingApi {
 
         return DevicePoll(
             token = json["access_token"]?.jsonPrimitive?.contentOrNull,
+            refreshToken = json["refresh_token"]?.jsonPrimitive?.contentOrNull,
             error = json["error"]?.jsonPrimitive?.contentOrNull,
         )
+    }
+
+    fun refreshToken(provider: GitProvider, host: String, refreshToken: String): RefreshedToken? {
+        val clientId = oauthClientId(provider, host) ?: return null
+        val json = postForm(
+            tokenUrl(provider, host),
+            "client_id" to clientId,
+            "grant_type" to "refresh_token",
+            "refresh_token" to refreshToken,
+        ).jsonObject
+
+        val token = json["access_token"]?.jsonPrimitive?.contentOrNull ?: return null
+        return RefreshedToken(token, json["refresh_token"]?.jsonPrimitive?.contentOrNull)
+    }
+
+    private fun tokenUrl(provider: GitProvider, host: String) = when (provider) {
+        GitProvider.GITHUB -> "https://github.com/login/oauth/access_token"
+        GitProvider.GITLAB -> "https://$host/oauth/token"
     }
 
     private fun send(request: HttpRequest): HttpResponse<String> = try {
