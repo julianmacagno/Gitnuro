@@ -843,7 +843,8 @@ private fun CommitLine(
         ) {
             val nodeColor = colors[graphNode.lane % colors.size]
 
-            Box {
+            // Clipped to its column, so the row doesn't need a background to hide what overflows
+            Box(modifier = Modifier.width(graphWidth)) {
                 Row(
                     modifier = Modifier
                         .clipToBounds()
@@ -866,7 +867,6 @@ private fun CommitLine(
                 modifier = Modifier
                     .padding(start = graphWidth)
                     .fillMaxHeight()
-                    .background(MaterialTheme.colors.background)
                     .backgroundIf(isSelected, MaterialTheme.colors.backgroundSelected)
             ) {
 

@@ -103,3 +103,23 @@ Same scenario as change 4 (30 edits of a tracked file, with a commit's diff open
 | --- | ---: | ---: |
 | CPU for 30 edits | 4.55 / 4.56 s | **1.60 / 1.61 s** |
 | CPU per edit | ~152 ms | **~53 ms** |
+
+## 6. Fewer full-window backgrounds painted on every frame
+
+**Problem.** On Linux the window is drawn by Skia's software renderer, which repaints the whole window on every frame,
+so every background is a memory fill of its whole area (the benchmark window is 5504 × 2166, 12 million pixels). An
+async-profiler CPU profile of the benchmark showed 58 % of the UI thread in drawing the frame, three quarters of it in
+`rect_memset32`, filling rectangles. The log area was filled five times with the same color: the window's clear, the
+app's root `Box`, the `AppTabs` column, the log's column, and every commit row (whose background also hid the graph
+lines that overflow their column).
+
+**Change.** The root `Box` and the `AppTabs` column no longer paint a background (the tab bar paints its own, 48 px
+high), and the commit rows don't either: the graph is clipped to its column instead. Checked with `--bench-shots`: the
+screenshots of both builds are identical except for the antialiasing of the graph's clipped edge (a clip instead of an
+opaque rectangle painted over it) and the hover of the real mouse pointer.
+
+| | before | after |
+| --- | ---: | ---: |
+| scroll FPS (mean of 18 tabs, 2 full runs) | 24.1 | **29.6** |
+| CPU, full run | 68.8 s | 64.8 s |
+| open / commit / diff | 156 / 2 / 3 ms | 127 / 2 / 2 ms |
