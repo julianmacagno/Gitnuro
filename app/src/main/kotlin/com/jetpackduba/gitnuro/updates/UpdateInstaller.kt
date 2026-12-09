@@ -17,7 +17,6 @@ import java.util.concurrent.TimeUnit
 
 private const val TAG = "UpdateInstaller"
 
-/** One-click update: downloads the latest release jar and installs it over the current installation. */
 object UpdateInstaller {
     enum class State { IDLE, INSTALLING, DONE, FAILED }
 
@@ -40,7 +39,6 @@ object UpdateInstaller {
                 check(response.statusCode() == 200) { "Download failed, HTTP ${response.statusCode()}" }
 
                 val process = Installer.spawnInstallFrom(jar)
-                // On Windows the installer keeps waiting for this app to close, so still running after 10 s is fine.
                 if (process.waitFor(10, TimeUnit.SECONDS)) check(process.exitValue() == 0) { "Installer failed" }
 
                 _state.value = State.DONE

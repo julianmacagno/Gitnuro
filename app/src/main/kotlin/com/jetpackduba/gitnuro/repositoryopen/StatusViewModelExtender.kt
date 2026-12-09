@@ -600,7 +600,7 @@ class StatusViewModelExtender @AssistedInject constructor(
     private fun deleteSelectedUnstaged() = deleteFileUseCase(
         selectedUnstagedDiffEntries.value
             .map { it.statusEntry }
-            .filter { it.statusType != StatusType.REMOVED } // already gone from disk
+            .filter { it.statusType != StatusType.REMOVED }
             .map { it.filePath }
     )
 

@@ -142,7 +142,7 @@ class GlobalSettingsViewModel @Inject constructor(
                 cacheCredentialsInMemory,
                 terminalPath,
             )
-        }.combine(globalSettingsService.diffContextLines) { state, diffContextLines -> // combine() above is capped at 30 flows
+        }.combine(globalSettingsService.diffContextLines) { state, diffContextLines ->
             state.copy(diffContextLines = diffContextLines)
         }
     }

@@ -57,7 +57,6 @@ object Installer {
         return true
     }
 
-    /** Runs `--install` from [jar] (a freshly downloaded release) in a separate JVM so it can replace this app's jar. */
     fun spawnInstallFrom(jar: Path): Process =
         ProcessBuilder(javaBin.toString(), "-jar", jar.toString(), "--install").inheritIO().start()
 
@@ -229,7 +228,6 @@ object Installer {
                 Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING)
                 return
             } catch (e: IOException) {
-                // Windows keeps the running jar locked until the app closes: an in-app update waits for that (60 s max)
                 if (!isWindows || ++attempt >= 120) throw e
                 Thread.sleep(500)
             }

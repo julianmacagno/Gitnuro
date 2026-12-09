@@ -987,7 +987,6 @@ class RepositoryOpenViewModel @Inject constructor(
         .distinctUntilChanged()
 
     val diffTypeFlow = settings.diffTextViewType
-    // re-emits when context lines change so the diff is reloaded with the new amount
     private val diffTypeAndContextFlow = diffTypeFlow.combine(settings.diffContextLines) { type, _ -> type }
     val isDisplayFullFile = settings.diffDisplayFullFile
 
