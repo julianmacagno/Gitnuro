@@ -1,5 +1,6 @@
 package com.jetpackduba.gitnuro.ui.dialogs
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.items
@@ -17,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.text.font.FontWeight
@@ -45,7 +47,7 @@ import com.jetpackduba.gitnuro.ui.components.ScrollableLazyColumn
 import com.jetpackduba.gitnuro.viewmodels.AddAccountState
 import com.jetpackduba.gitnuro.viewmodels.GitAccountsViewModel
 import com.jetpackduba.gitnuro.viewmodels.ReposState
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -54,6 +56,7 @@ fun CloneAccountsPane(viewModel: GitAccountsViewModel, onPick: (RemoteRepo) -> U
     val accounts by viewModel.accounts.collectAsState()
     val selected by viewModel.selected.collectAsState()
     var adding by remember { mutableStateOf(false) }
+    var reconnecting by remember { mutableStateOf<GitAccount?>(null) }
 
     Column(modifier = Modifier.fillMaxWidth().padding(top = 16.dp)) {
         Text(stringResource(Res.string.clone_accounts_or_choose), modifier = Modifier.padding(bottom = 8.dp))
@@ -66,33 +69,46 @@ fun CloneAccountsPane(viewModel: GitAccountsViewModel, onPick: (RemoteRepo) -> U
                     isSelected = !adding && account == selected,
                     onClick = {
                         adding = false
+                        reconnecting = null
                         viewModel.select(account)
                     },
                 )
             }
-            Chip(stringResource(Res.string.clone_accounts_add_account), isSelected = adding, onClick = { adding = !adding })
+            Chip(stringResource(Res.string.clone_accounts_add_account), isSelected = adding, onClick = {
+                reconnecting = null
+                adding = !adding
+            })
         }
 
         if (adding) {
             AddAccountForm(
                 viewModel = viewModel,
+                reconnect = reconnecting,
                 onDone = { adding = false },
                 onCancel = { adding = false },
             )
         } else if (selected != null) {
-            RepoSelect(viewModel, selected!!, onPick)
+            RepoSelect(viewModel, selected!!, onPick, onReconnect = {
+                reconnecting = it
+                viewModel.remove(it)
+                adding = true
+            })
         }
     }
 }
 
 @Composable
-private fun AddAccountForm(viewModel: GitAccountsViewModel, onDone: () -> Unit, onCancel: () -> Unit) {
+private fun AddAccountForm(viewModel: GitAccountsViewModel, reconnect: GitAccount?, onDone: () -> Unit, onCancel: () -> Unit) {
     val state by viewModel.addState.collectAsState()
-    var provider by remember { mutableStateOf(GitProvider.GITHUB) }
-    var host by remember { mutableStateOf(GitProvider.GITLAB.defaultHost) }
+    var provider by remember { mutableStateOf(reconnect?.provider ?: GitProvider.GITHUB) }
+    var host by remember { mutableStateOf(reconnect?.takeIf { it.provider == GitProvider.GITLAB }?.host ?: GitProvider.GITLAB.defaultHost) }
     var token by remember { mutableStateOf("") }
     val effectiveHost = if (provider == GitProvider.GITLAB) host else provider.defaultHost
     val canUseBrowser = GitHostingApi.oauthClientId(provider, effectiveHost) != null
+
+    LaunchedEffect(reconnect) {
+        if (reconnect != null && canUseBrowser) viewModel.addWithBrowser(provider, effectiveHost)
+    }
 
     Column(modifier = Modifier.padding(top = 16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -128,14 +144,27 @@ private fun AddAccountForm(viewModel: GitAccountsViewModel, onDone: () -> Unit, 
             style = MaterialTheme.typography.body2,
             modifier = Modifier.padding(top = 4.dp),
         )
+        Text(
+            stringResource(Res.string.clone_accounts_prefer_token),
+            style = MaterialTheme.typography.body2,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.padding(top = 8.dp),
+        )
 
         when (val s = state) {
             is AddAccountState.Error -> Text(s.message, color = MaterialTheme.colors.error, modifier = Modifier.padding(top = 8.dp))
             is AddAccountState.WaitingForBrowser -> {
                 val clipboard = LocalClipboard.current
-                val scope = rememberCoroutineScope()
+                var copyTick by remember(s.code.userCode) { mutableStateOf(0) }
+                var copied by remember(s.code.userCode) { mutableStateOf(false) }
+                val copyColor by animateColorAsState(if (copied) Color(0xFF2E7D32) else MaterialTheme.colors.primary)
 
-                LaunchedEffect(s.code.userCode) { clipboard.setClipboardText(s.code.userCode) }
+                LaunchedEffect(s.code.userCode, copyTick) {
+                    clipboard.setClipboardText(s.code.userCode)
+                    copied = true
+                    delay(2000)
+                    copied = false
+                }
 
                 Column(modifier = Modifier.padding(top = 8.dp)) {
                     Text(stringResource(Res.string.clone_accounts_enter_code, s.code.verificationUri))
@@ -144,9 +173,10 @@ private fun AddAccountForm(viewModel: GitAccountsViewModel, onDone: () -> Unit, 
                             Text(s.code.userCode, style = MaterialTheme.typography.h4, fontWeight = FontWeight.Bold)
                         }
                         PrimaryButton(
-                            text = stringResource(Res.string.clone_accounts_copy_code),
+                            text = stringResource(if (copied) Res.string.clone_accounts_copied else Res.string.clone_accounts_copy_code),
                             modifier = Modifier.padding(start = 16.dp),
-                            onClick = { scope.launch { clipboard.setClipboardText(s.code.userCode) } },
+                            backgroundColor = copyColor,
+                            onClick = { copyTick++ },
                         )
                         PrimaryButton(
                             text = stringResource(Res.string.clone_accounts_open_browser),
@@ -235,7 +265,7 @@ private object BelowAnchorPositionProvider : PopupPositionProvider {
 }
 
 @Composable
-private fun RepoSelect(viewModel: GitAccountsViewModel, account: GitAccount, onPick: (RemoteRepo) -> Unit) {
+private fun RepoSelect(viewModel: GitAccountsViewModel, account: GitAccount, onPick: (RemoteRepo) -> Unit, onReconnect: (GitAccount) -> Unit) {
     val state by viewModel.repos.collectAsState()
     var open by remember { mutableStateOf(false) }
     var filter by remember(account) { mutableStateOf("") }
@@ -290,11 +320,22 @@ private fun RepoSelect(viewModel: GitAccountsViewModel, account: GitAccount, onP
                                 is ReposState.Loading, ReposState.Idle -> CircularProgressIndicator()
                                 is ReposState.Error -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                     Text(s.message, color = MaterialTheme.colors.error)
-                                    PrimaryButton(
-                                        text = stringResource(Res.string.clone_accounts_retry),
-                                        modifier = Modifier.padding(top = 8.dp),
-                                        onClick = { viewModel.select(account) },
-                                    )
+                                    if (s.unauthorized) {
+                                        PrimaryButton(
+                                            text = stringResource(Res.string.clone_accounts_reconnect),
+                                            modifier = Modifier.padding(top = 8.dp),
+                                            onClick = {
+                                                open = false
+                                                onReconnect(account)
+                                            },
+                                        )
+                                    } else {
+                                        PrimaryButton(
+                                            text = stringResource(Res.string.clone_accounts_retry),
+                                            modifier = Modifier.padding(top = 8.dp),
+                                            onClick = { viewModel.select(account) },
+                                        )
+                                    }
                                 }
 
                                 is ReposState.Loaded -> {

@@ -24,7 +24,7 @@ sealed interface ReposState {
     data object Idle : ReposState
     data object Loading : ReposState
     data class Loaded(val repos: List<RemoteRepo>) : ReposState
-    data class Error(val message: String) : ReposState
+    data class Error(val message: String, val unauthorized: Boolean = false) : ReposState
 }
 
 class GitAccountsViewModel @Inject constructor(
@@ -55,7 +55,7 @@ class GitAccountsViewModel @Inject constructor(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                ReposState.Error(e.message ?: e.toString())
+                ReposState.Error(e.message ?: e.toString(), unauthorized = e is UnauthorizedException)
             }
         }
     }

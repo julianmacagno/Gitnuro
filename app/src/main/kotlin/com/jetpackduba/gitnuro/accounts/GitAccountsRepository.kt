@@ -24,16 +24,23 @@ class GitAccountsRepository @Inject constructor(
     private val file = File(filesProvider.getGitAccountsPath())
     private val json = Json { ignoreUnknownKeys = true }
     private val sessionTokens = mutableMapOf<GitAccount, String>()
+    private val sessionRefreshTokens = mutableMapOf<GitAccount, String>()
 
     private val _accounts = MutableStateFlow(load())
     val accounts: StateFlow<List<GitAccount>> = _accounts
 
-    suspend fun addWithToken(provider: GitProvider, host: String, token: String): Boolean = withContext(Dispatchers.IO) {
+    suspend fun addWithToken(
+        provider: GitProvider,
+        host: String,
+        token: String,
+        refreshToken: String? = null,
+    ): Boolean = withContext(Dispatchers.IO) {
         val account = GitAccount(provider, host, GitHostingApi.fetchUsername(provider, host, token))
 
         sessionTokens[account] = token
         val persisted = hasCredentialHelper() &&
                 runGit(listOf("credential", "approve"), credentialInput(account, token)) != null
+        if (refreshToken != null) saveRefreshToken(account, refreshToken, persisted)
 
         _accounts.value = _accounts.value.filter { it.provider != provider || it.host != host || it.username != account.username } + account
         save()
@@ -49,7 +56,7 @@ class GitAccountsRepository @Inject constructor(
             val poll = withContext(Dispatchers.IO) { GitHostingApi.pollDeviceToken(provider, host, code.deviceCode) }
 
             when {
-                poll.token != null -> return addWithToken(provider, host, poll.token)
+                poll.token != null -> return addWithToken(provider, host, poll.token, poll.refreshToken)
                 poll.error == "slow_down" -> interval += 5
                 poll.error != "authorization_pending" -> throw IOException(poll.error ?: "Login failed")
             }
@@ -60,12 +67,42 @@ class GitAccountsRepository @Inject constructor(
 
     suspend fun repos(account: GitAccount): List<RemoteRepo> = withContext(Dispatchers.IO) {
         val token = tokenFor(account) ?: throw IOException("No saved token for ${account.username}, add the account again")
-        GitHostingApi.fetchRepos(account.provider, account.host, token)
+        try {
+            GitHostingApi.fetchRepos(account.provider, account.host, token)
+        } catch (e: UnauthorizedException) {
+            val fresh = refresh(account) ?: throw e
+            GitHostingApi.fetchRepos(account.provider, account.host, fresh)
+        }
+    }
+
+    private fun refresh(account: GitAccount): String? {
+        val refreshToken = refreshTokenFor(account) ?: return null
+        val renewed = GitHostingApi.refreshToken(account.provider, account.host, refreshToken) ?: return null
+
+        sessionTokens[account] = renewed.token
+        val persisted = hasCredentialHelper() &&
+                runGit(listOf("credential", "approve"), credentialInput(account, renewed.token)) != null
+        renewed.refreshToken?.let { saveRefreshToken(account, it, persisted) }
+        return renewed.token
+    }
+
+    private fun saveRefreshToken(account: GitAccount, refreshToken: String, persist: Boolean) {
+        sessionRefreshTokens[account] = refreshToken
+        if (persist) runGit(listOf("credential", "approve"), refreshInput(account, refreshToken))
+    }
+
+    private fun refreshTokenFor(account: GitAccount): String? {
+        sessionRefreshTokens[account]?.let { return it }
+
+        val output = runGit(listOf("credential", "fill"), refreshInput(account, null)) ?: return null
+        return output.lineSequence().firstOrNull { it.startsWith("password=") }?.removePrefix("password=")
     }
 
     suspend fun remove(account: GitAccount) = withContext(Dispatchers.IO) {
         tokenFor(account)?.let { runGit(listOf("credential", "reject"), credentialInput(account, it)) }
+        refreshTokenFor(account)?.let { runGit(listOf("credential", "reject"), refreshInput(account, it)) }
         sessionTokens.remove(account)
+        sessionRefreshTokens.remove(account)
         _accounts.value -= account
         save()
     }
@@ -82,6 +119,12 @@ class GitAccountsRepository @Inject constructor(
         append("protocol=https\nhost=${account.host}\n")
         append("username=${if (account.provider == GitProvider.GITLAB) "oauth2" else account.username}\n")
         if (token != null) append("password=$token\n")
+        append("\n")
+    }
+
+    private fun refreshInput(account: GitAccount, refreshToken: String?) = buildString {
+        append("protocol=https\nhost=gitia-refresh.${account.host}\nusername=${account.username}\n")
+        if (refreshToken != null) append("password=$refreshToken\n")
         append("\n")
     }
 
