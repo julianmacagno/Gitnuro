@@ -86,3 +86,20 @@ during the edits, 2 runs each):
 | --- | ---: | ---: |
 | CPU for 30 edits | 5.51 / 5.59 s | **4.56 / 4.59 s** |
 | CPU per edit | ~185 ms | **~153 ms** |
+
+## 5. A commit's diff is not reloaded when the working tree changes
+
+**Problem.** The open diff was reloaded on every status refresh (`RepositoryOpenViewModel.diffRefreshTrigger`), whatever
+it showed. A commit's diff never changes, but it was formatted again (submodules read included) into new objects, the
+diff pane recomposed and, with the software renderer, the whole window was repainted: in an async-profiler CPU profile of
+the edits below, 55 % of the CPU was Skia filling the window (`rect_memset32`, `blit_row_color32`), against 29 % for the
+status itself.
+
+**Change.** The status refresh only reloads the diff of uncommitted changes.
+
+Same scenario as change 4 (30 edits of a tracked file, with a commit's diff open, as the benchmark leaves it):
+
+| | before | after |
+| --- | ---: | ---: |
+| CPU for 30 edits | 4.55 / 4.56 s | **1.60 / 1.61 s** |
+| CPU per edit | ~152 ms | **~53 ms** |
