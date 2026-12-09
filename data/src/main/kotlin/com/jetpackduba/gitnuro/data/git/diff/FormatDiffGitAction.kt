@@ -10,6 +10,8 @@ import com.jetpackduba.gitnuro.domain.errors.bind
 import com.jetpackduba.gitnuro.domain.interfaces.IFormatDiffGitAction
 import com.jetpackduba.gitnuro.domain.models.DiffResult
 import com.jetpackduba.gitnuro.domain.models.Hunk
+import com.jetpackduba.gitnuro.domain.services.GlobalSettingsService
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
@@ -28,6 +30,7 @@ class FormatDiffGitAction @Inject constructor(
     private val getSubmodulesGitAction: GetSubmodulesGitAction,
     private val textDiffFromDiffLinesGitAction: TextDiffFromDiffLinesGitAction,
     private val jgit: JGit,
+    private val settings: GlobalSettingsService,
 ) : IFormatDiffGitAction {
     override suspend operator fun invoke(
         repositoryPath: String,
@@ -35,6 +38,7 @@ class FormatDiffGitAction @Inject constructor(
         isDisplayFullFile: Boolean,
     ) = jgit.provide(repositoryPath) { git ->
         val repository = git.repository
+        val contextLines = settings.diffContextLines.first().coerceIn(0, 100)
         val submodules = getSubmodulesGitAction(repositoryPath).bind()
 
         val diffEntry = getDiffEntryFromDiffTypeGitAction(git, diffType)
@@ -71,7 +75,7 @@ class FormatDiffGitAction @Inject constructor(
 
                 // If we can, generate text diff (if one of the files has never been a binary file)
                 val hasGeneratedTextDiff = canGenerateTextDiffGitAction(rawOld, rawNew) { oldRawText, newRawText ->
-                    val hunks = formatHunksGitAction(fileHeader, oldRawText, newRawText, isDisplayFullFile)
+                    val hunks = formatHunksGitAction(fileHeader, oldRawText, newRawText, isDisplayFullFile, contextLines)
                     val hunksDiffed = diffHunksParts(hunks)
                     diffResult =
                         DiffResult.Text(

@@ -10,5 +10,6 @@ interface IFormatHunksGitAction {
         rawOld: RawText,
         rawNew: RawText,
         isDisplayFullFile: Boolean,
+        contextLines: Int,
     ): List<Hunk>
 }

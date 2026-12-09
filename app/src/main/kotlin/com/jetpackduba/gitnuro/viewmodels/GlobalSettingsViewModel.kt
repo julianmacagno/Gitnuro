@@ -4,6 +4,7 @@ import androidx.compose.runtime.Immutable
 import com.jetpackduba.gitnuro.LogsRepository
 import com.jetpackduba.gitnuro.TabViewModel
 import com.jetpackduba.gitnuro.common.flows.combine
+import kotlinx.coroutines.flow.combine
 import com.jetpackduba.gitnuro.common.printError
 import com.jetpackduba.gitnuro.domain.models.GlobalConfig
 import com.jetpackduba.gitnuro.domain.models.AvatarProviderType
@@ -141,6 +142,8 @@ class GlobalSettingsViewModel @Inject constructor(
                 cacheCredentialsInMemory,
                 terminalPath,
             )
+        }.combine(globalSettingsService.diffContextLines) { state, diffContextLines -> // combine() above is capped at 30 flows
+            state.copy(diffContextLines = diffContextLines)
         }
     }
 
@@ -212,6 +215,7 @@ data class SettingsViewState(
     val verifySsl: Boolean,
     val cacheCredentialsInMemory: Boolean,
     val terminalPath: String?,
+    val diffContextLines: Int = GlobalSettingsService.DEFAULT_DIFF_CONTEXT_LINES,
 )
 
 sealed interface SettingsAction {

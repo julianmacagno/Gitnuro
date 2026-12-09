@@ -30,6 +30,7 @@ sealed interface GlobalConfig {
     data class CustomTheme(val value: String) : GlobalConfig
     data class SwapStatusPanes(val value: Boolean) : GlobalConfig
     data class DiffDisplayFullFile(val value: Boolean) : GlobalConfig
+    data class DiffContextLines(val value: Int) : GlobalConfig
     data class DiffTextViewType(val value: com.jetpackduba.gitnuro.domain.models.DiffTextViewType) : GlobalConfig
     data class ShowChangesAsTree(val value: Boolean) : GlobalConfig
     data class TerminalPath(val value: String) : GlobalConfig

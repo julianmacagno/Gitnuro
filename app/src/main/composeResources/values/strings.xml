@@ -205,6 +205,8 @@
     <string name="settings_branches_automatic_stash_description">To avoid losing work if the merge is aborted, the app can create a snapshot of the uncommitted changes</string>
     <string name="settings_layout_swap_status_title">Swap position for staged/unstaged views</string>
     <string name="settings_layout_swap_status_description">Show the list of unstaged changes above the list of staged changes</string>
+    <string name="settings_layout_diff_context_lines_title">Diff context lines</string>
+    <string name="settings_layout_diff_context_lines_description">Unchanged lines shown above and below each change (0-100)</string>
     <string name="settings_layout_diff_with_log_title">Show diff view below the commits history</string>
     <string name="settings_layout_diff_with_log_description">Allows you to keep both visible at the same time</string>
     <string name="settings_datetime_use_system_format_title">Use system's Date/Time format</string>

@@ -13,6 +13,7 @@ import com.jetpackduba.gitnuro.data.repositories.configuration.PreferencesKeys.d
 import com.jetpackduba.gitnuro.data.repositories.configuration.PreferencesKeys.dateFormatIs24hPreference
 import com.jetpackduba.gitnuro.data.repositories.configuration.PreferencesKeys.dateFormatUseDefaultPreference
 import com.jetpackduba.gitnuro.data.repositories.configuration.PreferencesKeys.dateFormatUseRelativePreference
+import com.jetpackduba.gitnuro.data.repositories.configuration.PreferencesKeys.diffContextLinesPreference
 import com.jetpackduba.gitnuro.data.repositories.configuration.PreferencesKeys.diffDisplayFullFilePreference
 import com.jetpackduba.gitnuro.data.repositories.configuration.PreferencesKeys.diffTextViewTypePreference
 import com.jetpackduba.gitnuro.data.repositories.configuration.PreferencesKeys.fastForwardMergePreference
@@ -79,6 +80,7 @@ class DataStoreGlobalSettingsRepository @Inject constructor(
         }
     override val swapStatusPanes get() = dataStore[swapStatusPanesPreference]
     override val showChangesAsTree get() = dataStore[showChangesAsTreePreference]
+    override val diffContextLines get() = dataStore[diffContextLinesPreference]
     override val diffDisplayFullFile get() = dataStore[diffDisplayFullFilePreference]
     override val diffTextViewType
         get() = dataStore[diffTextViewTypePreference].map {
@@ -152,6 +154,7 @@ class DataStoreGlobalSettingsRepository @Inject constructor(
                 is GlobalConfig.Theme -> setValue(themePreference, themeMapper.toData(globalConfig.value))
                 is GlobalConfig.CustomTheme -> setValue(customThemePreference, globalConfig.value)
                 is GlobalConfig.SwapStatusPanes -> setValue(swapStatusPanesPreference, globalConfig.value)
+                is GlobalConfig.DiffContextLines -> setValue(diffContextLinesPreference, globalConfig.value)
                 is GlobalConfig.DiffDisplayFullFile -> setValue(diffDisplayFullFilePreference, globalConfig.value)
                 is GlobalConfig.DiffTextViewType -> setValue(
                     diffTextViewTypePreference,

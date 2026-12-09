@@ -11,6 +11,7 @@ object PreferencesKeys {
     val customThemePreference get() = stringPreferencesKey("custom_theme")
     val linesHeightPreference get() = stringPreferencesKey("lines_height")
     val swapStatusPanesPreference get() = booleanPreferencesKey("swap_status_panes")
+    val diffContextLinesPreference get() = intPreferencesKey("diff_context_lines")
     val diffDisplayFullFilePreference get() = booleanPreferencesKey("diff_display_full_file")
     val groupBranchesWithRemotesPreference get() = booleanPreferencesKey("group_branches_with_remotes")
     val diffTextViewTypePreference get() = stringPreferencesKey("diff_text_view")

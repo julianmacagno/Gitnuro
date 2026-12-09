@@ -25,6 +25,7 @@ interface GlobalSettingsRepository {
     val swapStatusPanes: Flow<Boolean?>
     val showChangesAsTree: Flow<Boolean?>
     val diffDisplayFullFile: Flow<Boolean?>
+    val diffContextLines: Flow<Int?>
     val diffTextViewType: Flow<DiffTextViewType?>
     val groupBranchesWithRemotes: Flow<Boolean?>
     val showDiffWithLog: Flow<Boolean?>
