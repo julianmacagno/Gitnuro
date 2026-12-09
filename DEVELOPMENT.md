@@ -78,9 +78,21 @@ The app checks `latest.json` in this repository (`AppConstants.VERSION_CHECK_URL
 1. Bump `AppConstants.APP_VERSION` and `AppConstants.APP_VERSION_CODE` (always increase the code), and `projectVersion` in
    `app/build.gradle.kts`.
 2. Update `appVersion` and `appCode` in `latest.json` with the same values.
-3. Merge to `main`, push the tag (`git tag v<version> && git push --tags`) and publish the draft release created by the
+3. Update the What's new of the release (see below).
+4. Merge to `main`, push the tag (`git tag v<version> && git push --tags`) and publish the draft release created by the
    workflow. `latest.json` must reach `main` only after the release is published, otherwise users get a notice with
    nothing to download.
+
+### What's new
+
+The What's new dialog lists what changed in the current version. It opens by itself the first time each version starts
+(`UiStateRepository.whatsNewSeenVersionCode` keeps the `APP_VERSION_CODE` it was last shown for); after that it opens
+from the "What's new" link of the bottom bar.
+
+Keep it up to date: every user-facing change merged into `develop` should add an item to it, and each release replaces
+the items of the previous version. The texts are the `whats_new_new`, `whats_new_improved` and `whats_new_fixed` arrays
+in `composeResources/values/strings.xml` (English) and `composeResources/values-es/strings.xml` (Spanish); always update
+both. The dialog is `ui/dialogs/WhatsNewDialog.kt` and the version it shows is `AppConstants.APP_VERSION`.
 
 ## Keeping up with upstream
 

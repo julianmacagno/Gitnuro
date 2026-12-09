@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="whats_new_title">Novedades</string>
+    <string name="whats_new_version">Versión %1$s</string>
+    <string name="whats_new_section_new">Nuevo</string>
+    <string name="whats_new_section_improved">Mejoras</string>
+    <string name="whats_new_section_fixed">Correcciones</string>
+    <string-array name="whats_new_new">
+        <item>Organizá tus pestañas en grupos de repositorios.</item>
+        <item>Abrí varios repositorios a la vez.</item>
+        <item>Hacé stage, unstage o descartá solo el texto que seleccionás en el diff.</item>
+        <item>Fetch automático opcional al cambiar de pestaña o volver a la app.</item>
+        <item>Scroll con Re Pág y Av Pág.</item>
+        <item>Instalación fácil en Linux, macOS y Windows con una sola descarga.</item>
+        <item>Conectá tus cuentas de GitHub y GitLab y cloná tus repositorios desde una lista.</item>
+        <item>Actualizá la app con un clic.</item>
+        <item>Buscá dentro del diff con Ctrl+F.</item>
+        <item>Opción para mostrar el diff debajo de la lista de commits, así se ven los dos.</item>
+        <item>Mirá quién escribió cada commit.</item>
+        <item>Mirá cuántos commits tiene cada rama para hacer pull.</item>
+        <item>Se detectan los archivos renombrados.</item>
+        <item>Elegí cuántas líneas de contexto muestra el diff.</item>
+        <item>Borrá varios archivos a la vez.</item>
+    </string-array>
+    <string-array name="whats_new_improved">
+        <item>Funciona con Java 17 o más nuevo.</item>
+        <item>Mejor resaltado de sintaxis.</item>
+        <item>Los cambios unstaged se muestran primero.</item>
+        <item>Usa un 65% menos de memoria.</item>
+        <item>Refresco más rápido.</item>
+        <item>Nuevo diseño del menú para abrir repositorios.</item>
+    </string-array>
+    <string-array name="whats_new_fixed">
+        <item>El diff ahora se cierra después de commitear el archivo.</item>
+        <item>El rebase interactivo ahora se abre aunque haya un diff abierto.</item>
+        <item>Al cambiar de diff, ahora empieza desde arriba.</item>
+        <item>Arreglos en el instalador de Windows.</item>
+    </string-array>
+</resources>

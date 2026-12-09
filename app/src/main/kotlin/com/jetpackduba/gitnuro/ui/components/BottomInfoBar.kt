@@ -17,6 +17,8 @@ import com.jetpackduba.gitnuro.app.generated.resources.bottom_info_bar_update_av
 import com.jetpackduba.gitnuro.app.generated.resources.bottom_info_bar_update_done
 import com.jetpackduba.gitnuro.app.generated.resources.bottom_info_bar_update_failed
 import com.jetpackduba.gitnuro.app.generated.resources.bottom_info_bar_update_installing
+import com.jetpackduba.gitnuro.app.generated.resources.whats_new_title
+import com.jetpackduba.gitnuro.ui.dialogs.WhatsNew
 import com.jetpackduba.gitnuro.updates.UpdateInstaller
 import com.jetpackduba.gitnuro.extensions.handMouseClickable
 import com.jetpackduba.gitnuro.updates.Update
@@ -55,6 +57,16 @@ fun BottomInfoBar(
                 modifier = Modifier.padding(end = 16.dp)
             )
         }
+
+        Text(
+            stringResource(Res.string.whats_new_title),
+            style = MaterialTheme.typography.body2,
+            color = MaterialTheme.colors.primaryVariant,
+            maxLines = 1,
+            modifier = Modifier
+                .padding(end = 16.dp)
+                .handMouseClickable { WhatsNew.show() }
+        )
 
         Text(
             stringResource(Res.string.bottom_info_bar_app_version, AppConstants.APP_VERSION),
