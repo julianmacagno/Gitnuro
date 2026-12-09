@@ -13,7 +13,7 @@ plugins {    // Apply the shared build logic from a convention plugin.
 val javaLanguageVersion = JavaLanguageVersion.of(25)
 
 // Remember to update Constants.APP_VERSION when changing this version
-val projectVersion = "2.2"
+val projectVersion = "2.3"
 
 val projectName = "GitIA"
 

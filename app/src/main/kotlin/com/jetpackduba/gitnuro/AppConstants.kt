@@ -27,8 +27,8 @@ object AppConstants {
     const val APP_NAME = "GitIA"
     const val APP_DESCRIPTION =
         "GitIA is an enhanced, AI-developed fork of Gitnuro, a Git client that allows you to manage multiple repositories with a modern experience and live visual representation of your repositories' state."
-    const val APP_VERSION = "2.2"
-    const val APP_VERSION_CODE = 29
+    const val APP_VERSION = "2.3"
+    const val APP_VERSION_CODE = 30
     const val UPSTREAM_URL = "https://github.com/JetpackDuba/Gitnuro"
     const val UPSTREAM_SPONSOR_URL = "https://github.com/sponsors/JetpackDuba"
     const val GPL_URL = "https://www.gnu.org/licenses/gpl-3.0.html"
