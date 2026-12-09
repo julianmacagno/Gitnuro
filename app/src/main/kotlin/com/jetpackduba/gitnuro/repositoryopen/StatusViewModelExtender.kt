@@ -285,6 +285,7 @@ class StatusViewModelExtender @AssistedInject constructor(
         }
 
         is StatusAction.Delete -> deleteFile(action.statusEntry)
+        is StatusAction.DeleteSelected -> deleteSelectedUnstaged()
         is StatusAction.DirectoryAction -> when (action.entryType) {
             EntryType.STAGED -> unstageByDirectory(action.path)
             EntryType.UNSTAGED -> stageByDirectory(action.path)
@@ -594,7 +595,14 @@ class StatusViewModelExtender @AssistedInject constructor(
     private fun skipRebase() = skipRebaseUseCase()
     private fun resetRepoState() = resetRepositoryStateUseCase()
 
-    private fun deleteFile(statusEntry: StatusEntry) = deleteFileUseCase(statusEntry.filePath)
+    private fun deleteFile(statusEntry: StatusEntry) = deleteFileUseCase(listOf(statusEntry.filePath))
+
+    private fun deleteSelectedUnstaged() = deleteFileUseCase(
+        selectedUnstagedDiffEntries.value
+            .map { it.statusEntry }
+            .filter { it.statusType != StatusType.REMOVED } // already gone from disk
+            .map { it.filePath }
+    )
 
     fun amend(isAmend: Boolean) {
         this.isAmend.value = isAmend

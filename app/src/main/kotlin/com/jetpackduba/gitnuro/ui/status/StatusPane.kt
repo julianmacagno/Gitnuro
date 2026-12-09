@@ -297,6 +297,7 @@ fun ColumnScope.ChangesList(
             selectedEntriesCount = selectedEntries.count(),
             entryType = entryType,
             onDiscard = { onAction(StatusAction.DiscardSelected(entryType)) },
+            onDelete = { onAction(StatusAction.DeleteSelected) },
             onStageSelected = { onAction(StatusAction.SelectedEntriesAction(EntryType.UNSTAGED)) },
             onUnstageSelected = { onAction(StatusAction.SelectedEntriesAction(EntryType.STAGED)) },
             onCopyFilesPath = { relative ->
