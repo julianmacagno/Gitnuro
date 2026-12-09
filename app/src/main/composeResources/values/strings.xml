@@ -389,4 +389,41 @@
     <string name="reset_branch_dialog_entry_mixed_subtitle">Keep the changes (unstaged)</string>
     <string name="reset_branch_dialog_entry_hard_title">Hard reset</string>
     <string name="reset_branch_dialog_entry_hard_subtitle">Discard all the changes</string>
+
+    <string name="whats_new_title">What's new</string>
+    <string name="whats_new_version">Version %1$s</string>
+    <string name="whats_new_section_new">New</string>
+    <string name="whats_new_section_improved">Improved</string>
+    <string name="whats_new_section_fixed">Fixed</string>
+    <string-array name="whats_new_new">
+        <item>Organize your tabs in repository groups.</item>
+        <item>Open several repositories at once.</item>
+        <item>Stage, unstage or discard just the text you select in the diff.</item>
+        <item>Optional automatic fetch when you switch tabs or come back to the app.</item>
+        <item>Scroll with Page Up and Page Down.</item>
+        <item>Easy install on Linux, macOS and Windows with a single download.</item>
+        <item>Connect your GitHub and GitLab accounts and clone your repositories from a list.</item>
+        <item>Update the app in one click.</item>
+        <item>Search inside the diff with Ctrl+F.</item>
+        <item>Option to show the diff below the commit list, so both stay visible.</item>
+        <item>See who wrote each commit.</item>
+        <item>See how many commits each branch has to pull.</item>
+        <item>Renamed files are detected.</item>
+        <item>Choose how many lines of context the diff shows.</item>
+        <item>Delete several files at once.</item>
+    </string-array>
+    <string-array name="whats_new_improved">
+        <item>Works with Java 17 or newer.</item>
+        <item>Better syntax highlighting.</item>
+        <item>Unstaged changes are shown first.</item>
+        <item>Uses 65% less memory.</item>
+        <item>Faster refresh.</item>
+        <item>New look for the open repository menu.</item>
+    </string-array>
+    <string-array name="whats_new_fixed">
+        <item>The diff now closes after you commit the file.</item>
+        <item>Interactive rebase now opens even with a diff open.</item>
+        <item>Switching to another diff now starts at the top.</item>
+        <item>Windows installer fixes.</item>
+    </string-array>
 </resources>

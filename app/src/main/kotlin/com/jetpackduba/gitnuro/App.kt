@@ -20,6 +20,8 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
@@ -47,6 +49,7 @@ import com.jetpackduba.gitnuro.extensions.toAppWindowPlacement
 import com.jetpackduba.gitnuro.extensions.toComposeWindowPlacement
 import com.jetpackduba.gitnuro.theme.AppTheme
 import com.jetpackduba.gitnuro.theme.ColorsScheme
+import com.jetpackduba.gitnuro.theme.dialogOverlay
 import com.jetpackduba.gitnuro.theme.onBackgroundSecondary
 import com.jetpackduba.gitnuro.ui.AppTab
 import com.jetpackduba.gitnuro.ui.AppViewModel
@@ -54,6 +57,8 @@ import com.jetpackduba.gitnuro.ui.components.TabGroupSelector
 import com.jetpackduba.gitnuro.ui.components.TabsRow
 import com.jetpackduba.gitnuro.ui.components.TabInformation
 import com.jetpackduba.gitnuro.ui.context_menu.AppPopupMenu
+import com.jetpackduba.gitnuro.ui.dialogs.WhatsNew
+import com.jetpackduba.gitnuro.ui.dialogs.WhatsNewDialog
 import com.jetpackduba.gitnuro.viewmodels.RepositoryTabViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -132,6 +137,11 @@ class App @Inject constructor(
 
         if (dirToOpen != null)
             addDirTab(dirToOpen)
+
+        if (uiStateRepository.whatsNewSeenVersionCode.first() != AppConstants.APP_VERSION_CODE && !BenchScenario.enabled) {
+            WhatsNew.show()
+            uiStateRepository.whatsNewSeenVersionCode(AppConstants.APP_VERSION_CODE)
+        }
 
         if (BenchScenario.enabled) CoroutineScope(Dispatchers.Default).launch { BenchScenario.run(appViewModel) }
 
@@ -245,6 +255,21 @@ class App @Inject constructor(
                     ) {
                         Box(modifier = Modifier.background(MaterialTheme.colors.background)) {
                             AppTabs()
+                        }
+
+                        val isWhatsNewVisible by WhatsNew.isVisible.collectAsState()
+
+                        if (isWhatsNewVisible) {
+                            Dialog(
+                                onDismissRequest = { WhatsNew.hide() },
+                                properties = DialogProperties(
+                                    scrimColor = MaterialTheme.colors.dialogOverlay,
+                                    dismissOnClickOutside = false,
+                                    usePlatformDefaultWidth = false,
+                                ),
+                            ) {
+                                WhatsNewDialog(onDismiss = { WhatsNew.hide() })
+                            }
                         }
                     }
                 }

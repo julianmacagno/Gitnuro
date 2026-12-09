@@ -8,8 +8,10 @@ interface UiStateRepository {
 
     val firstPaneWidth: Flow<Float?>
     val thirdPaneWidth: Flow<Float?>
+    val whatsNewSeenVersionCode: Flow<Int?>
 
     suspend fun windowPlacement(value: WindowPlacement)
     suspend fun firstPaneWidth(value: Float)
     suspend fun thirdPaneWidth(value: Float)
+    suspend fun whatsNewSeenVersionCode(value: Int)
 }
