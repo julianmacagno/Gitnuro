@@ -51,7 +51,9 @@ import com.jetpackduba.gitnuro.ui.components.tooltip.DelayedTooltip
 import com.jetpackduba.gitnuro.ui.context_menu.ContextMenu
 import com.jetpackduba.gitnuro.ui.context_menu.ContextMenuElement
 import com.jetpackduba.gitnuro.ui.context_menu.SelectionAwareTextContextMenu
+import com.jetpackduba.gitnuro.ui.diff.syntax_highlighter.SyntaxColors
 import com.jetpackduba.gitnuro.ui.diff.syntax_highlighter.SyntaxHighlighter
+import com.jetpackduba.gitnuro.ui.diff.syntax_highlighter.syntaxColors
 import com.jetpackduba.gitnuro.ui.diff.syntax_highlighter.getSyntaxHighlighterFromExtension
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collectLatest
@@ -1336,17 +1338,13 @@ fun DiffText(text: String, matchLine: MatchLine?, syntaxHighlighter: SyntaxHighl
     val line = matchLine ?: MatchLine(listOf(DiffMatchPatch.Diff(DiffMatchPatch.Operation.EQUAL, text)))
 
     val diffContentRemoved = MaterialTheme.colors.diffContentRemoved
-    val diffComment = MaterialTheme.colors.diffComment
-    val diffKeyword = MaterialTheme.colors.diffKeyword
-    val diffAnnotation = MaterialTheme.colors.diffAnnotation
+    val syntaxColors = syntaxColors()
     val diffContentAdded = MaterialTheme.colors.diffContentAdded
 
-    val annotatedString = remember(line) {
+    val annotatedString = remember(line, syntaxColors) {
         formatDiff(
             line = line,
-            commentColor = diffComment,
-            keywordColor = diffKeyword,
-            annotationColor = diffAnnotation,
+            syntaxColors = syntaxColors,
             contentAddedColor = diffContentAdded,
             contentRemovedColor = diffContentRemoved,
             syntaxHighlighter = syntaxHighlighter,
@@ -1390,9 +1388,7 @@ fun emptyLineNumber(charactersCount: Int): String {
 
 fun formatDiff(
     line: MatchLine,
-    commentColor: Color,
-    keywordColor: Color,
-    annotationColor: Color,
+    syntaxColors: SyntaxColors,
     contentAddedColor: Color,
     contentRemovedColor: Color,
     syntaxHighlighter: SyntaxHighlighter,
@@ -1431,9 +1427,7 @@ fun formatDiff(
 
     return syntaxHighlighter.syntaxHighlight(
         annotatedString = annotatedString,
-        commentColor = commentColor,
-        keywordColor = keywordColor,
-        annotationColor = annotationColor,
+        colors = syntaxColors,
     )
 }
 

@@ -31,6 +31,9 @@ val lightTheme = ColorsScheme(
     diffKeyword = Color(0xff3b83cf),
     diffAnnotation = Color(0xff9f9927),
     diffComment = Color(0xff0d9141),
+    diffString = Color(0xffc2410c),
+    diffNumber = Color(0xff8250df),
+    diffType = Color(0xff1b7f8c),
     isLight = true,
 )
 
@@ -64,5 +67,8 @@ val darkTheme = ColorsScheme(
     diffKeyword = Color(0xffa3caf1),
     diffAnnotation = Color(0xFFB3AE5F),
     diffComment = Color(0xFF70C290),
+    diffString = Color(0xFFE0A370),
+    diffNumber = Color(0xFFC9A7F5),
+    diffType = Color(0xFF5FC9C0),
     isLight = false,
 )

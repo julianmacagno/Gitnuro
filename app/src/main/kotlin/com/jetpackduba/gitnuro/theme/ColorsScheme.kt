@@ -44,6 +44,9 @@ data class ColorsScheme(
     val diffKeyword: Color,
     val diffAnnotation: Color,
     val diffComment: Color,
+    val diffString: Color,
+    val diffNumber: Color,
+    val diffType: Color,
     val isLight: Boolean,
 ) {
     fun toComposeColors(): Colors {

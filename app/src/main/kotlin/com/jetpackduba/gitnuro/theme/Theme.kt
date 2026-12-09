@@ -155,6 +155,18 @@ val Colors.diffComment: Color
     @Composable
     get() = theme.diffComment
 
+val Colors.diffString: Color
+    @Composable
+    get() = theme.diffString
+
+val Colors.diffNumber: Color
+    @Composable
+    get() = theme.diffNumber
+
+val Colors.diffType: Color
+    @Composable
+    get() = theme.diffType
+
 val Colors.isDark: Boolean
     get() = !this.isLight
 
