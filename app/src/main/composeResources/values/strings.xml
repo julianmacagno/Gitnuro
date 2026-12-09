@@ -342,6 +342,8 @@
     <string name="clone_accounts_continue">Continue</string>
     <string name="clone_accounts_remove">Remove account</string>
     <string name="clone_accounts_retry">Retry</string>
+    <string name="clone_accounts_reconnect">Reconnect</string>
+    <string name="clone_accounts_copied">Copied!</string>
 
     <!-- Create branch dialog -->
     <string name="create_branch_dialog_title">New branch</string>

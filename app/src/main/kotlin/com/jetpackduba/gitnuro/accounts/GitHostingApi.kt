@@ -169,10 +169,12 @@ object GitHostingApi {
         }
 
         val message = when (status) {
-            401 -> "Invalid or expired token"
+            401 -> throw UnauthorizedException()
             403 -> "Access denied (missing token permissions or rate limited)"
             else -> "HTTP $status"
         }
         throw IOException(message)
     }
 }
+
+class UnauthorizedException : IOException("Invalid or expired token")
