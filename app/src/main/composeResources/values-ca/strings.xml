@@ -8,7 +8,7 @@
     <string name="generic_button_close">Tancar</string>
     <string name="generic_button_continue">Continuar</string>
     <string name="generic_save">Guardar</string>
-    <string name="generic_save_as_default">Guardar com a preull</string>
+    <string name="generic_save_as_default">Guardar com a predeterminat</string>
     <string name="generic_repository_url">URL del repositori</string>
     <string name="generic_directory">Directori</string>
     <string name="generic_search">Cerca</string>
@@ -64,7 +64,7 @@
     <string name="bottom_info_bar_name_and_email">%1$s &lt;%2$s&gt;</string>
     <string name="bottom_info_bar_name_not_set">Nom no configurat</string>
     <string name="bottom_info_bar_email_not_set">Correu no configurat</string>
-    <string name="bottom_info_bar_update_available">Actualització %1$s disponible</string>
+    <string name="bottom_info_bar_update_available">Actualització %1$s disponible, fes clic per instal·lar-la</string>
     <string name="bottom_info_bar_app_version">Versió %1$s</string>
 
     <!-- Side pane view -->
@@ -272,7 +272,7 @@
 
 
     <!-- Notifications -->
-    <string name="notification_copied_branch_to_clipboard">"%1$s" copiat al portapapers</string>
+    <string name="notification_copied_branch_to_clipboard">"%1$s" copiat al porta-retalls</string>
 
     <!-- Error dialog -->
     <string name="error_dialog_copy_button_tooltip">Copiar error</string>
@@ -398,4 +398,80 @@
     <!-- Base user password dialog -->
     <string name="user_password_dialog_label_username">Usuari</string>
     <string name="user_password_dialog_label_password">Contrasenya</string>
+    <string name="bottom_info_bar_update_installing">Instal·lant l'actualització…</string>
+    <string name="bottom_info_bar_update_done">Actualització instal·lada, reinicia GitIA per aplicar-la</string>
+    <string name="bottom_info_bar_update_failed">L'actualització ha fallat, fes clic per tornar-ho a provar</string>
+    <string name="status_entries_context_menu_delete_multiple_files">Eliminar %1$s fitxers</string>
+    <string name="settings_layout_diff_context_lines_title">Línies de context del diff</string>
+    <string name="settings_layout_diff_context_lines_description">Línies sense canvis que es mostren a sobre i a sota de cada canvi (0-100)</string>
+    <string name="settings_appearence_language_option_system_default">Predeterminat del sistema</string>
+    <string name="tab_groups_new_group">Nou grup...</string>
+    <string name="tab_groups_rename_group">Reanomenar grup</string>
+    <string name="tab_groups_delete_group">Eliminar grup</string>
+    <string name="tab_groups_new_group_title">Nou grup</string>
+    <string name="tab_groups_dialog_subtitle">Cada grup té el seu propi conjunt de repositoris oberts</string>
+    <string name="tab_groups_dialog_create">Crear</string>
+    <string name="tab_groups_dialog_rename">Reanomenar</string>
+    <string name="clone_accounts_or_choose">O tria un dels teus repositoris</string>
+    <string name="clone_accounts_select_repository">Selecciona un repositori</string>
+    <string name="clone_accounts_add_account">+ Afegir compte</string>
+    <string name="clone_accounts_host">Servidor de GitLab</string>
+    <string name="clone_accounts_token">Token d'accés personal</string>
+    <string name="clone_accounts_token_hint_github">Crea'n un a GitHub → Settings → Developer settings → Personal access tokens (classic) amb els permisos repo i workflow.</string>
+    <string name="clone_accounts_token_hint_gitlab">Crea'n un a GitLab → Preferences → Access tokens amb els permisos read_api, read_repository i write_repository.</string>
+    <string name="clone_accounts_enter_code">Introdueix aquest codi a %1$s:</string>
+    <string name="clone_accounts_not_persisted">No hi ha cap credential helper de git configurat, així que el token s'oblidarà quan es tanqui GitIA. Configura'n un (credential.helper) per conservar-lo.</string>
+    <string name="clone_accounts_prefer_token">Recomanat: fes servir un token d'accés personal. L'inici de sessió amb el navegador pot caducar.</string>
+    <string name="clone_accounts_connect">Connectar amb token</string>
+    <string name="clone_accounts_sign_in_browser">Iniciar sessió amb el navegador</string>
+    <string name="clone_accounts_copy_code">Copiar codi</string>
+    <string name="clone_accounts_open_browser">Obrir navegador</string>
+    <string name="clone_accounts_code_copied">S'ha copiat el codi al porta-retalls.</string>
+    <string name="clone_accounts_continue">Continuar</string>
+    <string name="clone_accounts_remove">Eliminar compte</string>
+    <string name="clone_accounts_retry">Tornar-ho a provar</string>
+    <string name="clone_accounts_reconnect">Tornar a connectar</string>
+    <string name="clone_accounts_copied">Copiat!</string>
+    <string name="whats_new_title">Novetats</string>
+    <string name="whats_new_version">Versió %1$s</string>
+    <string name="whats_new_section_new">Nou</string>
+    <string name="whats_new_section_improved">Millores</string>
+    <string name="whats_new_section_fixed">Correccions</string>
+    <string-array name="whats_new_new">
+        <item>Organitza les pestanyes en grups de repositoris.</item>
+        <item>Obre diversos repositoris alhora.</item>
+        <item>Prepara, treu o descarta només el text que seleccionis al diff.</item>
+        <item>Fetch automàtic opcional en canviar de pestanya o tornar a l'aplicació.</item>
+        <item>Desplaça't amb Re Pàg i Av Pàg.</item>
+        <item>Instal·lació fàcil a Linux, macOS i Windows amb una sola descàrrega.</item>
+        <item>Connecta els teus comptes de GitHub i GitLab i clona els teus repositoris des d'una llista.</item>
+        <item>Actualitza l'aplicació amb un clic.</item>
+        <item>Cerca dins del diff amb Ctrl+F.</item>
+        <item>Opció per mostrar el diff sota la llista de commits, per veure'ls tots dos alhora.</item>
+        <item>Consulta qui ha escrit cada commit.</item>
+        <item>Consulta quants commits té cada branca per fer pull.</item>
+        <item>Es detecten els fitxers reanomenats.</item>
+        <item>Tria quantes línies de context mostra el diff.</item>
+        <item>Elimina diversos fitxers alhora.</item>
+        <item>Tria l'idioma de l'aplicació: anglès, castellà o català.</item>
+        <item>Confirmació abans d'eliminar branques, configurable.</item>
+    </string-array>
+    <string-array name="whats_new_improved">
+        <item>Funciona amb Java 17 o posterior.</item>
+        <item>Millor ressaltat de sintaxi.</item>
+        <item>Els canvis sense preparar es mostren primer.</item>
+        <item>Fa servir un 65% menys de memòria.</item>
+        <item>Actualització més ràpida de les dades del repositori.</item>
+        <item>Nou disseny del menú per obrir repositoris.</item>
+    </string-array>
+    <string-array name="whats_new_fixed">
+        <item>El diff ara es tanca després de fer commit del fitxer.</item>
+        <item>El rebase interactiu ara s'obre encara que hi hagi un diff obert.</item>
+        <item>En canviar de diff, ara comença des de dalt.</item>
+        <item>Correccions a l'instal·lador de Windows.</item>
+        <item>Obrir un submòdul des del diff torna a funcionar.</item>
+        <item>El rebase ja no falla quan un submòdul té conflictes.</item>
+        <item>Les branques i etiquetes s'actualitzen després de fer fetch de tots els remots.</item>
+        <item>Un hook que falla torna a mostrar el seu nom.</item>
+    </string-array>
 </resources>

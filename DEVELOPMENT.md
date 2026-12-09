@@ -91,8 +91,15 @@ from the "What's new" link of the bottom bar.
 
 Keep it up to date: every user-facing change merged into `develop` should add an item to it, and each release replaces
 the items of the previous version. The texts are the `whats_new_new`, `whats_new_improved` and `whats_new_fixed` arrays
-in `composeResources/values/strings.xml` (English) and `composeResources/values-es/strings.xml` (Spanish); always update
-both. The dialog is `ui/dialogs/WhatsNewDialog.kt` and the version it shows is `AppConstants.APP_VERSION`.
+in the `strings.xml` of every language (see Translations). The dialog is `ui/dialogs/WhatsNewDialog.kt` and the version
+it shows is `AppConstants.APP_VERSION`.
+
+## Translations
+
+The app is translated to English (`composeResources/values`), Spanish (`values-es`) and Catalan (`values-ca`). Every
+string added or changed in `values/strings.xml` must be added or changed in the other two in the same commit, keeping
+the same `%1$s` placeholders. Spanish is neutral Spanish: no voseo or regional words ("archivo", not "fichero";
+"Configuración", not "Ajustes"). Catalan uses infinitives for actions ("Eliminar fitxer").
 
 ## Keeping up with upstream
 
