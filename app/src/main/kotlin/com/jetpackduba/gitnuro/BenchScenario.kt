@@ -19,6 +19,9 @@ import kotlinx.coroutines.withTimeoutOrNull
 import com.jetpackduba.gitnuro.data.DataStoreFilesProvider
 import com.jetpackduba.gitnuro.domain.AppFilesManager
 import kotlinx.serialization.json.Json
+import org.jetbrains.skia.EncodedImageFormat
+import org.jetbrains.skia.Image
+import org.jetbrains.skiko.SkiaLayer
 import java.io.File
 import java.nio.file.Files
 import java.lang.management.ManagementFactory
@@ -31,7 +34,8 @@ import kotlin.system.exitProcess
  * which takes the groups (and their repositories) saved in GitIA's settings; `--bench=a,b;c,d` lists them instead
  * (groups separated by `;`, repositories by `,`). Options: `--bench-out=<tsv>` (default bench.tsv),
  * `--bench-limit=<repos per group>`, `--bench-commits=<commits per repo>`, `--bench-hold=<seconds>`, `--bench-rss=ps`,
- * `--bench-quick=<rounds>` (only opens and closes the groups that many times, to measure the open latency).
+ * `--bench-quick=<rounds>` (only opens and closes the groups that many times, to measure the open latency),
+ * `--bench-shots=<dir>` (saves a PNG of the window before each FPS measurement, to compare builds pixel by pixel).
  *
  * It runs with a throwaway settings directory, so the real tabs and groups are never touched, never fetches (auto fetch
  * is disabled while enabled) and only reads the repositories.
@@ -232,6 +236,7 @@ object BenchScenario {
             }
         }
         delay(1000)
+        options["shots"]?.let { dir -> withContext(Dispatchers.Main) { screenshot(windows, File(dir, "$label.png")) } }
         scope.launch { state.animateScrollBy(3_000f, tween(1000, easing = LinearEasing)) }.join() // warm up the JIT
 
         val frames = mutableListOf<Long>()
@@ -246,6 +251,17 @@ object BenchScenario {
         val line = "FPS\t$label\t%.1f\t%.1f\n".format(Locale.ROOT, fps, p95)
         rows.append(line)
         System.err.print("BENCH $line")
+    }
+
+    /** The last frame Skia drew, exactly as rendered (a screen capture is not possible on Wayland). */
+    private fun screenshot(windows: List<java.awt.Window>, file: File) {
+        fun findLayer(c: java.awt.Component): SkiaLayer? =
+            c as? SkiaLayer ?: (c as? java.awt.Container)?.components?.firstNotNullOfOrNull { findLayer(it) }
+
+        val layer = windows.firstNotNullOfOrNull { findLayer(it) } ?: return
+        file.parentFile.mkdirs()
+        val bitmap = layer.screenshot() ?: return
+        Image.makeFromBitmap(bitmap).encodeToData(EncodedImageFormat.PNG)?.bytes?.let(file::writeBytes)
     }
 
     private val latencies = mutableMapOf<String, MutableList<Double>>()
