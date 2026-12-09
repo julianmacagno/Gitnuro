@@ -9,65 +9,75 @@ import com.jetpackduba.gitnuro.domain.extensions.removeLineDelimiters
 import com.jetpackduba.gitnuro.theme.diffAnnotation
 import com.jetpackduba.gitnuro.theme.diffComment
 import com.jetpackduba.gitnuro.theme.diffKeyword
+import com.jetpackduba.gitnuro.theme.diffNumber
+import com.jetpackduba.gitnuro.theme.diffString
+import com.jetpackduba.gitnuro.theme.diffType
+
+enum class TokenType { COMMENT, STRING, KEYWORD, NUMBER, ANNOTATION, TYPE }
+
+data class Token(val start: Int, val end: Int, val type: TokenType)
+
+data class SyntaxColors(
+    val comment: Color,
+    val keyword: Color,
+    val annotation: Color,
+    val string: Color,
+    val number: Color,
+    val type: Color,
+) {
+    fun of(tokenType: TokenType): Color = when (tokenType) {
+        TokenType.COMMENT -> comment
+        TokenType.STRING -> string
+        TokenType.KEYWORD -> keyword
+        TokenType.NUMBER -> number
+        TokenType.ANNOTATION -> annotation
+        TokenType.TYPE -> type
+    }
+}
+
+@Composable
+fun syntaxColors(): SyntaxColors {
+    val colors = MaterialTheme.colors
+
+    return SyntaxColors(
+        comment = colors.diffComment,
+        keyword = colors.diffKeyword,
+        annotation = colors.diffAnnotation,
+        string = colors.diffString,
+        number = colors.diffNumber,
+        type = colors.diffType,
+    )
+}
 
 abstract class SyntaxHighlighter {
-    private val keywords: List<String> by lazy {
-        loadKeywords()
-    }
+    private val keywords: Set<String> by lazy { loadKeywords().toHashSet() }
 
-    fun syntaxHighlight(
-        annotatedString: AnnotatedString,
-        commentColor: Color,
-        keywordColor: Color,
-        annotationColor: Color,
-    ): AnnotatedString {
-        val cleanText = annotatedString.text
+    open fun tokenize(text: String): List<Token> {
+        if (isComment(text.trimStart())) return listOf(Token(0, text.length, TokenType.COMMENT))
 
-        var iteratedCharsCount = 0
-        val builder = AnnotatedString.Builder()
-        builder.append(cleanText)
+        val tokens = mutableListOf<Token>()
+        var start = 0
 
-        for (spanStyleRange in annotatedString.spanStyles) {
-            builder.addStyle(spanStyleRange.item, spanStyleRange.start, spanStyleRange.end)
+        for (word in text.split(" ")) {
+            val end = start + word.length
+
+            when {
+                keywords.contains(word) -> tokens.add(Token(start, end, TokenType.KEYWORD))
+                isAnnotation(word) -> tokens.add(Token(start, end, TokenType.ANNOTATION))
+            }
+
+            start = end + 1
         }
 
-        if (isComment(cleanText.trimStart())) {
-            builder.addStyle(
-                style = SpanStyle(color = commentColor),
-                start = 0,
-                end = cleanText.count(),
-            )
-        } else {
-            val words = cleanText.split(" ")
+        return tokens
+    }
 
-            words.forEachIndexed { index, word ->
-                val start = iteratedCharsCount
-                val end = iteratedCharsCount + word.count()
+    fun syntaxHighlight(annotatedString: AnnotatedString, colors: SyntaxColors): AnnotatedString {
+        val builder = AnnotatedString.Builder()
+        builder.append(annotatedString)
 
-                if (keywords.contains(word)) {
-                    builder.addStyle(
-                        style = SpanStyle(
-                            color = keywordColor,
-                        ),
-                        start = start,
-                        end = end,
-                    )
-                } else if (isAnnotation(word)) {
-                    builder.addStyle(
-                        style = SpanStyle(
-                            color = annotationColor,
-                        ),
-                        start = start,
-                        end = end,
-                    )
-                }
-
-                iteratedCharsCount += word.count() + 1
-
-                if (index == words.lastIndex) {
-                    iteratedCharsCount--
-                }
-            }
+        for (token in tokenize(annotatedString.text)) {
+            builder.addStyle(SpanStyle(color = colors.of(token.type)), token.start, token.end)
         }
 
         return builder.toAnnotatedString()
@@ -75,48 +85,9 @@ abstract class SyntaxHighlighter {
 
     @Composable
     fun syntaxHighlight(text: String): AnnotatedString {
-        val cleanText = text.replace(
-            "\t",
-            "    "
-        ).removeLineDelimiters()
+        val cleanText = text.replace("\t", "    ").removeLineDelimiters()
 
-        return if (isComment(cleanText.trimStart())) {
-            AnnotatedString(cleanText, spanStyle = SpanStyle(color = MaterialTheme.colors.diffComment))
-        } else {
-            val words = cleanText.split(" ")
-
-            val builder = AnnotatedString.Builder()
-
-            words.forEachIndexed { index, word ->
-                if (keywords.contains(word)) {
-                    builder.append(
-                        AnnotatedString(
-                            word,
-                            spanStyle = SpanStyle(
-                                color = MaterialTheme.colors.diffKeyword
-                            )
-                        )
-                    )
-                } else if (isAnnotation(word)) {
-                    builder.append(
-                        AnnotatedString(
-                            word,
-                            spanStyle = SpanStyle(
-                                color = MaterialTheme.colors.diffAnnotation
-                            )
-                        )
-                    )
-                } else {
-                    builder.append(word)
-                }
-
-                if (index < words.lastIndex) {
-                    builder.append(" ")
-                }
-            }
-
-            builder.toAnnotatedString()
-        }
+        return syntaxHighlight(AnnotatedString(cleanText), syntaxColors())
     }
 
     abstract fun isAnnotation(word: String): Boolean
@@ -129,22 +100,25 @@ fun getSyntaxHighlighterFromExtension(extension: String?): SyntaxHighlighter {
         language.extensions.contains(extension)
     }
 
-    return matchingHighlightLanguage?.highlighter?.invoke() ?: DefaultSyntaxHighlighter()
+    return matchingHighlightLanguage?.highlighter ?: defaultHighlighter
 }
 
-private enum class HighlightLanguagesSupported(val extensions: List<String>, val highlighter: () -> SyntaxHighlighter) {
+private val defaultHighlighter = DefaultSyntaxHighlighter()
+
+private enum class HighlightLanguagesSupported(val extensions: List<String>, create: () -> SyntaxHighlighter) {
     Kotlin(listOf("kt", "kts"), { KotlinSyntaxHighlighter() }),
     Rust(listOf("rs"), { RustSyntaxHighlighter() }),
-    TypeScript(
-        listOf("js", "jsx", "ts", "tsx", "vue", "astro", "svelte"),
-        { TypeScriptSyntaxHighlighter() }
-    ), // JS & various frameworks files also included
+    TypeScript(listOf("js", "jsx", "ts", "tsx", "mjs", "cjs"), { typeScriptSyntaxHighlighter() }),
+    Vue(listOf("vue", "astro", "svelte"), { vueSyntaxHighlighter() }),
+    Html(listOf("html", "htm"), { htmlSyntaxHighlighter() }),
+    Css(listOf("css"), { CssSyntaxHighlighter(isScss = false) }),
+    Scss(listOf("scss", "less"), { CssSyntaxHighlighter(isScss = true) }),
     Python(listOf("py"), { PythonSyntaxHighlighter() }),
-    Java(listOf("java"), { JavaSyntaxHighlighter() }),
+    Java(listOf("java"), { javaSyntaxHighlighter() }),
     CSharp(listOf("cs"), { CSharpSyntaxHighlighter() }),
     Cpp(listOf("c", "cpp", "c", "h", "hh", "hpp"), { CppSyntaxHighlighter() }), // C files also included
     PHP(listOf("php"), { PhpSyntaxHighlighter() }),
-    SQL(listOf("sql"), { SQLSyntaxHighlighter() }),
+    SQL(listOf("sql"), { sqlSyntaxHighlighter() }),
     Ruby(listOf("rb"), { RubySyntaxHighlighter() }),
     Go(listOf("go"), { GoSyntaxHighlighter() }),
     Dart(listOf("dart"), { DartSyntaxHighlighter() }),
@@ -152,5 +126,7 @@ private enum class HighlightLanguagesSupported(val extensions: List<String>, val
     Scala(listOf("scala", "sc"), { ScalaSyntaxHighlighter() }),
     Lua(listOf("lua"), { LuaSyntaxHighlighter() }),
     ObjectiveC(listOf("m", "mm"), { ObjectiveCSyntaxHighlighter() }),
-    Bash(listOf("sh", "bash", "zsh"), { BashSyntaxHighlighter() }),
+    Bash(listOf("sh", "bash", "zsh"), { BashSyntaxHighlighter() });
+
+    val highlighter: SyntaxHighlighter by lazy(create)
 }
