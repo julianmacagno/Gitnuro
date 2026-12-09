@@ -64,7 +64,7 @@ class GlobalSettingsService @Inject constructor(
         const val DEFAULT_LOG_SHOW_AUTHOR = false
         const val DEFAULT_LOG_SHOW_AUTHOR_WITH_EMAIL = false
         val DEFAULT_AVATAR_PROVIDER = AvatarProviderType.Gravatar
-        const val DEFAULT_SWAP_STATUS_PANES = false
+        const val DEFAULT_SWAP_STATUS_PANES = true
         const val DEFAULT_SHOW_CHANGES_AS_TREE = false
         const val DEFAULT_DIFF_DISPLAY_FULL_FILE = false
         val DEFAULT_DIFF_TEXT_VIEW_TYPE = DiffTextViewType.Unified

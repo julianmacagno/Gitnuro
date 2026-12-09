@@ -158,7 +158,7 @@ class GlobalSettingsViewModel @Inject constructor(
             showAuthorWithEmailInLog = false,
             avatarProvider = AvatarProviderType.Gravatar,
             groupBranchesWithRemotes = true,
-            swapStatusPanes = false,
+            swapStatusPanes = true,
             showDiffWithLog = false,
             pullWithRebase = false,
             pushWithLease = false,
