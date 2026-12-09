@@ -144,6 +144,12 @@ private fun AddAccountForm(viewModel: GitAccountsViewModel, reconnect: GitAccoun
             style = MaterialTheme.typography.body2,
             modifier = Modifier.padding(top = 4.dp),
         )
+        Text(
+            stringResource(Res.string.clone_accounts_prefer_token),
+            style = MaterialTheme.typography.body2,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.padding(top = 8.dp),
+        )
 
         when (val s = state) {
             is AddAccountState.Error -> Text(s.message, color = MaterialTheme.colors.error, modifier = Modifier.padding(top = 8.dp))
