@@ -58,7 +58,8 @@ opening a repository, a commit and a diff take, rotates the tabs, closes the gro
 and exits, writing `bench.tsv` (`--bench-out=<file>`). It runs with a throwaway settings directory, so your tabs and
 groups are never touched, never fetches and only reads the repositories. RSS comes from `/proc` on Linux, `ps` on macOS
 and PowerShell on Windows. `--bench-limit=<n>` limits the repositories per group and `--bench-commits=<n>` the commits
-opened per repository (6) for a quicker run. Pass the JVM flags to compare before `-jar`: e.g. the launcher's flags
+opened per repository (6) for a quicker run. `--bench-quick=<rounds>` only opens and closes the groups that many times and reports how long
+opening a repository takes (`LAT quick-open <median> <p90> <count>`), to compare a change in a minute. Pass the JVM flags to compare before `-jar`: e.g. the launcher's flags
 against none. Add `-XX:NativeMemoryTracking=summary` and run `jcmd <pid> VM.native_memory summary` to see where the
 native memory goes. `--bench-hold=<seconds>` keeps the app idle with each group open, so heap dumps
 (`jcmd <pid> GC.heap_dump -gz=1 heap.hprof.gz`), class histograms (`GC.class_histogram`) and memory maps (`System.map`)

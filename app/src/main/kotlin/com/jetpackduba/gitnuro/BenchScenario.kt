@@ -30,7 +30,8 @@ import kotlin.system.exitProcess
  * the log, selects commits, opens diffs, rotates tabs and closes them. Enabled only by the jar's `--bench` argument,
  * which takes the groups (and their repositories) saved in GitIA's settings; `--bench=a,b;c,d` lists them instead
  * (groups separated by `;`, repositories by `,`). Options: `--bench-out=<tsv>` (default bench.tsv),
- * `--bench-limit=<repos per group>`, `--bench-commits=<commits per repo>`, `--bench-hold=<seconds>`, `--bench-rss=ps`.
+ * `--bench-limit=<repos per group>`, `--bench-commits=<commits per repo>`, `--bench-hold=<seconds>`, `--bench-rss=ps`,
+ * `--bench-quick=<rounds>` (only opens and closes the groups that many times, to measure the open latency).
  *
  * It runs with a throwaway settings directory, so the real tabs and groups are never touched, never fetches (auto fetch
  * is disabled while enabled) and only reads the repositories.
@@ -110,6 +111,7 @@ object BenchScenario {
     var uiScope: CoroutineScope? = null
 
     private val out by lazy { File(options["out"] ?: "bench.tsv") }
+    private val quick by lazy { options["quick"]?.toIntOrNull() }
     private val commitsPerRepo by lazy { options["commits"]?.toInt() ?: 6 }
     private val rows = StringBuilder("step\trssMb\trssAnonMb\trssFileMb\theapLiveMb\theapCommittedMb\tnonHeapMb\tpeakRssMb\tcpuSec\telapsedSec\n")
 
@@ -118,6 +120,18 @@ object BenchScenario {
             withTimeoutOrNull(30_000) { while (uiScope == null) delay(50) } // the window is composed
             delay(1000) // and painted
             sample("start")
+
+            quick?.let { rounds ->
+                repeat(rounds) {
+                    for (group in groups) {
+                        group.forEach { repo -> openAndUse(appViewModel, repo, "quick") }
+                        appViewModel.tabs.value.toList().forEach { appViewModel.closeTab(it).join() }
+                        delay(300)
+                    }
+                }
+                reportLatencies("quick")
+                return
+            }
 
             for ((index, group) in groups.withIndex()) {
                 val name = "g$index"
@@ -164,6 +178,7 @@ object BenchScenario {
         appViewModel.addNewTabFromPath(repo, selectTab = true)
         val vm = currentViewModel(appViewModel) ?: run { rows.append("TIMEOUT\t$repo\n"); return }
         latency("open", openStart)
+        if (quick != null) return
 
         // Grow the log like scrolling to the bottom does, until no more pages come
         withTimeoutOrNull(60_000) {
