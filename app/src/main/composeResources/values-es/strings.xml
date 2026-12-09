@@ -25,7 +25,7 @@
     <string name="home_button_source_code">Código fuente</string>
     <string name="home_button_report_bug">Reportar un problema</string>
     <string name="home_button_additional_information">Información adicional</string>
-    <string name="home_button_settings">Configuración</string>
+    <string name="home_button_settings">Ajustes</string>
 
     <string name="home_recent_repositories_search_label">Búsqueda de repositorios recientes</string>
     <string name="home_recent_repositories_list_empty">¡No hay nada que ver aquí! Abre un repositorio primero</string>
@@ -36,26 +36,26 @@
     <string name="menu_open_dialog_title">Abrir un repositorio</string>
     <string name="menu_open_tooltip">Abrir un repositorio diferente</string>
     <string name="menu_pull">Pull</string>
-    <string name="menu_pull_default">Pull de la rama actual</string>
-    <string name="menu_pull_rebase">Pull de la rama actual con rebase</string>
+    <string name="menu_pull_default">Hacer pull de la rama actual</string>
+    <string name="menu_pull_rebase">Hacer pull de la rama actual con rebase</string>
     <string name="menu_pull_tooltip_disabled">Pull no disponible sin un repositorio remoto</string>
     <string name="menu_push">Push</string>
-    <string name="menu_push_tooltip">Push de los cambios de la rama actual</string>
+    <string name="menu_push_tooltip">Hacer push de los cambios de la rama actual</string>
     <string name="menu_push_tooltip_disabled">Push no disponible sin un repositorio remoto</string>
     <string name="menu_branch">Rama</string>
     <string name="menu_branch_tooltip">Crear una nueva rama</string>
-    <string name="menu_stash">Guardar</string>
-    <string name="menu_stash_tooltip">Guarda los cambios pendientes de commit</string>
-    <string name="menu_stash_tooltip_disabled">Modifica algunos archivos para poder guardar cambios</string>
-    <string name="menu_pop_stash">Recuperar</string>
-    <string name="menu_pop_stash_tooltip">Recuperar los últimos cambios guardados</string>
-    <string name="menu_pop_stash_tooltip_disabled">No hay cambios para recuperar</string>
+    <string name="menu_stash">Stash</string>
+    <string name="menu_stash_tooltip">Hacer stash de los cambios sin commit</string>
+    <string name="menu_stash_tooltip_disabled">Modifica algunos archivos para poder hacer stash</string>
+    <string name="menu_pop_stash">Pop stash</string>
+    <string name="menu_pop_stash_tooltip">Hacer pop del último stash</string>
+    <string name="menu_pop_stash_tooltip_disabled">No hay stashes para hacer pop</string>
     <string name="menu_terminal">Terminal</string>
     <string name="menu_terminal_tooltip">Abrir una terminal en la ruta del repositorio</string>
     <string name="menu_actions">Acciones</string>
     <string name="menu_actions_tooltip">Acciones adicionales</string>
-    <string name="menu_settings">Configuración</string>
-    <string name="menu_settings_tooltip">Configuración de GitIA</string>
+    <string name="menu_settings">Ajustes</string>
+    <string name="menu_settings_tooltip">Ajustes de GitIA</string>
 
     <string name="rebase_interactive_view_title">Rebase interactivo</string>
     <string name="rebase_interactive_view_button_complete_rebase">Completar rebase</string>
@@ -68,106 +68,106 @@
     <string name="bottom_info_bar_app_version">Versión %1$s</string>
 
     <!-- Side pane view -->
-    <string name="side_pane_search_hint">Busca ramas, etiquetas y más</string>
+    <string name="side_pane_search_hint">Busca ramas, tags y más</string>
     <string name="side_pane_local_branches_title">Ramas locales</string>
     <string name="side_pane_local_branches_current_branch_label">HEAD</string>
     <string name="side_pane_remotes_title">Remotos</string>
-    <string name="side_pane_tags_title">Etiquetas</string>
-    <string name="side_pane_stashes_title">Cambios guardados</string>
+    <string name="side_pane_tags_title">Tags</string>
+    <string name="side_pane_stashes_title">Stashes</string>
     <string name="side_pane_submodules_title">Submódulos</string>
 
     <!-- Uncommited changes view -->
-    <string name="uncommited_changes_unstaged_title">Sin preparar</string>
-    <string name="uncommited_changes_unstaged_all_items_action">Preparar todo</string>
-    <string name="uncommited_changes_unstaged_selected_items_action">Preparar seleccionados</string>
-    <string name="uncommited_changes_unstaged_item_action">Preparar</string>
+    <string name="uncommited_changes_unstaged_title">Unstaged</string>
+    <string name="uncommited_changes_unstaged_all_items_action">Hacer stage de todo</string>
+    <string name="uncommited_changes_unstaged_selected_items_action">Hacer stage de los seleccionados</string>
+    <string name="uncommited_changes_unstaged_item_action">Stage</string>
 
-    <string name="uncommited_changes_staged_title">Preparados</string>
-    <string name="uncommited_changes_staged_all_items_action">Quitar todo</string>
-    <string name="uncommited_changes_staged_selected_items_action">Quitar seleccionados</string>
-    <string name="uncommited_changes_staged_item_action">Quitar</string>
+    <string name="uncommited_changes_staged_title">Staged</string>
+    <string name="uncommited_changes_staged_all_items_action">Hacer unstage de todo</string>
+    <string name="uncommited_changes_staged_selected_items_action">Hacer unstage de los seleccionados</string>
+    <string name="uncommited_changes_staged_item_action">Unstage</string>
 
     <string name="uncommited_changes_text_input_label_message_read_only">Mensaje de commit (solo lectura)</string>
     <string name="uncommited_changes_text_input_label_message">Escribe el mensaje de commit aquí</string>
     <string name="uncommited_changes_primary_button_commit">Commit</string>
-    <string name="uncommited_changes_primary_button_amend">Modificar</string>
-    <string name="uncommited_changes_primary_button_merge">Fusionar</string>
+    <string name="uncommited_changes_primary_button_amend">Amend</string>
+    <string name="uncommited_changes_primary_button_merge">Merge</string>
     <string name="uncommited_changes_primary_button_continue">Continuar</string>
     <string name="uncommited_changes_primary_button_skip">Omitir</string>
     <string name="uncommited_changes_secondary_button_abort">Abortar</string>
-    <string name="uncommited_changes_amend_check">Modificar commit anterior</string>
+    <string name="uncommited_changes_amend_check">Hacer amend del commit anterior</string>
 
     <!-- Merge automatic stash -->
-    <string name="merge_automatic_stash_description">Guardado de cambios automático (snapshot) antes de la fusión de "%1$s" a "%2$s"</string>
-    <string name="pull_with_merge_automatic_stash_description">Guardado de cambios automático (snapshot) antes del pull de "%1$s"</string>
-    <string name="pull_with_merge_from_specific_branch_automatic_stash_description">Guardado de cambios automático (snapshot) antes del pull de "%1$s" a "%2$s"</string>
+    <string name="merge_automatic_stash_description">Stash automático (snapshot) antes del merge de "%1$s" a "%2$s"</string>
+    <string name="pull_with_merge_automatic_stash_description">Stash automático (snapshot) antes del pull de "%1$s"</string>
+    <string name="pull_with_merge_from_specific_branch_automatic_stash_description">Stash automático (snapshot) antes del pull de "%1$s" a "%2$s"</string>
 
     <!-- Status entries context menu -->
     <string name="status_entries_context_menu_delete_file">Eliminar archivo</string>
     <string name="status_entries_context_menu_file_history">Historial del archivo</string>
-    <string name="status_entries_context_menu_blame_file">Blame del archivo</string>
+    <string name="status_entries_context_menu_blame_file">Hacer blame del archivo</string>
     <string name="status_entries_context_menu_discard_file_changes">Descartar cambios del archivo</string>
     <string name="status_entries_context_menu_open_file_in_folder">Abrir carpeta en explorador de archivos</string>
     <string name="status_entries_context_menu_copy_file_absolute_path">Copiar ruta</string>
     <string name="status_entries_context_menu_copy_file_relative_path">Copiar ruta relativa</string>
     <string name="status_entries_context_menu_discard_multiple_files">Descartar %1$s archivos</string>
-    <string name="status_entries_context_menu_stage_multiple_files">Preparar %1$s archivos</string>
-    <string name="status_entries_context_menu_unstage_multiple_files">Quitar %1$s archivos</string>
+    <string name="status_entries_context_menu_stage_multiple_files">Hacer stage de %1$s archivos</string>
+    <string name="status_entries_context_menu_unstage_multiple_files">Hacer unstage de %1$s archivos</string>
     <string name="status_entries_context_menu_copy_files_absolute_paths">Copiar rutas</string>
     <string name="status_entries_context_menu_copy_files_relative_paths">Copiar rutas relativas</string>
 
     <!-- Branch context menu -->
-    <string name="branch_context_menu_checkout_branch">Checkout de rama</string>
-    <string name="branch_context_menu_merge_branch">Fusionar rama</string>
-    <string name="branch_context_menu_rebase_branch">Rebase de la rama</string>
-    <string name="branch_context_menu_push_current_to_target">Push de "%1$s" a "%2$s"</string>
-    <string name="branch_context_menu_pull_target_to_current">Pull de "%1$s" a "%2$s"</string>
+    <string name="branch_context_menu_checkout_branch">Hacer checkout de la rama</string>
+    <string name="branch_context_menu_merge_branch">Hacer merge de la rama</string>
+    <string name="branch_context_menu_rebase_branch">Hacer rebase de la rama</string>
+    <string name="branch_context_menu_push_current_to_target">Hacer push de "%1$s" a "%2$s"</string>
+    <string name="branch_context_menu_pull_target_to_current">Hacer pull de "%1$s" a "%2$s"</string>
     <string name="branch_context_menu_rename_branch">Renombrar rama</string>
-    <string name="branch_context_menu_change_default_upstream_branch">Cambiar rama remota por defecto</string>
+    <string name="branch_context_menu_change_default_upstream_branch">Cambiar la rama upstream por defecto</string>
     <string name="branch_context_menu_delete_remote_branch">Eliminar rama remota</string>
     <string name="branch_context_menu_delete_branch">Eliminar rama</string>
     <string name="branch_context_menu_copy_branch_name">Copiar nombre de rama</string>
 
     <!-- Committed changes context menu -->
-    <string name="committed_changes_context_menu_blame_file">Blame del archivo</string>
+    <string name="committed_changes_context_menu_blame_file">Hacer blame del archivo</string>
     <string name="committed_changes_context_menu_file_history">Historial del archivo</string>
     <string name="committed_changes_context_menu_open_file_in_folder">Abrir archivo en la carpeta</string>
 
     <!-- Log context menu -->
-    <string name="log_context_menu_show_status_to_amend">Mostrar estado para modificar este commit</string>
-    <string name="log_context_menu_checkout_commit">Checkout del commit</string>
+    <string name="log_context_menu_show_status_to_amend">Mostrar el estado para hacer amend de este commit</string>
+    <string name="log_context_menu_checkout_commit">Hacer checkout del commit</string>
     <string name="log_context_menu_create_branch">Crear rama</string>
-    <string name="log_context_menu_create_tag">Crear etiqueta</string>
+    <string name="log_context_menu_create_tag">Crear tag</string>
     <string name="log_context_menu_rebase_interactive">Rebase interactivo</string>
-    <string name="log_context_menu_revert_commit">Revertir commit</string>
-    <string name="log_context_menu_cherry_pick_commit">Cherry-pick del commit</string>
-    <string name="log_context_menu_reset_current_branch_to_commit">Restablecer la rama actual a este commit</string>
+    <string name="log_context_menu_revert_commit">Hacer revert del commit</string>
+    <string name="log_context_menu_cherry_pick_commit">Hacer cherry-pick del commit</string>
+    <string name="log_context_menu_reset_current_branch_to_commit">Hacer reset de la rama actual a este commit</string>
 
     <!-- Pull context menu -->
-    <string name="pull_context_menu_pull_with_merge">Pull con fusión</string>
+    <string name="pull_context_menu_pull_with_merge">Pull con merge</string>
     <string name="pull_context_menu_pull_with_rebase">Pull con rebase</string>
-    <string name="pull_context_menu_fetch_all">Actualizar todos los remotos</string>
+    <string name="pull_context_menu_fetch_all">Hacer fetch de todos los remotos</string>
 
     <!-- Push context menu -->
-    <string name="push_context_menu_push_including_tags">Push incluyendo etiquetas</string>
-    <string name="push_context_menu_force_push">Push forzado</string>
+    <string name="push_context_menu_push_including_tags">Push incluyendo tags</string>
+    <string name="push_context_menu_force_push">Force push</string>
 
     <!-- Remote context menu -->
     <string name="remote_context_menu_edit">Editar</string>
     <string name="remote_context_menu_delete">Eliminar</string>
-    <string name="remote_context_menu_fetch_all">Actualizar ramas</string>
+    <string name="remote_context_menu_fetch_all">Hacer fetch de las ramas</string>
 
     <!-- Stash menu context menu -->
-    <string name="stash_context_menu_stash_with_message">Guardar cambios con mensaje</string>
+    <string name="stash_context_menu_stash_with_message">Hacer stash con mensaje</string>
 
     <!-- Stashes context menu -->
-    <string name="stashes_context_menu_apply_stash">Aplicar cambios guardados</string>
-    <string name="stashes_context_menu_pop_stash">Recuperar cambios guardados</string>
-    <string name="stashes_context_menu_drop_stash">Eliminar cambios guardados</string>
+    <string name="stashes_context_menu_apply_stash">Hacer apply del stash</string>
+    <string name="stashes_context_menu_pop_stash">Hacer pop del stash</string>
+    <string name="stashes_context_menu_drop_stash">Hacer drop del stash</string>
 
     <!-- Status dir entries context menu -->
-    <string name="status_dir_entries_context_menu_unstage_changes">Quitar cambios preparados del directorio</string>
-    <string name="status_dir_entries_context_menu_stage_changes">Preparar cambios del directorio</string>
+    <string name="status_dir_entries_context_menu_unstage_changes">Hacer unstage de los cambios del directorio</string>
+    <string name="status_dir_entries_context_menu_stage_changes">Hacer stage de los cambios del directorio</string>
     <string name="status_dir_entries_context_menu_discard_changes">Descartar cambios</string>
 
     <!-- Submodules context menu -->
@@ -178,11 +178,11 @@
     <string name="submodules_context_menu_delete_submodule">Eliminar submódulo</string>
 
     <!-- Tag context menu -->
-    <string name="tag_context_menu_checkout_tag_commit">Checkout del commit de la etiqueta</string>
-    <string name="tag_context_menu_delete_tag">Eliminar etiqueta</string>
+    <string name="tag_context_menu_checkout_tag_commit">Hacer checkout del commit del tag</string>
+    <string name="tag_context_menu_delete_tag">Eliminar tag</string>
 
     <!-- Settings -->
-    <string name="settings_title">Configuración</string>
+    <string name="settings_title">Ajustes</string>
     <string name="settings_environment_default_clone_directory_title">Directorio de clonado por defecto</string>
     <string name="settings_environment_default_clone_directory_description">Directorio que se usará por defecto al clonar un repositorio</string>
     <string name="settings_section_user_interface">Interfaz de usuario</string>
@@ -201,17 +201,17 @@
     <string name="settings_section_tools">Herramientas</string>
     <string name="settings_entry_terminal">Terminal</string>
     <string name="settings_entry_logs">Logs</string>
-    <string name="settings_branches_fast_wordard_merge_title">Fusión fast-forward</string>
-    <string name="settings_branches_fast_wordard_merge_description">Trata de realizar fusiones fast-forward cuando sea posible</string>
-    <string name="settings_branches_automatic_stash_title">Guarda cambios pendientes de commit al realizar una fusión</string>
-    <string name="settings_branches_automatic_stash_description">Para evitar perder el trabajo si la fusión se aborta, la app puede crear un snapshot de los cambios pendientes</string>
+    <string name="settings_branches_fast_wordard_merge_title">Merge fast-forward</string>
+    <string name="settings_branches_fast_wordard_merge_description">Intenta hacer merges fast-forward cuando sea posible</string>
+    <string name="settings_branches_automatic_stash_title">Hacer stash automático de los cambios sin commit antes del merge</string>
+    <string name="settings_branches_automatic_stash_description">Para no perder trabajo si el merge se aborta, la app puede crear un snapshot de los cambios sin commit</string>
     <string name="settings_branches_delete_requires_confirmation_title">Solicitar confirmación para eliminar ramas</string>
     <string name="settings_branches_delete_requires_confirmation_description">Se aplica a ramas locales y remotas</string>
     <string name="settings_branches_delete_requires_confirmation_option_always">Siempre</string>
-    <string name="settings_branches_delete_requires_confirmation_option_unmerged">Sin fusionar (unmerged)</string>
+    <string name="settings_branches_delete_requires_confirmation_option_unmerged">Unmerged</string>
     <string name="settings_branches_delete_requires_confirmation_option_never">Nunca</string>
-    <string name="settings_layout_swap_status_title">Intercambiar la posición de las vistas de cambios preparados</string>
-    <string name="settings_layout_swap_status_description">Mostrar la lista de cambios sin preparar por encima de la lista de cambios preparados</string>
+    <string name="settings_layout_swap_status_title">Intercambiar la posición de las vistas staged y unstaged</string>
+    <string name="settings_layout_swap_status_description">Mostrar la lista de cambios unstaged arriba de la lista de cambios staged</string>
     <string name="settings_layout_diff_with_log_title">Mostrar la vista de diff debajo del historial de commits</string>
     <string name="settings_layout_diff_with_log_description">Permite mantener ambos visibles al mismo tiempo</string>
     <string name="settings_datetime_use_system_format_title">Usar el formato de fecha/hora del sistema</string>
@@ -256,9 +256,11 @@
     <string name="settings_proxy_proxy_authentication_description">Usa tus credenciales para identificarte ante el servidor proxy</string>
     <string name="settings_proxy_login_title">Usuario</string>
     <string name="settings_proxy_password_title">Contraseña</string>
+    <string name="settings_remote_actions_auto_fetch_all_title">Hacer fetch de todos los remotos automáticamente</string>
+    <string name="settings_remote_actions_auto_fetch_all_description">Hace fetch en segundo plano cuando la ventana recibe el foco o cambias de pestaña. Nunca hace pull ni merge</string>
     <string name="settings_remote_actions_pull_with_rebase_title">Pull con rebase por defecto</string>
-    <string name="settings_remote_actions_pull_with_rebase_description">Hacer rebase de los cambios en lugar de fusionarlos al hacer pull</string>
-    <string name="settings_remote_actions_force_push_with_lease_title">Push con lease</string>
+    <string name="settings_remote_actions_pull_with_rebase_description">Hacer rebase de los cambios en lugar de merge al hacer pull</string>
+    <string name="settings_remote_actions_force_push_with_lease_title">Force push con lease</string>
     <string name="settings_remote_actions_force_push_with_lease_description">Comprueba si la versión local de la rama remota está actualizada para evitar sobrescribir commits por accidente</string>
     <string name="settings_authentication_cache_http_title">Recordar credenciales HTTP en memoria</string>
     <string name="settings_authentication_cache_http_description">Si está activo, las credenciales HTTP se recordarán hasta que se cierre GitIA</string>
@@ -314,8 +316,8 @@
     <string name="app_info_open_source_projects">GitIA ha sido posible gracias a los siguientes proyectos de código abierto:</string>
 
     <!-- Author dialog -->
-    <string name="author_dialog_global_settings">Configuración global</string>
-    <string name="author_dialog_repository_settings">Configuración del repositorio</string>
+    <string name="author_dialog_global_settings">Ajustes globales</string>
+    <string name="author_dialog_repository_settings">Ajustes del repositorio</string>
     <string name="author_dialog_name">Nombre</string>
     <string name="author_dialog_email">Correo</string>
     <string name="author_dialog_override_global_values">Los valores a nivel de repositorio sobrescribirán los valores globales</string>
@@ -331,9 +333,9 @@
     <string name="create_branch_dialog_action">Crear rama</string>
 
     <!-- Create tag dialog -->
-    <string name="create_tag_dialog_title">Nueva etiqueta</string>
-    <string name="create_tag_dialog_subtitle">Crea una nueva etiqueta en el commit especificado</string>
-    <string name="create_tag_dialog_action">Crear etiqueta</string>
+    <string name="create_tag_dialog_title">Nuevo tag</string>
+    <string name="create_tag_dialog_subtitle">Crea un nuevo tag en el commit especificado</string>
+    <string name="create_tag_dialog_action">Crear tag</string>
 
     <!-- GPG password dialog -->
     <string name="gpg_password_dialog_title">Escribe la contraseña de tu clave GPG</string>
@@ -359,13 +361,13 @@
     <string name="rename_branch_dialog_action">Renombrar rama</string>
 
     <!-- Reset branch dialog -->
-    <string name="reset_branch_dialog_title">Reset de la rama actual</string>
-    <string name="reset_branch_dialog_subtitle">Realiza un reset de los cambios de tu rama actual a un \ncommit previo o diferente</string>
-    <string name="reset_branch_dialog_action">Reset de rama</string>
+    <string name="reset_branch_dialog_title">Hacer reset de la rama actual</string>
+    <string name="reset_branch_dialog_subtitle">Hace reset de los cambios de tu rama actual a un \ncommit previo o diferente</string>
+    <string name="reset_branch_dialog_action">Hacer reset de la rama</string>
     <string name="reset_branch_dialog_entry_soft_title">Soft reset</string>
-    <string name="reset_branch_dialog_entry_soft_subtitle">Mantén los cambios en el índice (preparados)</string>
+    <string name="reset_branch_dialog_entry_soft_subtitle">Mantén los cambios en el índice (staged)</string>
     <string name="reset_branch_dialog_entry_mixed_title">Mixed reset</string>
-    <string name="reset_branch_dialog_entry_mixed_subtitle">Mantén los cambios (sin preparar)</string>
+    <string name="reset_branch_dialog_entry_mixed_subtitle">Mantén los cambios (unstaged)</string>
     <string name="reset_branch_dialog_entry_hard_title">Hard reset</string>
     <string name="reset_branch_dialog_entry_hard_subtitle">Descarta todos los cambios</string>
 
@@ -376,7 +378,7 @@
 
     <!-- Set upstream branch dialog -->
     <string name="set_upstream_branch_dialog_title">Cambiar rama upstream</string>
-    <string name="set_upstream_branch_dialog_subtitle">Establece la rama remota</string>
+    <string name="set_upstream_branch_dialog_subtitle">Establece la rama remota upstream</string>
     <string name="set_upstream_branch_dialog_label_remote">Remoto</string>
     <string name="set_upstream_branch_dialog_label_branch">Rama</string>
 
@@ -391,9 +393,9 @@
     <string name="ssh_password_dialog_retry">Contraseña inválida, por favor inténtalo de nuevo</string>
 
     <!-- Stash with message dialog -->
-    <string name="stash_with_message_dialog_title">Mensaje del guardado</string>
-    <string name="stash_with_message_dialog_subtitle">Guarda los cambios con un mensaje personalizado</string>
-    <string name="stash_with_message_dialog_action">Guardar</string>
+    <string name="stash_with_message_dialog_title">Mensaje del stash</string>
+    <string name="stash_with_message_dialog_subtitle">Crea un nuevo stash con un mensaje personalizado</string>
+    <string name="stash_with_message_dialog_action">Stash</string>
 
     <!-- Base user password dialog -->
     <string name="user_password_dialog_label_username">Usuario</string>
@@ -407,7 +409,7 @@
     <string-array name="whats_new_new">
         <item>Organiza tus pestañas en grupos de repositorios.</item>
         <item>Abre varios repositorios a la vez.</item>
-        <item>Prepara, quita o descarta solo el texto que seleccionas en el diff.</item>
+        <item>Haz stage, unstage o descarta solo el texto que seleccionas en el diff.</item>
         <item>Fetch automático opcional al cambiar de pestaña o volver a la app.</item>
         <item>Desplázate con Re Pág y Av Pág.</item>
         <item>Instalación fácil en Linux, macOS y Windows con una sola descarga.</item>
@@ -426,7 +428,7 @@
     <string-array name="whats_new_improved">
         <item>Funciona con Java 17 o posterior.</item>
         <item>Mejor resaltado de sintaxis.</item>
-        <item>Los cambios sin preparar se muestran primero.</item>
+        <item>Los cambios unstaged se muestran primero.</item>
         <item>Usa un 65% menos de memoria.</item>
         <item>Actualización más rápida de los datos del repositorio.</item>
         <item>Nuevo diseño del menú para abrir repositorios.</item>
@@ -438,7 +440,7 @@
         <item>Arreglos en el instalador de Windows.</item>
         <item>Abrir un submódulo desde el diff vuelve a funcionar.</item>
         <item>El rebase ya no falla cuando un submódulo tiene conflictos.</item>
-        <item>Las ramas y etiquetas se actualizan después de hacer fetch de todos los remotos.</item>
+        <item>Las ramas y tags se actualizan después de hacer fetch de todos los remotos.</item>
         <item>Un hook que falla vuelve a mostrar su nombre.</item>
     </string-array>
     <string name="bottom_info_bar_update_installing">Instalando la actualización…</string>

@@ -36,20 +36,20 @@
     <string name="menu_open_dialog_title">Obrir un repositori</string>
     <string name="menu_open_tooltip">Obrir un repositori diferent</string>
     <string name="menu_pull">Pull</string>
-    <string name="menu_pull_default">Pull de la branca actual</string>
-    <string name="menu_pull_rebase">Pull de la branca actual amb rebase</string>
+    <string name="menu_pull_default">Fer pull de la branca actual</string>
+    <string name="menu_pull_rebase">Fer pull de la branca actual amb rebase</string>
     <string name="menu_pull_tooltip_disabled">Pull no disponible sense un repositori remot</string>
     <string name="menu_push">Push</string>
-    <string name="menu_push_tooltip">Push dels canvis de la branca actual</string>
+    <string name="menu_push_tooltip">Fer push dels canvis de la branca actual</string>
     <string name="menu_push_tooltip_disabled">Push no disponible sense un repositori remot</string>
     <string name="menu_branch">Branca</string>
     <string name="menu_branch_tooltip">Crear una nova branca</string>
-    <string name="menu_stash">Desar</string>
-    <string name="menu_stash_tooltip">Desa els canvis pendents de commit</string>
-    <string name="menu_stash_tooltip_disabled">Modifica algun fitxer per poder fer un desat dels canvis</string>
-    <string name="menu_pop_stash">Recuperar</string>
-    <string name="menu_pop_stash_tooltip">Recuperar els últims canvis desats</string>
-    <string name="menu_pop_stash_tooltip_disabled">No hi ha canvis a recuperar</string>
+    <string name="menu_stash">Stash</string>
+    <string name="menu_stash_tooltip">Fer stash dels canvis sense commit</string>
+    <string name="menu_stash_tooltip_disabled">Modifica algun fitxer per poder fer stash</string>
+    <string name="menu_pop_stash">Pop stash</string>
+    <string name="menu_pop_stash_tooltip">Fer pop de l'últim stash</string>
+    <string name="menu_pop_stash_tooltip_disabled">No hi ha stashes per fer pop</string>
     <string name="menu_terminal">Terminal</string>
     <string name="menu_terminal_tooltip">Obrir una terminal a la ruta del repositori</string>
     <string name="menu_actions">Accions</string>
@@ -68,106 +68,106 @@
     <string name="bottom_info_bar_app_version">Versió %1$s</string>
 
     <!-- Side pane view -->
-    <string name="side_pane_search_hint">Cerca branques, etiquetes i més</string>
+    <string name="side_pane_search_hint">Cerca branques, tags i més</string>
     <string name="side_pane_local_branches_title">Branques locals</string>
     <string name="side_pane_local_branches_current_branch_label">HEAD</string>
     <string name="side_pane_remotes_title">Remots</string>
-    <string name="side_pane_tags_title">Etiquetes</string>
-    <string name="side_pane_stashes_title">Canvis desats</string>
+    <string name="side_pane_tags_title">Tags</string>
+    <string name="side_pane_stashes_title">Stashes</string>
     <string name="side_pane_submodules_title">Submòduls</string>
 
     <!-- Uncommited changes view -->
-    <string name="uncommited_changes_unstaged_title">Sense preparar</string>
-    <string name="uncommited_changes_unstaged_all_items_action">Preparar tot</string>
-    <string name="uncommited_changes_unstaged_selected_items_action">Preparar seleccionats</string>
-    <string name="uncommited_changes_unstaged_item_action">Preparar</string>
+    <string name="uncommited_changes_unstaged_title">Unstaged</string>
+    <string name="uncommited_changes_unstaged_all_items_action">Fer stage de tot</string>
+    <string name="uncommited_changes_unstaged_selected_items_action">Fer stage dels seleccionats</string>
+    <string name="uncommited_changes_unstaged_item_action">Stage</string>
 
-    <string name="uncommited_changes_staged_title">Preparats</string>
-    <string name="uncommited_changes_staged_all_items_action">Treure tot</string>
-    <string name="uncommited_changes_staged_selected_items_action">Treure seleccionats</string>
-    <string name="uncommited_changes_staged_item_action">Treure</string>
+    <string name="uncommited_changes_staged_title">Staged</string>
+    <string name="uncommited_changes_staged_all_items_action">Fer unstage de tot</string>
+    <string name="uncommited_changes_staged_selected_items_action">Fer unstage dels seleccionats</string>
+    <string name="uncommited_changes_staged_item_action">Unstage</string>
 
     <string name="uncommited_changes_text_input_label_message_read_only">Missatge de commit (només lectura)</string>
     <string name="uncommited_changes_text_input_label_message">Escriu el missatge del commit aquí</string>
     <string name="uncommited_changes_primary_button_commit">Commit</string>
-    <string name="uncommited_changes_primary_button_amend">Modificar</string>
-    <string name="uncommited_changes_primary_button_merge">Fusionar</string>
+    <string name="uncommited_changes_primary_button_amend">Amend</string>
+    <string name="uncommited_changes_primary_button_merge">Merge</string>
     <string name="uncommited_changes_primary_button_continue">Continuar</string>
     <string name="uncommited_changes_primary_button_skip">Ometre</string>
     <string name="uncommited_changes_secondary_button_abort">Abortar</string>
-    <string name="uncommited_changes_amend_check">Modificar commit anterior</string>
+    <string name="uncommited_changes_amend_check">Fer amend del commit anterior</string>
 
     <!-- Merge automatic stash -->
-    <string name="merge_automatic_stash_description">Desat de canvis automàtic (snapshot) abans de la fusió de "%1$s" a "%2$s"</string>
-    <string name="pull_with_merge_automatic_stash_description">Desat de canvis automàtic (snapshot) abans del pull de "%1$s"</string>
-    <string name="pull_with_merge_from_specific_branch_automatic_stash_description">Desat de canvis automàtic (snapshot) abans del pull de "%1$s" a "%2$s"</string>
+    <string name="merge_automatic_stash_description">Stash automàtic (snapshot) abans del merge de "%1$s" a "%2$s"</string>
+    <string name="pull_with_merge_automatic_stash_description">Stash automàtic (snapshot) abans del pull de "%1$s"</string>
+    <string name="pull_with_merge_from_specific_branch_automatic_stash_description">Stash automàtic (snapshot) abans del pull de "%1$s" a "%2$s"</string>
 
     <!-- Status entries context menu -->
     <string name="status_entries_context_menu_delete_file">Eliminar fitxer</string>
     <string name="status_entries_context_menu_file_history">Historial del fitxer</string>
-    <string name="status_entries_context_menu_blame_file">Blame del fitxer</string>
+    <string name="status_entries_context_menu_blame_file">Fer blame del fitxer</string>
     <string name="status_entries_context_menu_discard_file_changes">Descartar canvis del fitxer</string>
     <string name="status_entries_context_menu_open_file_in_folder">Obrir carpeta amb l'explorador de fitxers</string>
     <string name="status_entries_context_menu_copy_file_absolute_path">Copiar ruta absoluta</string>
     <string name="status_entries_context_menu_copy_file_relative_path">Copiar ruta relativa</string>
     <string name="status_entries_context_menu_discard_multiple_files">Descartar %1$s fitxers</string>
-    <string name="status_entries_context_menu_stage_multiple_files">Preparar %1$s fitxers</string>
-    <string name="status_entries_context_menu_unstage_multiple_files">Treure %1$s fitxers</string>
+    <string name="status_entries_context_menu_stage_multiple_files">Fer stage de %1$s fitxers</string>
+    <string name="status_entries_context_menu_unstage_multiple_files">Fer unstage de %1$s fitxers</string>
     <string name="status_entries_context_menu_copy_files_absolute_paths">Copiar routes</string>
     <string name="status_entries_context_menu_copy_files_relative_paths">Copiar routes relatives</string>
 
     <!-- Branch context menu -->
-    <string name="branch_context_menu_checkout_branch">Checkout de branca</string>
-    <string name="branch_context_menu_merge_branch">Fusionar branca</string>
-    <string name="branch_context_menu_rebase_branch">Rebase de la branca</string>
-    <string name="branch_context_menu_push_current_to_target">Push de "%1$s" a "%2$s"</string>
-    <string name="branch_context_menu_pull_target_to_current">Pull de "%1$s" a "%2$s"</string>
+    <string name="branch_context_menu_checkout_branch">Fer checkout de la branca</string>
+    <string name="branch_context_menu_merge_branch">Fer merge de la branca</string>
+    <string name="branch_context_menu_rebase_branch">Fer rebase de la branca</string>
+    <string name="branch_context_menu_push_current_to_target">Fer push de "%1$s" a "%2$s"</string>
+    <string name="branch_context_menu_pull_target_to_current">Fer pull de "%1$s" a "%2$s"</string>
     <string name="branch_context_menu_rename_branch">Reanomenar branca</string>
-    <string name="branch_context_menu_change_default_upstream_branch">Canviar branca remota per defecte</string>
+    <string name="branch_context_menu_change_default_upstream_branch">Canviar la branca upstream per defecte</string>
     <string name="branch_context_menu_delete_remote_branch">Eliminar branca remota</string>
     <string name="branch_context_menu_delete_branch">Eliminar branca</string>
     <string name="branch_context_menu_copy_branch_name">Copiar nom de la branca</string>
 
     <!-- Committed changes context menu -->
-    <string name="committed_changes_context_menu_blame_file">Blame del fitxer</string>
+    <string name="committed_changes_context_menu_blame_file">Fer blame del fitxer</string>
     <string name="committed_changes_context_menu_file_history">Historial del fitxer</string>
     <string name="committed_changes_context_menu_open_file_in_folder">Obrir fitxer a la carpeta</string>
 
     <!-- Log context menu -->
-    <string name="log_context_menu_show_status_to_amend">Mostrar estat per modificar aquest commit</string>
-    <string name="log_context_menu_checkout_commit">Checkout del commit</string>
+    <string name="log_context_menu_show_status_to_amend">Mostrar l'estat per fer amend d'aquest commit</string>
+    <string name="log_context_menu_checkout_commit">Fer checkout del commit</string>
     <string name="log_context_menu_create_branch">Crear branca</string>
-    <string name="log_context_menu_create_tag">Crear etiqueta</string>
+    <string name="log_context_menu_create_tag">Crear tag</string>
     <string name="log_context_menu_rebase_interactive">Rebase interactiu</string>
-    <string name="log_context_menu_revert_commit">Revertir commit</string>
-    <string name="log_context_menu_cherry_pick_commit">Cherry-pick del commit</string>
-    <string name="log_context_menu_reset_current_branch_to_commit">Restablir la branca actual a aquest commit</string>
+    <string name="log_context_menu_revert_commit">Fer revert del commit</string>
+    <string name="log_context_menu_cherry_pick_commit">Fer cherry-pick del commit</string>
+    <string name="log_context_menu_reset_current_branch_to_commit">Fer reset de la branca actual a aquest commit</string>
 
     <!-- Pull context menu -->
-    <string name="pull_context_menu_pull_with_merge">Pull amb fusió</string>
+    <string name="pull_context_menu_pull_with_merge">Pull amb merge</string>
     <string name="pull_context_menu_pull_with_rebase">Pull amb rebase</string>
-    <string name="pull_context_menu_fetch_all">Actualitzar tots els remots</string>
+    <string name="pull_context_menu_fetch_all">Fer fetch de tots els remots</string>
 
     <!-- Push context menu -->
-    <string name="push_context_menu_push_including_tags">Push incloent etiquetes</string>
-    <string name="push_context_menu_force_push">Push forçat</string>
+    <string name="push_context_menu_push_including_tags">Push incloent tags</string>
+    <string name="push_context_menu_force_push">Force push</string>
 
     <!-- Remote context menu -->
     <string name="remote_context_menu_edit">Editar</string>
     <string name="remote_context_menu_delete">Eliminar</string>
-    <string name="remote_context_menu_fetch_all">Actualitzar branques</string>
+    <string name="remote_context_menu_fetch_all">Fer fetch de les branques</string>
 
     <!-- Stash menu context menu -->
-    <string name="stash_context_menu_stash_with_message">Desar canvis amb missatge</string>
+    <string name="stash_context_menu_stash_with_message">Fer stash amb missatge</string>
 
     <!-- Stashes context menu -->
-    <string name="stashes_context_menu_apply_stash">Aplicar canvis desats</string>
-    <string name="stashes_context_menu_pop_stash">Recuperar canvis desats</string>
-    <string name="stashes_context_menu_drop_stash">Eliminar canvis desats</string>
+    <string name="stashes_context_menu_apply_stash">Fer apply del stash</string>
+    <string name="stashes_context_menu_pop_stash">Fer pop del stash</string>
+    <string name="stashes_context_menu_drop_stash">Fer drop del stash</string>
 
     <!-- Status dir entries context menu -->
-    <string name="status_dir_entries_context_menu_unstage_changes">Treure canvis preparats del directori</string>
-    <string name="status_dir_entries_context_menu_stage_changes">Preparar canvis del directori</string>
+    <string name="status_dir_entries_context_menu_unstage_changes">Fer unstage dels canvis del directori</string>
+    <string name="status_dir_entries_context_menu_stage_changes">Fer stage dels canvis del directori</string>
     <string name="status_dir_entries_context_menu_discard_changes">Descartar canvis</string>
 
     <!-- Submodules context menu -->
@@ -178,8 +178,8 @@
     <string name="submodules_context_menu_delete_submodule">Eliminar submòdul</string>
 
     <!-- Tag context menu -->
-    <string name="tag_context_menu_checkout_tag_commit">Checkout del commit de l'etiqueta</string>
-    <string name="tag_context_menu_delete_tag">Eliminar etiqueta</string>
+    <string name="tag_context_menu_checkout_tag_commit">Fer checkout del commit del tag</string>
+    <string name="tag_context_menu_delete_tag">Eliminar tag</string>
 
     <!-- Settings -->
     <string name="settings_title">Ajustaments</string>
@@ -201,17 +201,17 @@
     <string name="settings_section_tools">Eines</string>
     <string name="settings_entry_terminal">Terminal</string>
     <string name="settings_entry_logs">Logs</string>
-    <string name="settings_branches_fast_wordard_merge_title">Fusió fast-forward</string>
-    <string name="settings_branches_fast_wordard_merge_description">Intenta realitzar fusió fast-forward quan sigui possible</string>
-    <string name="settings_branches_automatic_stash_title">Desa canvis pendents de commit quan es realitza una fusió</string>
-    <string name="settings_branches_automatic_stash_description">Per evitar perdre el treball si la fusió s'avorta, l'app pot crear un snapshot dels canvis pendents</string>
+    <string name="settings_branches_fast_wordard_merge_title">Merge fast-forward</string>
+    <string name="settings_branches_fast_wordard_merge_description">Intenta fer merges fast-forward quan sigui possible</string>
+    <string name="settings_branches_automatic_stash_title">Fer stash automàtic dels canvis sense commit abans del merge</string>
+    <string name="settings_branches_automatic_stash_description">Per no perdre feina si el merge s'avorta, l'app pot crear un snapshot dels canvis sense commit</string>
     <string name="settings_branches_delete_requires_confirmation_title">Solicitar confirmació per eliminar branques</string>
     <string name="settings_branches_delete_requires_confirmation_description">S'aplica a branques locals i remotes</string>
     <string name="settings_branches_delete_requires_confirmation_option_always">Sempre</string>
-    <string name="settings_branches_delete_requires_confirmation_option_unmerged">Sense fusionar</string>
+    <string name="settings_branches_delete_requires_confirmation_option_unmerged">Unmerged</string>
     <string name="settings_branches_delete_requires_confirmation_option_never">Mai</string>
-    <string name="settings_layout_swap_status_title">Intercanviar la posició de les vistes de canvis preparats</string>
-    <string name="settings_layout_swap_status_description">Mostrar la llista de canvis sense preparar per sobre de la llista de canvis preparats</string>
+    <string name="settings_layout_swap_status_title">Intercanviar la posició de les vistes staged i unstaged</string>
+    <string name="settings_layout_swap_status_description">Mostrar la llista de canvis unstaged per sobre de la llista de canvis staged</string>
     <string name="settings_layout_diff_with_log_title">Mostrar la vista de diff sota l'historial de commits</string>
     <string name="settings_layout_diff_with_log_description">Permet mantenir ambdós visibles al mateix temps</string>
     <string name="settings_datetime_use_system_format_title">Utilitzar el format de data/hora del sistema</string>
@@ -256,9 +256,11 @@
     <string name="settings_proxy_proxy_authentication_description">Utilitza les teves credencials per identificar-te davant el servidor proxy</string>
     <string name="settings_proxy_login_title">Usuari</string>
     <string name="settings_proxy_password_title">Contrasenya</string>
+    <string name="settings_remote_actions_auto_fetch_all_title">Fer fetch de tots els remots automàticament</string>
+    <string name="settings_remote_actions_auto_fetch_all_description">Fa fetch en segon pla quan la finestra rep el focus o canvies de pestanya. Mai fa pull ni merge</string>
     <string name="settings_remote_actions_pull_with_rebase_title">Pull amb rebase per defecte</string>
-    <string name="settings_remote_actions_pull_with_rebase_description">Rebase dels canvis en lloc de la fusió quan es fa pull</string>
-    <string name="settings_remote_actions_force_push_with_lease_title">Push amb lease</string>
+    <string name="settings_remote_actions_pull_with_rebase_description">Fer rebase dels canvis en lloc de merge quan es fa pull</string>
+    <string name="settings_remote_actions_force_push_with_lease_title">Force push amb lease</string>
     <string name="settings_remote_actions_force_push_with_lease_description">Verifica si la versió local de la branca remota està actualitzada per evitar sobreescriure commits per accident</string>
     <string name="settings_authentication_cache_http_title">Recordar credencials HTTP en memòria</string>
     <string name="settings_authentication_cache_http_description">Si està actiu, les credencials HTTP es recordaràn fins que es tancin GitIA</string>
@@ -294,7 +296,7 @@
     <string name="error_repository_path_not_set">La ruta del repositori no està desada. Si creus que això és un error, si us plau informa'n al tracker de problemes de GitIA.</string>
     <string name="error_repository_read_error">Error al llegir el repositori: %1$s. Si us plau verifica que el repositori existeixi i sigui accessible.</string>
 
-    <string name="error_stash_no_data">No hi ha dades per fer un desat de canvis</string>
+    <string name="error_stash_no_data">No hi ha dades per fer stash</string>
 
     <string name="error_open_repository_dir_not_found">Error en obrir el repositori, si us plau verifica que existeixi i sigui accessible</string>
     <string name="error_open_repository_path_is_not_dir">Error en obrir el repositori, la ruta especificada no és un directori</string>
@@ -331,9 +333,9 @@
     <string name="create_branch_dialog_action">Crear branca</string>
 
     <!-- Create tag dialog -->
-    <string name="create_tag_dialog_title">Nova etiqueta</string>
-    <string name="create_tag_dialog_subtitle">Crea una nova etiqueta en el commit especificat</string>
-    <string name="create_tag_dialog_action">Crear etiqueta</string>
+    <string name="create_tag_dialog_title">Nou tag</string>
+    <string name="create_tag_dialog_subtitle">Crea un nou tag al commit especificat</string>
+    <string name="create_tag_dialog_action">Crear tag</string>
 
     <!-- GPG password dialog -->
     <string name="gpg_password_dialog_title">Introdueix la contrasenya de la teva clau GPG</string>
@@ -359,13 +361,13 @@
     <string name="rename_branch_dialog_action">Reanomenar branca</string>
 
     <!-- Reset branch dialog -->
-    <string name="reset_branch_dialog_title">Reset de la branca actual</string>
+    <string name="reset_branch_dialog_title">Fer reset de la branca actual</string>
     <string name="reset_branch_dialog_subtitle">Realitza un reset dels canvis de la teva branca actual a un \ncommit prèvi o diferent</string>
-    <string name="reset_branch_dialog_action">Reset de branca</string>
+    <string name="reset_branch_dialog_action">Fer reset de la branca</string>
     <string name="reset_branch_dialog_entry_soft_title">Soft reset</string>
-    <string name="reset_branch_dialog_entry_soft_subtitle">Manté els canvis a l'índex (preparats)</string>
+    <string name="reset_branch_dialog_entry_soft_subtitle">Manté els canvis a l'índex (staged)</string>
     <string name="reset_branch_dialog_entry_mixed_title">Mixed reset</string>
-    <string name="reset_branch_dialog_entry_mixed_subtitle">Manté els canvis (sense preparar)</string>
+    <string name="reset_branch_dialog_entry_mixed_subtitle">Manté els canvis (unstaged)</string>
     <string name="reset_branch_dialog_entry_hard_title">Hard reset</string>
     <string name="reset_branch_dialog_entry_hard_subtitle">Descarta tots els canvis</string>
 
@@ -376,7 +378,7 @@
 
     <!-- Set upstream branch dialog -->
     <string name="set_upstream_branch_dialog_title">Canviar branca upstream</string>
-    <string name="set_upstream_branch_dialog_subtitle">Estableix la branca remota</string>
+    <string name="set_upstream_branch_dialog_subtitle">Estableix la branca remota upstream</string>
     <string name="set_upstream_branch_dialog_label_remote">Remot</string>
     <string name="set_upstream_branch_dialog_label_branch">Branca</string>
 
@@ -391,9 +393,9 @@
     <string name="ssh_password_dialog_retry">Contrasenya invàlida, si us plau intenta-ho de nou</string>
 
     <!-- Stash with message dialog -->
-    <string name="stash_with_message_dialog_title">Missatge del desat</string>
-    <string name="stash_with_message_dialog_subtitle">Desa els canvis amb un missatge personalitzat</string>
-    <string name="stash_with_message_dialog_action">Desar</string>
+    <string name="stash_with_message_dialog_title">Missatge del stash</string>
+    <string name="stash_with_message_dialog_subtitle">Crea un nou stash amb un missatge personalitzat</string>
+    <string name="stash_with_message_dialog_action">Stash</string>
 
     <!-- Base user password dialog -->
     <string name="user_password_dialog_label_username">Usuari</string>
@@ -440,7 +442,7 @@
     <string-array name="whats_new_new">
         <item>Organitza les pestanyes en grups de repositoris.</item>
         <item>Obre diversos repositoris alhora.</item>
-        <item>Prepara, treu o descarta només el text que seleccionis al diff.</item>
+        <item>Fes stage, unstage o descarta només el text que seleccionis al diff.</item>
         <item>Fetch automàtic opcional en canviar de pestanya o tornar a l'aplicació.</item>
         <item>Desplaça't amb Re Pàg i Av Pàg.</item>
         <item>Instal·lació fàcil a Linux, macOS i Windows amb una sola descàrrega.</item>
@@ -459,7 +461,7 @@
     <string-array name="whats_new_improved">
         <item>Funciona amb Java 17 o posterior.</item>
         <item>Millor ressaltat de sintaxi.</item>
-        <item>Els canvis sense preparar es mostren primer.</item>
+        <item>Els canvis unstaged es mostren primer.</item>
         <item>Fa servir un 65% menys de memòria.</item>
         <item>Actualització més ràpida de les dades del repositori.</item>
         <item>Nou disseny del menú per obrir repositoris.</item>
@@ -471,7 +473,7 @@
         <item>Correccions a l'instal·lador de Windows.</item>
         <item>Obrir un submòdul des del diff torna a funcionar.</item>
         <item>El rebase ja no falla quan un submòdul té conflictes.</item>
-        <item>Les branques i etiquetes s'actualitzen després de fer fetch de tots els remots.</item>
+        <item>Les branques i tags s'actualitzen després de fer fetch de tots els remots.</item>
         <item>Un hook que falla torna a mostrar el seu nom.</item>
     </string-array>
 </resources>

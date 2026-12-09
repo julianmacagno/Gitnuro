@@ -263,6 +263,8 @@
     <string name="settings_proxy_proxy_authentication_description">Use your credentials to provide your identity the proxy server</string>
     <string name="settings_proxy_login_title">Login</string>
     <string name="settings_proxy_password_title">Password</string>
+    <string name="settings_remote_actions_auto_fetch_all_title">Fetch all remotes automatically</string>
+    <string name="settings_remote_actions_auto_fetch_all_description">Fetch in the background when the window gets focus or the tab changes. It never pulls or merges</string>
     <string name="settings_remote_actions_pull_with_rebase_title">Pull with rebase as default</string>
     <string name="settings_remote_actions_pull_with_rebase_description">Rebase changes instead of merging when pulling</string>
     <string name="settings_remote_actions_force_push_with_lease_title">Force push with lease</string>
