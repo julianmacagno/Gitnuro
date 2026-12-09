@@ -14,6 +14,10 @@ class DataStoreFilesProvider @Inject constructor() {
         return getPreferencesDir() + systemSeparator + "recent_repositories.preferences_pb"
     }
 
+    fun getGitAccountsPath(): String {
+        return getPreferencesDir() + systemSeparator + "git_accounts.json"
+    }
+
     fun getTabsOpenPath(): String {
         return getPreferencesDir() + systemSeparator + "tabs_open.preferences_pb"
     }

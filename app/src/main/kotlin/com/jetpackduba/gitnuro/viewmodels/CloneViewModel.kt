@@ -24,7 +24,13 @@ class CloneViewModel @Inject constructor(
     private val cloneRepositoryGitAction: ICloneRepositoryGitAction,
     private val openFilePickerUseCase: OpenFilePickerUseCase,
     private val appSettings: GlobalSettingsService,
+    val accounts: GitAccountsViewModel,
 ) : TabViewModel() {
+    override fun onClear() {
+        accounts.onClear()
+        super.onClear()
+    }
+
     private val _repositoryUrl = MutableStateFlow(TextFieldValue(""))
     val repositoryUrl = _repositoryUrl.asStateFlow()
 
