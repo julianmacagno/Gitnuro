@@ -6,5 +6,5 @@ import com.jetpackduba.gitnuro.domain.models.StatusEntry
 import org.eclipse.jgit.api.Git
 
 interface IDeleteFileGitAction {
-    suspend operator fun invoke(repositoryPath: String, filePath: String): Either<Unit, GitError>
+    suspend operator fun invoke(repositoryPath: String, filePaths: List<String>): Either<Unit, GitError>
 }
