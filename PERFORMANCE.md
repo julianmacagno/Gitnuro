@@ -123,3 +123,20 @@ opaque rectangle painted over it) and the hover of the real mouse pointer.
 | scroll FPS (mean of 18 tabs, 2 full runs) | 24.1 | **29.6** |
 | CPU, full run | 68.8 s | 64.8 s |
 | open / commit / diff | 156 / 2 / 3 ms | 127 / 2 / 2 ms |
+
+## 7. A rewritten index refreshes only the status
+
+**Problem.** Any change inside `.git` refreshed everything: branches, tags, remotes, stashes, submodules and the log.
+The most frequent one doesn't touch commits or refs: other tools rewrite `.git/index` all the time (a `git status` in a
+terminal refreshes the files' stat data, IDEs do it to keep their own view current).
+
+**Change.** When the only changes in `.git` are `index` or `index.lock`, the watcher refreshes the status and the
+repository state, like for working tree changes. Anything else in `.git` (refs, `HEAD`, `MERGE_HEAD`...) still refreshes
+everything.
+
+Measured by touching a tracked file and running `git status` in a terminal 30 times, every 1.6 s, with the tab open:
+
+| | before | after |
+| --- | ---: | ---: |
+| CPU for 30 `git status` | 2.61 / 2.60 s | **1.54 / 1.53 s** |
+| CPU per `git status` | ~87 ms | **~51 ms** |

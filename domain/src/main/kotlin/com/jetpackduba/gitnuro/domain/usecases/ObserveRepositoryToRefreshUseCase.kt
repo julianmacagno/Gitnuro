@@ -73,12 +73,19 @@ class ObserveRepositoryToRefreshUseCase @Inject constructor(
                                         return@collect
                                     }
                                     
-                                    val hasGitDirChanged = changes.any { it.path.startsWith(repositoryPath) }
+                                    val gitDirChanges = changes.filter { it.path.startsWith(repositoryPath) }
+                                    // Other tools rewrite the index often (a `git status` in a terminal or an IDE
+                                    // refreshing its view) without touching commits or refs
+                                    val onlyIndexChanged = gitDirChanges.all {
+                                        File(it.path).name == GitConstants.INDEX || File(it.path).name == GitConstants.INDEX_LOCK
+                                    }
 
                                     updateWatchedDirectories(event, repositoryPath, worktreeDir + systemSeparator)
 
-                                    if (hasGitDirChanged) {
+                                    if (gitDirChanges.isNotEmpty() && !onlyIndexChanged) {
                                         refreshDataUseCase(DataToRefresh.ALL)
+                                    } else if (gitDirChanges.isNotEmpty()) {
+                                        refreshDataUseCase(DataToRefresh.STATUS, DataToRefresh.REPO_STATE)
                                     } else {
                                         // No LOG: the commits didn't change, and RefreshDataUseCase rebuilds the log if the new
                                         // status changes whether there are uncommitted changes
