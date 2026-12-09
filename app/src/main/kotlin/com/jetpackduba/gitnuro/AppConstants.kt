@@ -34,6 +34,8 @@ object AppConstants {
     const val GPL_URL = "https://www.gnu.org/licenses/gpl-3.0.html"
     const val REPOSITORY_URL = "https://github.com/julianmacagno/Gitnuro"
     const val UPDATE_JAR_URL = "$REPOSITORY_URL/releases/latest/download/GitIA-universal.jar"
+    const val GITHUB_OAUTH_CLIENT_ID = "Ov23liZN3Ot0DAozXtpF"
+    const val GITLAB_OAUTH_CLIENT_ID = "f537d8de2de273da9763bba53ce05591cb3c902ea5951098e2fd550e06fe970a"
     const val VERSION_CHECK_URL = "https://raw.githubusercontent.com/julianmacagno/Gitnuro/main/latest.json"
 }
 

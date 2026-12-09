@@ -143,6 +143,17 @@ private fun CloneDialogView(
             }
         )
 
+        CloneAccountsPane(
+            viewModel = cloneViewModel.accounts,
+            onPick = { repo ->
+                val repoUrl = TextFieldValue(repo.cloneUrl)
+                onUrlChange(repoUrl)
+                cloneViewModel.onRepositoryUrlChanged(repoUrl)
+                onFolderChange(TextFieldValue(cloneViewModel.repoName(repo.cloneUrl)))
+                cloneViewModel.resetStateIfError()
+            },
+        )
+
         TextInput(
             modifier = Modifier.padding(top = 16.dp),
             title = stringResource(Res.string.generic_directory),

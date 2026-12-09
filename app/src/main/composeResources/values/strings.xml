@@ -325,6 +325,23 @@
     <string name="clone_dialog_clone_new_repository">Clone new repository</string>
     <string name="clone_dialog_clone_submodules_recursively">Clone submodules recursively</string>
     <string name="clone_dialog_action">Clone</string>
+    <string name="clone_accounts_or_choose">Or choose one of your repositories</string>
+    <string name="clone_accounts_select_repository">Select a repository</string>
+    <string name="clone_accounts_add_account">+ Add account</string>
+    <string name="clone_accounts_host">GitLab server</string>
+    <string name="clone_accounts_token">Personal access token</string>
+    <string name="clone_accounts_token_hint_github">Create one in GitHub \u2192 Settings \u2192 Developer settings \u2192 Personal access tokens (classic) with the \"repo\" scope.</string>
+    <string name="clone_accounts_token_hint_gitlab">Create one in GitLab \u2192 Preferences \u2192 Access tokens with the read_api, read_repository and write_repository scopes.</string>
+    <string name="clone_accounts_enter_code">Enter this code at %1$s:</string>
+    <string name="clone_accounts_not_persisted">No git credential helper is configured, so the token will be forgotten when GitIA closes. Configure one (credential.helper) to keep it.</string>
+    <string name="clone_accounts_connect">Connect with token</string>
+    <string name="clone_accounts_sign_in_browser">Sign in with browser</string>
+    <string name="clone_accounts_copy_code">Copy code</string>
+    <string name="clone_accounts_open_browser">Open browser</string>
+    <string name="clone_accounts_code_copied">The code was copied to your clipboard.</string>
+    <string name="clone_accounts_continue">Continue</string>
+    <string name="clone_accounts_remove">Remove account</string>
+    <string name="clone_accounts_retry">Retry</string>
 
     <!-- Create branch dialog -->
     <string name="create_branch_dialog_title">New branch</string>
