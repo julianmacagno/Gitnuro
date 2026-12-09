@@ -101,6 +101,7 @@ enum class KeybindingOption {
      * Used to open the settings screen
      */
     SETTINGS,
+    FIND,
 }
 
 
@@ -166,6 +167,9 @@ private fun baseKeybindings() = mapOf(
     KeybindingOption.SETTINGS to listOf(
         Keybinding(key = Key.S, control = true, alt = true),
     ),
+    KeybindingOption.FIND to listOf(
+        Keybinding(key = Key.F, control = true),
+    ),
 )
 
 private fun linuxKeybindings(): Map<KeybindingOption, List<Keybinding>> = baseKeybindings()
@@ -186,6 +190,7 @@ private fun macKeybindings(): Map<KeybindingOption, List<Keybinding>> {
         KeybindingOption.OPEN_NEW_TAB,
         KeybindingOption.CLOSE_CURRENT_TAB,
         KeybindingOption.SETTINGS,
+        KeybindingOption.FIND,
     )
 
     for (key in keysToReplaceControlWithCommand) {

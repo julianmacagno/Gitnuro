@@ -46,6 +46,7 @@ import com.jetpackduba.gitnuro.repositoryopen.RepositoryOpenViewModel
 import com.jetpackduba.gitnuro.theme.*
 import com.jetpackduba.gitnuro.ui.components.PrimaryButton
 import com.jetpackduba.gitnuro.ui.components.ScrollableLazyColumn
+import com.jetpackduba.gitnuro.ui.components.SearchBar
 import com.jetpackduba.gitnuro.ui.components.SecondaryButton
 import com.jetpackduba.gitnuro.ui.components.tooltip.DelayedTooltip
 import com.jetpackduba.gitnuro.ui.context_menu.ContextMenu
@@ -71,6 +72,48 @@ import kotlin.math.max
 
 private const val MAX_MOVES_COUNT = 5
 
+private const val SEARCH_MATCH_CONTEXT_ITEMS = 3
+
+data class DiffSearchMatch(val itemIndex: Int, val line: Line, val start: Int)
+
+private class DiffSearchHighlight(val query: String, val current: DiffSearchMatch?)
+
+private val LocalDiffSearchHighlight = compositionLocalOf<DiffSearchHighlight?> { null }
+
+internal fun String.searchMatchStarts(query: String): List<Int> {
+    if (query.isEmpty()) return emptyList()
+
+    return generateSequence(indexOf(query, ignoreCase = true)) { indexOf(query, it + query.length, ignoreCase = true) }
+        .takeWhile { it >= 0 }
+        .toList()
+}
+
+private fun DiffResult.searchMatches(query: String): List<DiffSearchMatch> = when (this) {
+    is DiffResult.Text -> diffSearchMatches(hunks.map { hunk -> hunk.lines.map { listOf(it) } }, query)
+    is DiffResult.TextSplit -> diffSearchMatches(
+        hunks.map { hunk -> hunk.lines.map { (old, new) -> listOfNotNull(old, new?.takeIf { it !== old }) } },
+        query,
+    )
+
+    else -> emptyList()
+}
+
+internal fun diffSearchMatches(hunkRows: List<List<List<Line>>>, query: String): List<DiffSearchMatch> = buildList {
+    var itemIndex = 0
+
+    for (rows in hunkRows) {
+        itemIndex++
+
+        for (row in rows) {
+            for (line in row) {
+                line.displayedText().searchMatchStarts(query).forEach { add(DiffSearchMatch(itemIndex, line, it)) }
+            }
+
+            itemIndex++
+        }
+    }
+}
+
 @Composable
 private fun <T> loadOrNull(key: Any, action: suspend () -> T?): T? {
     var result: T? by remember(key) { mutableStateOf(null) }
@@ -92,15 +135,38 @@ fun DiffPane(
     val viewDiffResult = diffResultState.value ?: return
     val isRepositoryInSafeState by viewModel.isRepositoryInSafeState.collectAsState(false)
     val focusRequester = remember { FocusRequester() }
+    var isSearchVisible by remember { mutableStateOf(false) }
+    var searchText by remember { mutableStateOf("") }
+    var searchFocusRequestKey by remember { mutableStateOf(0) }
 
     fun closeDiffView() {
         viewModel.clearDiff()
         onCloseDiffView()
     }
 
+    fun closeSearch() {
+        isSearchVisible = false
+        viewModel.removeCloseableView(CloseableView.DIFF_SEARCH)
+    }
+
     LaunchedEffect(Unit) {
         viewModel.closeViewFlow.collectLatest {
-            if (it == CloseableView.DIFF) closeDiffView()
+            when (it) {
+                CloseableView.DIFF -> closeDiffView()
+                CloseableView.DIFF_SEARCH -> isSearchVisible = false
+                else -> {}
+            }
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        viewModel.openSearchFlow.collect {
+            val loadedDiff = viewModel.diffResult.value as? ViewDiffResult.Loaded
+
+            if (it == CloseableView.DIFF_SEARCH && loadedDiff?.diffResult is DiffResult.TextDiff) {
+                isSearchVisible = true
+                searchFocusRequestKey++
+            }
         }
     }
 
@@ -138,100 +204,145 @@ fun DiffPane(
                     onUnstageFile = { viewModel.unstageFile(it) },
                     onChangeDiffType = { viewModel.changeTextDiffType(it) },
                     onDisplayFullFile = { viewModel.changeDisplayFullFile(it) },
+                    onShowSearch = { isSearchVisible = true },
                 )
 
                 val scrollState by viewModel.diffLazyListState.collectAsState()
 
-                when (diffResult) {
-                    is DiffResult.TextSplit -> HunkSplitTextDiff(
-                        diffType = diffType,
-                        scrollState = scrollState,
-                        diffResult = diffResult,
-                        canUseHunkActions = isRepositoryInSafeState,
-                        onUnstageHunk = { entry, hunk ->
-                            viewModel.unstageHunk(entry, hunk)
-                        },
-                        onStageHunk = { entry, hunk ->
-                            viewModel.stageHunk(entry, hunk)
-                        },
-                        onResetHunk = { entry, hunk ->
-                            viewModel.resetHunk(entry, hunk)
-                        },
-                        onUnStageLine = { entry, hunk, line ->
-                            if (diffType is DiffType.UncommittedDiff) {
-                                if (diffType.entryType == EntryType.STAGED)
-                                    viewModel.unstageHunkLine(entry, hunk, line)
-                                else {
-                                    viewModel.stageHunkLine(entry, hunk, line)
-                                }
-                            }
-                        },
-                        onDiscardLine = { entry, hunk, line ->
-                            viewModel.discardHunkLine(entry, hunk, line)
-                        },
-                        onApplyLineList = { entry, hunkLineList ->
-                            if (diffType is DiffType.UncommittedDiff) {
-                                if (diffType.entryType == EntryType.STAGED)
-                                    viewModel.unstageHunkLineList(entry, hunkLineList)
-                                else
-                                    viewModel.stageHunkLineList(entry, hunkLineList)
-                            }
-                        },
-                        onDiscardSelectedText = { entry, selectedLineTextList ->
-                            viewModel.discardSelectedText(entry, selectedLineTextList)
-                        },
-                    )
+                val searchMatches = remember(diffResult, isSearchVisible, searchText) {
+                    if (isSearchVisible) diffResult.searchMatches(searchText) else emptyList()
+                }
+                var searchIndex by remember(searchMatches) { mutableStateOf(0) }
+                val currentMatch = searchMatches.getOrNull(searchIndex)
 
-                    is DiffResult.Text -> HunkUnifiedTextDiff(
-                        diffType = diffType,
-                        scrollState = scrollState,
-                        diffResult = diffResult,
-                        canUseHunkActions = isRepositoryInSafeState,
-                        onUnstageHunk = { entry, hunk ->
-                            viewModel.unstageHunk(entry, hunk)
-                        },
-                        onStageHunk = { entry, hunk ->
-                            viewModel.stageHunk(entry, hunk)
-                        },
-                        onResetHunk = { entry, hunk ->
-                            viewModel.resetHunk(entry, hunk)
-                        },
-                        onUnStageLine = { entry, hunk, line ->
-                            if (diffType is DiffType.UncommittedDiff) {
-                                if (diffType.entryType == EntryType.STAGED)
-                                    viewModel.unstageHunkLine(entry, hunk, line)
-                                else {
-                                    viewModel.stageHunkLine(entry, hunk, line)
-                                }
-                            }
-                        },
-                        onDiscardLine = { entry, hunk, line ->
-                            viewModel.discardHunkLine(entry, hunk, line)
-                        },
-                        onApplyLineList = { entry, hunkLineList ->
-                            if (diffType is DiffType.UncommittedDiff) {
-                                if (diffType.entryType == EntryType.STAGED)
-                                    viewModel.unstageHunkLineList(entry, hunkLineList)
-                                else
-                                    viewModel.stageHunkLineList(entry, hunkLineList)
-                            }
-                        },
-                        onDiscardSelectedText = { entry, selectedLineTextList ->
-                            viewModel.discardSelectedText(entry, selectedLineTextList)
-                        },
-                    )
+                LaunchedEffect(currentMatch) {
+                    val itemIndex = currentMatch?.itemIndex ?: return@LaunchedEffect
+                    val visibleItems = scrollState.layoutInfo.visibleItemsInfo
 
-                    is DiffResult.NonText -> {
-                        NonTextDiff(
-                            diffResult,
-                            onOpenFileWithExternalApp = { path -> viewModel.openFileWithExternalApp(path) })
+                    if (visibleItems.none { it.index == itemIndex } || visibleItems.last().index == itemIndex) {
+                        scrollState.scrollToItem(max(0, itemIndex - SEARCH_MATCH_CONTEXT_ITEMS))
                     }
+                }
 
-                    is DiffResult.Submodule -> {
-                        SubmoduleDiff(
-                            diffResult,
-                            onOpenSubmodule = { viewModel.openSubmodule(diffResult.diffEntry.filePath) }
+                if (isSearchVisible && diffResult is DiffResult.TextDiff) {
+                    SearchBar(
+                        text = searchText,
+                        onTextChange = { searchText = it },
+                        label = "Search in diff",
+                        index = if (searchMatches.isEmpty()) 0 else searchIndex + 1,
+                        totalCount = searchMatches.count(),
+                        onPrevious = {
+                            if (searchMatches.isNotEmpty())
+                                searchIndex = (searchIndex - 1 + searchMatches.count()) % searchMatches.count()
+                        },
+                        onNext = {
+                            if (searchMatches.isNotEmpty())
+                                searchIndex = (searchIndex + 1) % searchMatches.count()
+                        },
+                        onClose = { closeSearch() },
+                        onFocused = { viewModel.addCloseableView(CloseableView.DIFF_SEARCH) },
+                        focusRequestKey = searchFocusRequestKey,
+                    )
+                }
+
+                CompositionLocalProvider(
+                    LocalDiffSearchHighlight provides if (isSearchVisible && searchText.isNotEmpty()) {
+                        DiffSearchHighlight(searchText, currentMatch)
+                    } else {
+                        null
+                    }
+                ) {
+                    when (diffResult) {
+                        is DiffResult.TextSplit -> HunkSplitTextDiff(
+                            diffType = diffType,
+                            scrollState = scrollState,
+                            diffResult = diffResult,
+                            canUseHunkActions = isRepositoryInSafeState,
+                            onUnstageHunk = { entry, hunk ->
+                                viewModel.unstageHunk(entry, hunk)
+                            },
+                            onStageHunk = { entry, hunk ->
+                                viewModel.stageHunk(entry, hunk)
+                            },
+                            onResetHunk = { entry, hunk ->
+                                viewModel.resetHunk(entry, hunk)
+                            },
+                            onUnStageLine = { entry, hunk, line ->
+                                if (diffType is DiffType.UncommittedDiff) {
+                                    if (diffType.entryType == EntryType.STAGED)
+                                        viewModel.unstageHunkLine(entry, hunk, line)
+                                    else {
+                                        viewModel.stageHunkLine(entry, hunk, line)
+                                    }
+                                }
+                            },
+                            onDiscardLine = { entry, hunk, line ->
+                                viewModel.discardHunkLine(entry, hunk, line)
+                            },
+                            onApplyLineList = { entry, hunkLineList ->
+                                if (diffType is DiffType.UncommittedDiff) {
+                                    if (diffType.entryType == EntryType.STAGED)
+                                        viewModel.unstageHunkLineList(entry, hunkLineList)
+                                    else
+                                        viewModel.stageHunkLineList(entry, hunkLineList)
+                                }
+                            },
+                            onDiscardSelectedText = { entry, selectedLineTextList ->
+                                viewModel.discardSelectedText(entry, selectedLineTextList)
+                            },
                         )
+
+                        is DiffResult.Text -> HunkUnifiedTextDiff(
+                            diffType = diffType,
+                            scrollState = scrollState,
+                            diffResult = diffResult,
+                            canUseHunkActions = isRepositoryInSafeState,
+                            onUnstageHunk = { entry, hunk ->
+                                viewModel.unstageHunk(entry, hunk)
+                            },
+                            onStageHunk = { entry, hunk ->
+                                viewModel.stageHunk(entry, hunk)
+                            },
+                            onResetHunk = { entry, hunk ->
+                                viewModel.resetHunk(entry, hunk)
+                            },
+                            onUnStageLine = { entry, hunk, line ->
+                                if (diffType is DiffType.UncommittedDiff) {
+                                    if (diffType.entryType == EntryType.STAGED)
+                                        viewModel.unstageHunkLine(entry, hunk, line)
+                                    else {
+                                        viewModel.stageHunkLine(entry, hunk, line)
+                                    }
+                                }
+                            },
+                            onDiscardLine = { entry, hunk, line ->
+                                viewModel.discardHunkLine(entry, hunk, line)
+                            },
+                            onApplyLineList = { entry, hunkLineList ->
+                                if (diffType is DiffType.UncommittedDiff) {
+                                    if (diffType.entryType == EntryType.STAGED)
+                                        viewModel.unstageHunkLineList(entry, hunkLineList)
+                                    else
+                                        viewModel.stageHunkLineList(entry, hunkLineList)
+                                }
+                            },
+                            onDiscardSelectedText = { entry, selectedLineTextList ->
+                                viewModel.discardSelectedText(entry, selectedLineTextList)
+                            },
+                        )
+
+                        is DiffResult.NonText -> {
+                            NonTextDiff(
+                                diffResult,
+                                onOpenFileWithExternalApp = { path -> viewModel.openFileWithExternalApp(path) })
+                        }
+
+                        is DiffResult.Submodule -> {
+                            SubmoduleDiff(
+                                diffResult,
+                                onOpenSubmodule = { viewModel.openSubmodule(diffResult.diffEntry.filePath) }
+                            )
+                        }
                     }
                 }
             }
@@ -969,6 +1080,7 @@ private fun DiffHeader(
     onUnstageFile: (StatusEntry) -> Unit,
     onChangeDiffType: (DiffTextViewType) -> Unit,
     onDisplayFullFile: (Boolean) -> Unit,
+    onShowSearch: () -> Unit,
 ) {
     Row(
         modifier = Modifier
@@ -1037,6 +1149,24 @@ private fun DiffHeader(
                     onChangeDiffType = onChangeDiffType,
                     onDisplayFullFile = onDisplayFullFile,
                 )
+            }
+
+            if (isTextDiff) {
+                DelayedTooltip("Search in diff") {
+                    IconButton(
+                        onClick = onShowSearch,
+                        modifier = Modifier
+                            .size(24.dp)
+                            .handOnHover()
+                    ) {
+                        Icon(
+                            painter = painterResource(Res.drawable.search),
+                            contentDescription = "Search in diff",
+                            tint = MaterialTheme.colors.onBackground,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
+                }
             }
 
             if (diffType is DiffType.UncommittedDiff) {
@@ -1329,19 +1459,35 @@ fun DiffLineText(line: Line, diffType: DiffType, onActionTriggered: () -> Unit) 
             )
         }
 
-        DiffText(text, matchLine, syntaxHighlighter)
+        val searchHighlight = LocalDiffSearchHighlight.current
+        DiffText(
+            text = text,
+            matchLine = matchLine,
+            syntaxHighlighter = syntaxHighlighter,
+            searchQuery = searchHighlight?.query.orEmpty(),
+            currentSearchMatchStart = searchHighlight?.current?.takeIf { it.line === line }?.start,
+        )
     }
 }
 
 @Composable
-fun DiffText(text: String, matchLine: MatchLine?, syntaxHighlighter: SyntaxHighlighter) {
+fun DiffText(
+    text: String,
+    matchLine: MatchLine?,
+    syntaxHighlighter: SyntaxHighlighter,
+    searchQuery: String = "",
+    currentSearchMatchStart: Int? = null,
+) {
     val line = matchLine ?: MatchLine(listOf(DiffMatchPatch.Diff(DiffMatchPatch.Operation.EQUAL, text)))
 
     val diffContentRemoved = MaterialTheme.colors.diffContentRemoved
     val syntaxColors = syntaxColors()
     val diffContentAdded = MaterialTheme.colors.diffContentAdded
+    val searchMatchColor = MaterialTheme.colors.primary.copy(alpha = 0.35f)
+    val currentSearchMatchColor = MaterialTheme.colors.primary
+    val currentSearchMatchTextColor = MaterialTheme.colors.onPrimary
 
-    val annotatedString = remember(line, syntaxColors) {
+    val formattedString = remember(line, syntaxColors) {
         formatDiff(
             line = line,
             syntaxColors = syntaxColors,
@@ -1349,6 +1495,26 @@ fun DiffText(text: String, matchLine: MatchLine?, syntaxHighlighter: SyntaxHighl
             contentRemovedColor = diffContentRemoved,
             syntaxHighlighter = syntaxHighlighter,
         )
+    }
+
+    val annotatedString = remember(formattedString, searchQuery, currentSearchMatchStart, searchMatchColor) {
+        val matchStarts = formattedString.text.searchMatchStarts(searchQuery)
+
+        if (matchStarts.isEmpty()) {
+            formattedString
+        } else {
+            AnnotatedString.Builder(formattedString).apply {
+                for (start in matchStarts) {
+                    val style = if (start == currentSearchMatchStart) {
+                        SpanStyle(background = currentSearchMatchColor, color = currentSearchMatchTextColor)
+                    } else {
+                        SpanStyle(background = searchMatchColor)
+                    }
+
+                    addStyle(style, start, start + searchQuery.length)
+                }
+            }.toAnnotatedString()
+        }
     }
 
     Text(
