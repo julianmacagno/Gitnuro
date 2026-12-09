@@ -91,7 +91,7 @@ object GitHostingApi {
     fun startDeviceFlow(provider: GitProvider, host: String): DeviceCode {
         val clientId = oauthClientId(provider, host) ?: throw IOException("OAuth login is not configured for $provider")
         val (url, scope) = when (provider) {
-            GitProvider.GITHUB -> "https://github.com/login/device/code" to "repo"
+            GitProvider.GITHUB -> "https://github.com/login/device/code" to "repo workflow"
             GitProvider.GITLAB -> "https://$host/oauth/authorize_device" to "read_api read_repository write_repository"
         }
         val json = postForm(url, "client_id" to clientId, "scope" to scope).jsonObject
