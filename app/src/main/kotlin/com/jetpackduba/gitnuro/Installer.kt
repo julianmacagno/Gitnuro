@@ -1,5 +1,6 @@
 package com.jetpackduba.gitnuro
 
+import java.io.IOException
 import java.lang.management.ManagementFactory
 import java.nio.file.Files
 import java.nio.file.Path
@@ -55,6 +56,10 @@ object Installer {
 
         return true
     }
+
+    /** Runs `--install` from [jar] (a freshly downloaded release) in a separate JVM so it can replace this app's jar. */
+    fun spawnInstallFrom(jar: Path): Process =
+        ProcessBuilder(javaBin.toString(), "-jar", jar.toString(), "--install").inheritIO().start()
 
     fun run(argList: Array<String>): Boolean {
         val install = "--install" in argList
@@ -218,7 +223,17 @@ object Installer {
         val temp = target.resolveSibling("${target.fileName}.new")
         target.parent.createDirectories()
         Files.copy(source, temp, StandardCopyOption.REPLACE_EXISTING)
-        Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING)
+        var attempt = 0
+        while (true) {
+            try {
+                Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING)
+                return
+            } catch (e: IOException) {
+                // Windows keeps the running jar locked until the app closes: an in-app update waits for that (60 s max)
+                if (!isWindows || ++attempt >= 120) throw e
+                Thread.sleep(500)
+            }
+        }
     }
 
     private fun copyResource(name: String, target: Path) {

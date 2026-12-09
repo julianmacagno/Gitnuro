@@ -61,7 +61,10 @@
     <string name="bottom_info_bar_name_and_email">%1$s &lt;%2$s&gt;</string>
     <string name="bottom_info_bar_name_not_set">Name not set</string>
     <string name="bottom_info_bar_email_not_set">Email not set</string>
-    <string name="bottom_info_bar_update_available">Update %1$s available</string>
+    <string name="bottom_info_bar_update_available">Update %1$s available, click to install</string>
+    <string name="bottom_info_bar_update_installing">Installing update…</string>
+    <string name="bottom_info_bar_update_done">Update installed, restart GitIA to apply it</string>
+    <string name="bottom_info_bar_update_failed">Update failed, click to retry</string>
     <string name="bottom_info_bar_app_version">Version %1$s</string>
 
     <!-- Side pane view -->

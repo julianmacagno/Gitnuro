@@ -33,6 +33,7 @@ object AppConstants {
     const val UPSTREAM_SPONSOR_URL = "https://github.com/sponsors/JetpackDuba"
     const val GPL_URL = "https://www.gnu.org/licenses/gpl-3.0.html"
     const val REPOSITORY_URL = "https://github.com/julianmacagno/Gitnuro"
+    const val UPDATE_JAR_URL = "$REPOSITORY_URL/releases/latest/download/GitIA-universal.jar"
     const val VERSION_CHECK_URL = "https://raw.githubusercontent.com/julianmacagno/Gitnuro/main/latest.json"
 }
 
