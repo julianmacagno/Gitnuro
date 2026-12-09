@@ -25,6 +25,7 @@ fun TaskType.successTitle(): String? {
         TaskType.CherryPickCommit -> "Commit cherry-picked"
         TaskType.CheckoutCommit -> "Commit checked out"
         TaskType.ResetToCommit -> "Reset to commit completed"
+        TaskType.Undo -> "Last operation undone"
         TaskType.CheckoutBranch -> "Branch checked out"
         TaskType.CheckoutRemoteBranch -> "Remote branch checked out"
         TaskType.CreateBranch -> "Branch created"

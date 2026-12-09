@@ -109,6 +109,7 @@ class RepositoryOpenViewModel @Inject constructor(
     private val deleteTagUseCase: DeleteTagUseCase,
     private val applyStashUseCase: ApplyStashUseCase,
     private val popStashUseCase: PopStashUseCase,
+    private val undoLastOperationUseCase: UndoLastOperationUseCase,
     private val deleteStashUseCase: DeleteStashUseCase,
     private val startRebaseInteractiveUseCase: StartRebaseInteractiveUseCase,
     private val cherryPickCommitUseCase: CherryPickCommitUseCase,
@@ -639,6 +640,8 @@ class RepositoryOpenViewModel @Inject constructor(
     fun stash() = stashChangesUseCase(null)
 
     fun popStash() = popStashUseCase(null)
+
+    fun undo() = undoLastOperationUseCase()
 
     fun openTerminal() {
         openRepositoryInTerminalGitAction()

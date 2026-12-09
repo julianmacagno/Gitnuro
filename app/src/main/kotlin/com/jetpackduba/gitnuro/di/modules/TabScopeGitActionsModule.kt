@@ -354,6 +354,10 @@ interface TabScopeGitActionsModule {
 
     @Binds
     @TabScope
+    fun bindsUndoLastOperationGitAction(action: UndoLastOperationGitAction): IUndoLastOperationGitAction
+
+    @Binds
+    @TabScope
     fun bindsResumeRebaseInteractiveGitAction(action: ResumeRebaseInteractiveGitAction): IResumeRebaseInteractiveGitAction
 
     @Binds
