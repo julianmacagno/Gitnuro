@@ -20,10 +20,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.jetpackduba.gitnuro.app.generated.resources.*
 import com.jetpackduba.gitnuro.common.printError
-import com.jetpackduba.gitnuro.domain.models.AvatarProviderType
-import com.jetpackduba.gitnuro.domain.models.Error
-import com.jetpackduba.gitnuro.domain.models.GlobalConfig
-import com.jetpackduba.gitnuro.domain.models.ProxyType
+import com.jetpackduba.gitnuro.domain.models.*
 import com.jetpackduba.gitnuro.domain.models.ui.LinesHeightType
 import com.jetpackduba.gitnuro.domain.models.ui.Theme
 import com.jetpackduba.gitnuro.extensions.handMouseClickable
@@ -31,7 +28,6 @@ import com.jetpackduba.gitnuro.extensions.toSmartSystemString
 import com.jetpackduba.gitnuro.theme.backgroundSelected
 import com.jetpackduba.gitnuro.theme.onBackgroundSecondary
 import com.jetpackduba.gitnuro.theme.outlinedTextFieldColors
-import com.jetpackduba.gitnuro.theme.themeLists
 import com.jetpackduba.gitnuro.ui.components.AdjustableOutlinedTextField
 import com.jetpackduba.gitnuro.ui.components.AppSwitch
 import com.jetpackduba.gitnuro.ui.components.PrimaryButton
@@ -341,7 +337,7 @@ private fun Entry(icon: DrawableResource, name: String, isSelected: Boolean, onC
 
         Text(
             text = name,
-            style = MaterialTheme.typography.body1,
+            style = MaterialTheme.typography.body2,
             color = MaterialTheme.colors.onBackground,
         )
     }
@@ -350,7 +346,7 @@ private fun Entry(icon: DrawableResource, name: String, isSelected: Boolean, onC
 @Composable
 private fun Section(name: String) {
     Text(
-        text = name.uppercase(),
+        text = name,
         color = MaterialTheme.colors.onBackgroundSecondary,
         style = MaterialTheme.typography.body2,
         modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
@@ -466,6 +462,7 @@ private fun Environment(settingsViewState: SettingsViewState, onAction: (Setting
 private fun Branches(settingsViewState: SettingsViewState, onAction: (SettingsAction) -> Unit) {
     val fastForwardMerge = settingsViewState.fastForwardMerge
     val mergeAutoStash = settingsViewState.autoStashOnMerge
+    val requestDeleteBranch = settingsViewState.requestDeleteBranch
 
     SettingToggle(
         title = stringResource(Res.string.settings_branches_fast_wordard_merge_title),
@@ -482,6 +479,32 @@ private fun Branches(settingsViewState: SettingsViewState, onAction: (SettingsAc
         value = mergeAutoStash,
         onValueChanged = { value ->
             onAction(SettingsAction.SetConfig(GlobalConfig.AutoStashOnMerge(value)))
+        }
+    )
+
+    val requestDeleteBranchOptions = listOf(
+        DropDownOption(
+            RequestDeleteBranch.ALWAYS,
+            stringResource(Res.string.settings_branches_delete_requires_confirmation_option_always)
+        ),
+        DropDownOption(
+            RequestDeleteBranch.UNMERGED,
+            stringResource(Res.string.settings_branches_delete_requires_confirmation_option_unmerged)
+        ),
+        DropDownOption(
+            RequestDeleteBranch.NEVER,
+            stringResource(Res.string.settings_branches_delete_requires_confirmation_option_never)
+        ),
+
+    )
+
+    SettingDropDown(
+        title = stringResource(Res.string.settings_branches_delete_requires_confirmation_title),
+        subtitle = stringResource(Res.string.settings_branches_delete_requires_confirmation_description),
+        dropDownOptions = requestDeleteBranchOptions,
+        currentOption = requestDeleteBranch,
+        onOptionSelected = { value ->
+            onAction(SettingsAction.SetConfig(GlobalConfig.RequestDeleteBranch(value.value)))
         }
     )
 }
@@ -619,6 +642,7 @@ private fun CommitsHistory(settingsViewState: SettingsViewState, onAction: (Sett
 
 @Composable
 private fun Appearance(settingsViewState: SettingsViewState, onAction: (SettingsAction) -> Unit) {
+    val appLanguage = settingsViewState.appLanguage
     val currentTheme = settingsViewState.theme
     val customTheme = settingsViewState.customTheme
     val currentLinesHeightType = settingsViewState.linesHeightType
@@ -626,9 +650,20 @@ private fun Appearance(settingsViewState: SettingsViewState, onAction: (Settings
     val groupBranchesWithRemotes = settingsViewState.groupBranchesWithRemotes
     val (errorToDisplay, setErrorToDisplay) = remember { mutableStateOf<Error?>(null) }
 
+    AppLanguageSelection(
+        appLanguage,
+        onValueChange = { onAction(SettingsAction.SetConfig(GlobalConfig.Language(it))) }
+    )
+
+    val themeLists = listOf(
+        DropDownOption(Theme.LIGHT, stringResource(Res.string.settings_appearence_theme_option_light)),
+        DropDownOption(Theme.DARK, stringResource(Res.string.settings_appearence_theme_option_dark)),
+        DropDownOption(Theme.CUSTOM, stringResource(Res.string.settings_appearence_theme_option_custom)),
+    )
+
     SettingDropDown(
-        title = "Theme",
-        subtitle = "Select the UI theme between light and dark mode",
+        title = stringResource(Res.string.settings_appearence_theme_title),
+        subtitle = stringResource(Res.string.settings_appearence_theme_description),
         dropDownOptions = themeLists,
         currentOption = currentTheme,
         onOptionSelected = { themeDropDown ->
@@ -636,7 +671,7 @@ private fun Appearance(settingsViewState: SettingsViewState, onAction: (Settings
         }
     )
 
-    if (currentTheme == Theme.Custom) {
+    if (currentTheme == Theme.CUSTOM) {
         val scope = rememberCoroutineScope()
         var themeJson by remember { mutableStateOf(customTheme.orEmpty()) }
         var themeJob: Job? = null
@@ -756,6 +791,52 @@ private fun Appearance(settingsViewState: SettingsViewState, onAction: (Settings
                onAccept = { setErrorToDisplay(null) }
            )*/
     }
+}
+
+private val languagesLabels by lazy {
+    mapOf(
+        AppLanguage.CATALAN to "Català",
+        AppLanguage.ENGLISH to "English",
+        AppLanguage.SPANISH to "Español",
+    )
+}
+
+@Composable
+private fun AppLanguageSelection(currentValue: AppLanguage, onValueChange: (AppLanguage) -> Unit) {
+    val systemDefaultLabel = stringResource(Res.string.settings_appearence_language_option_system_default)
+
+    val appLanguagesList = remember(systemDefaultLabel) {
+        buildList {
+            val default = DropDownOption(
+                AppLanguage.SYSTEM_DEFAULT,
+                systemDefaultLabel,
+            )
+
+            add(default)
+
+            val dropDownOptions = AppLanguage.entries.map { language ->
+                languageDropDownOption(language)
+            }.filterNotNull()
+
+            addAll(dropDownOptions)
+        }
+    }
+
+    SettingDropDown(
+        title = stringResource(Res.string.settings_appearence_language_title),
+        subtitle = stringResource(Res.string.settings_appearence_language_description),
+        dropDownOptions = appLanguagesList,
+        currentOption = currentValue,
+        onOptionSelected = { dropDownOption ->
+            onValueChange(dropDownOption.value)
+        }
+    )
+}
+
+private fun languageDropDownOption(language: AppLanguage): DropDownOption<AppLanguage>? {
+    val languageLabel = languagesLabels[language] ?: return null
+
+    return DropDownOption(language, languageLabel)
 }
 
 
@@ -945,7 +1026,7 @@ private fun FieldTitles(
         Text(
             text = title,
             color = MaterialTheme.colors.onBackground.copy(alpha = if (enabled) 1F else 0.6F),
-            style = MaterialTheme.typography.body1,
+            style = MaterialTheme.typography.body2,
             fontWeight = FontWeight.Medium,
         )
 
@@ -953,7 +1034,7 @@ private fun FieldTitles(
             text = subtitle,
             color = MaterialTheme.colors.onBackgroundSecondary.copy(alpha = if (enabled) 1F else 0.6F),
             modifier = Modifier.padding(top = 4.dp),
-            style = MaterialTheme.typography.body2,
+            style = MaterialTheme.typography.caption,
         )
     }
 }

@@ -1,6 +1,6 @@
 package com.jetpackduba.gitnuro.updates
 
-import com.jetpackduba.gitnuro.AppConstants
+import com.jetpackduba.gitnuro.common.AppConstants
 import com.jetpackduba.gitnuro.Installer
 import com.jetpackduba.gitnuro.common.printError
 import kotlinx.coroutines.CoroutineScope

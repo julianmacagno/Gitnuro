@@ -17,6 +17,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import com.jetpackduba.gitnuro.data.DataStoreFilesProvider
+import com.jetpackduba.gitnuro.domain.AppFilesManager
 import kotlinx.serialization.json.Json
 import java.io.File
 import java.nio.file.Files
@@ -63,7 +64,7 @@ object BenchScenario {
 
     /** Groups saved in the real settings (a DataStore protobuf whose values are JSON); the active group is the open tabs. */
     private fun settingsGroups(): List<List<String>> {
-        val file = File(DataStoreFilesProvider().getTabsOpenPath())
+        val file = File(DataStoreFilesProvider(AppFilesManager()).getTabsOpenPath())
         if (!file.exists()) return emptyList()
 
         val prefs = protoFields(file.readBytes()).mapNotNull { (_, entry) ->
