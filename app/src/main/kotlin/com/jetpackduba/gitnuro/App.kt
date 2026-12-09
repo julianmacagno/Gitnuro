@@ -30,10 +30,12 @@ import com.jetpackduba.gitnuro.app.generated.resources.Res
 import com.jetpackduba.gitnuro.app.generated.resources.logo
 import com.jetpackduba.gitnuro.avatarproviders.GravatarAvatarProvider
 import com.jetpackduba.gitnuro.avatarproviders.NoneAvatarProvider
+import com.jetpackduba.gitnuro.common.AppConstants
 import com.jetpackduba.gitnuro.common.systemSeparator
 import com.jetpackduba.gitnuro.data.DataStoreFilesProvider
 import com.jetpackduba.gitnuro.data.git.signers.AppGpgSigner
 import com.jetpackduba.gitnuro.data.git.signers.SshSigner
+import com.jetpackduba.gitnuro.data.migrations.MigrationsManager
 import com.jetpackduba.gitnuro.domain.TempFilesManager
 import com.jetpackduba.gitnuro.domain.credentials.CredentialsRequest
 import com.jetpackduba.gitnuro.domain.models.*
@@ -42,11 +44,12 @@ import com.jetpackduba.gitnuro.domain.repositories.UiStateRepository
 import com.jetpackduba.gitnuro.domain.services.GlobalSettingsService
 import com.jetpackduba.gitnuro.domain.usecases.ObserveAndApplyProxySettingsUseCase
 import com.jetpackduba.gitnuro.domain.usecases.uistate.GetWindowPlacementUseCase
+import com.jetpackduba.gitnuro.extensions.toAppWindowPlacement
+import com.jetpackduba.gitnuro.extensions.toComposeWindowPlacement
+import com.jetpackduba.gitnuro.extensions.toLocaleValue
 import com.jetpackduba.gitnuro.keybindings.KeybindingOption
 import com.jetpackduba.gitnuro.keybindings.matchesBinding
 import com.jetpackduba.gitnuro.lfs.AppLfsFactory
-import com.jetpackduba.gitnuro.extensions.toAppWindowPlacement
-import com.jetpackduba.gitnuro.extensions.toComposeWindowPlacement
 import com.jetpackduba.gitnuro.theme.AppTheme
 import com.jetpackduba.gitnuro.theme.ColorsScheme
 import com.jetpackduba.gitnuro.theme.dialogOverlay
@@ -54,8 +57,8 @@ import com.jetpackduba.gitnuro.theme.onBackgroundSecondary
 import com.jetpackduba.gitnuro.ui.AppTab
 import com.jetpackduba.gitnuro.ui.AppViewModel
 import com.jetpackduba.gitnuro.ui.components.TabGroupSelector
-import com.jetpackduba.gitnuro.ui.components.TabsRow
 import com.jetpackduba.gitnuro.ui.components.TabInformation
+import com.jetpackduba.gitnuro.ui.components.TabsRow
 import com.jetpackduba.gitnuro.ui.context_menu.AppPopupMenu
 import com.jetpackduba.gitnuro.ui.dialogs.WhatsNew
 import com.jetpackduba.gitnuro.ui.dialogs.WhatsNewDialog
@@ -72,6 +75,7 @@ import org.eclipse.jgit.util.LfsFactory
 import org.jetbrains.compose.resources.painterResource
 import java.io.File
 import java.nio.file.Paths
+import java.util.*
 import javax.inject.Inject
 
 private const val TAG = "App"
@@ -102,6 +106,7 @@ sealed interface Screen : NavKey {
     data object Author : Screen
     data object StashWithMessage : Screen
     data class CommitAuthor(val authorInfo: AuthorInfo) : Screen
+    data class DeleteBranchConfirmation(val branch: Branch) : Screen
 }
 
 
@@ -117,12 +122,16 @@ class App @Inject constructor(
     private val uiStateRepository: UiStateRepository,
     private val getWindowPlacementUseCase: GetWindowPlacementUseCase,
     private val observeAndApplyProxySettingsUseCase: ObserveAndApplyProxySettingsUseCase,
+    private val migrationsManager: MigrationsManager,
 ) {
     private val json = Json { ignoreUnknownKeys = true }
 
     @OptIn(ExperimentalFoundationApi::class)
     suspend fun start(args: Array<String>) {
         logsRepository.initLogging()
+
+        migrationsManager.applyMigrations()
+
         observeAndApplyProxySettingsUseCase()
         dataStoreFilesProvider.initDataStoreDirPath()
 
@@ -145,6 +154,9 @@ class App @Inject constructor(
 
         if (BenchScenario.enabled) CoroutineScope(Dispatchers.Default).launch { BenchScenario.run(appViewModel) }
 
+        val systemDefaultLocale = Locale.getDefault()
+
+        val appLanguageInitial = appSettings.appLanguage.first()
         val themeInitial = appSettings.theme.first()
         val customThemeInitial = appSettings.customTheme.firstOrNull()
         val scaleInitial = appSettings.scaleUi.firstOrNull()
@@ -174,6 +186,9 @@ class App @Inject constructor(
                     null
                 }
             }
+
+            val appLanguage = appSettings.appLanguage.collectAsState(appLanguageInitial).value
+            updateAppLanguageChanges(appLanguage, systemDefaultLocale)
 
             val scale = appSettings.scaleUi.collectAsState(scaleInitial).value
             val linesHeightType by appSettings.linesHeightType.collectAsState(linesHeightTypeInitial)
@@ -272,6 +287,20 @@ class App @Inject constructor(
                             }
                         }
                     }
+                }
+            }
+        }
+    }
+
+    @Composable
+    private fun updateAppLanguageChanges(appLanguage: AppLanguage, systemDefault: Locale) {
+        LaunchedEffect(appLanguage) {
+            if (appLanguage == AppLanguage.SYSTEM_DEFAULT) {
+                Locale.setDefault(systemDefault)
+            } else {
+                val locale = appLanguage.toLocaleValue()
+                if (locale != null) {
+                    Locale.setDefault(Locale.forLanguageTag(locale))
                 }
             }
         }

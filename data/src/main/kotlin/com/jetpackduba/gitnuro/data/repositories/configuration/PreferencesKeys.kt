@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 
 object PreferencesKeys {
+    val appLanguagePreference get() = stringPreferencesKey("app_language")
     val scaleUiPreference get() = floatPreferencesKey("scale_ui")
     val themePreference get() = stringPreferencesKey("theme")
     val customThemePreference get() = stringPreferencesKey("custom_theme")
@@ -13,10 +14,12 @@ object PreferencesKeys {
     val swapStatusPanesPreference get() = booleanPreferencesKey("swap_status_panes")
     val diffContextLinesPreference get() = intPreferencesKey("diff_context_lines")
     val diffDisplayFullFilePreference get() = booleanPreferencesKey("diff_display_full_file")
-    val groupBranchesWithRemotesPreference get() = booleanPreferencesKey("group_branches_with_remotes")
     val diffTextViewTypePreference get() = stringPreferencesKey("diff_text_view")
     val showChangesAsTreePreference get() = booleanPreferencesKey("show_changes_as_tree")
     val showDiffWithLogPreference get() = booleanPreferencesKey("show_diff_with_log")
+
+    val groupBranchesWithRemotesPreference get() = booleanPreferencesKey("group_branches_with_remotes")
+    val requestDeleteBranchPreference get() = stringPreferencesKey("branches_request_delete")
 
     val dateFormatUseDefaultPreference get() = booleanPreferencesKey("date_format_use_default")
     val dateFormatCustomFormatPreference get() = stringPreferencesKey("date_format_custom_format")

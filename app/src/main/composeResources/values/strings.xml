@@ -7,12 +7,15 @@
     <string name="generic_button_cancel">Cancel</string>
     <string name="generic_button_close">Close</string>
     <string name="generic_button_continue">Continue</string>
+    <string name="generic_save">Save</string>
     <string name="generic_save_as_default">Save as default</string>
-    <string name="generic_save_changes">Save as default</string>
     <string name="generic_repository_url">Repository URL</string>
     <string name="generic_directory">Directory</string>
     <string name="generic_search">Search</string>
     <string name="generic_repository_folder_name">Repository folder name</string>
+    <string name="generic_date_today">Today</string>
+    <string name="generic_date_yesterday">Yesterday</string>
+
 
     <!-- Home page -->
     <string name="home_button_open_repository">Open a repository</string>
@@ -206,6 +209,11 @@
     <string name="settings_branches_fast_wordard_merge_description">Try to fast-forward merges when possible</string>
     <string name="settings_branches_automatic_stash_title">Automatically stash uncommitted changes before merge</string>
     <string name="settings_branches_automatic_stash_description">To avoid losing work if the merge is aborted, the app can create a snapshot of the uncommitted changes</string>
+    <string name="settings_branches_delete_requires_confirmation_title">Request confirmation for branch deletion</string>
+    <string name="settings_branches_delete_requires_confirmation_description">Applies for local and remote branches</string>
+    <string name="settings_branches_delete_requires_confirmation_option_always">Always</string>
+    <string name="settings_branches_delete_requires_confirmation_option_unmerged">Unmerged</string>
+    <string name="settings_branches_delete_requires_confirmation_option_never">Never</string>
     <string name="settings_layout_swap_status_title">Swap position for staged/unstaged views</string>
     <string name="settings_layout_swap_status_description">Show the list of unstaged changes above the list of staged changes</string>
     <string name="settings_layout_diff_context_lines_title">Diff context lines</string>
@@ -224,8 +232,15 @@
     <string name="settings_commmits_history_show_author_description">Display the commit's author</string>
     <string name="settings_commmits_history_show_author_with_email_title">Show author email</string>
     <string name="settings_commmits_history_show_author_with_email_description">Display the commit's author with their email</string>
+    <string name="settings_appearence_language_title">Language</string>
+    <string name="settings_appearence_language_description">Select the app's language</string>
+    <string name="settings_appearence_language_option_system_default">System default</string>
     <string name="settings_appearence_theme_title">Theme</string>
-    <string name="settings_appearence_theme_description">Select the UI theme between light and dark mode</string>
+    <string name="settings_appearence_theme_description">Select the UI theme</string>
+    <string name="settings_appearence_theme_option_system_default">System default</string>
+    <string name="settings_appearence_theme_option_light">Light</string>
+    <string name="settings_appearence_theme_option_dark">Dark</string>
+    <string name="settings_appearence_theme_option_custom">Custom</string>
     <string name="settings_appearence_custom_theme_title">Custom theme</string>
     <string name="settings_appearence_custom_theme_description">Add a JSON to load the custom theme</string>
     <string name="settings_appearence_line_spacing_title">Lists spacing</string>
@@ -281,7 +296,7 @@
     <string name="error_create_branch_already_exists">Branch "%1$s" already exists, please try with a different name</string>
     <string name="error_create_branch_name_not_allowed">Branch name "%1$s" is not allowed, please use only alphanumeric characters.</string>
 
-    <string name="error_hook_rejection">Commit rejected by hook: "%1$s"</string>
+    <string name="error_hook_rejection">Commit rejected by hook "%1$s" with error: "%2$s"</string>
 
     <string name="error_repository_path_not_set">Repository path is not stored, if you believe this is a bug, please report it to GitIA's issue tracker.</string>
     <string name="error_repository_read_error">Failed to read a repository: %1$s. Please verify the repository exists and it's accessible.</string>
@@ -411,6 +426,8 @@
         <item>Renamed files are detected.</item>
         <item>Choose how many lines of context the diff shows.</item>
         <item>Delete several files at once.</item>
+        <item>Choose the app language: English, Spanish or Catalan.</item>
+        <item>Confirm before deleting branches, configurable from settings.</item>
     </string-array>
     <string-array name="whats_new_improved">
         <item>Works with Java 17 or newer.</item>
@@ -425,5 +442,39 @@
         <item>Interactive rebase now opens even with a diff open.</item>
         <item>Switching to another diff now starts at the top.</item>
         <item>Windows installer fixes.</item>
+        <item>Opening a submodule from the diff works again.</item>
+        <item>Rebasing no longer crashes when a submodule has conflicts.</item>
+        <item>Branches and tags refresh after fetching all remotes.</item>
+        <item>A failed hook shows its name again.</item>
     </string-array>
+
+    <!-- Delete branch confirmation dialog -->
+    <string name="delete_branch_confirmation_dialog_title">Delete the following branches?</string>
+    <string name="delete_branch_confirmation_dialog_subtitle">This is a destructive operation that may result in data loss.</string>
+    <string name="delete_branch_confirmation_dialog_action">Delete</string>
+
+    <!-- Set upstream branch dialog -->
+    <string name="set_upstream_branch_dialog_title">Change upstream branch</string>
+    <string name="set_upstream_branch_dialog_subtitle">Set the upstream remote branch</string>
+    <string name="set_upstream_branch_dialog_label_remote">Remote</string>
+    <string name="set_upstream_branch_dialog_label_branch">Branch</string>
+
+    <!-- Sign off dialog -->
+    <string name="sign_off_dialog_title">Edit sign-off</string>
+    <string name="sign_off_dialog_subtitle">Enable or disable the sign-off or adjust its format</string>
+    <string name="sign_off_dialog_option_enable_for_repository">Enable sign-off for this repository</string>
+
+    <!-- Ssh password dialog -->
+    <string name="ssh_password_dialog_title">Introduce your SSH key's password</string>
+    <string name="ssh_password_dialog_subtitle">Your SSH key is protected with a password</string>
+    <string name="ssh_password_dialog_retry">Invalid password, please try again</string>
+
+    <!-- Stash with message dialog -->
+    <string name="stash_with_message_dialog_title">Stash message</string>
+    <string name="stash_with_message_dialog_subtitle">Create a new stash with a custom message</string>
+    <string name="stash_with_message_dialog_action">Stash</string>
+
+    <!-- Base user password dialog -->
+    <string name="user_password_dialog_label_username">Username</string>
+    <string name="user_password_dialog_label_password">Password</string>
 </resources>

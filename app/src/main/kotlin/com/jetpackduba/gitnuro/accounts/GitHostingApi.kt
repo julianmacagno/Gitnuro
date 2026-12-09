@@ -1,6 +1,6 @@
 package com.jetpackduba.gitnuro.accounts
 
-import com.jetpackduba.gitnuro.AppConstants
+import com.jetpackduba.gitnuro.common.AppConstants
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.*
 import java.io.IOException
