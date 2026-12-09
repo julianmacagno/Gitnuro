@@ -34,3 +34,20 @@ log. Reading the branches, tags, remotes and stashes in parallel was tried too a
 | open, full (median of 6 group medians) | 160 ms | **109 ms** |
 | commit / diff | 2 / 3 ms | 2 / 4 ms |
 | FPS, peak RSS, CPU | 23.7, 812 MB, 72 s | 24.0, 810 MB, 73 s |
+
+## 2. One update check for the whole app
+
+**Problem.** `UpdatesRepository.hasUpdatesFlow` was a cold flow, and two view models of every tab turned it into a
+`StateFlow`, so each tab ran its own loop: one HTTPS request (TLS handshake included, which showed up in the JFR CPU
+profile) per tab and view model every 5 minutes, plus one each time a tab opened. 20 open tabs meant ~40 requests every
+5 minutes. A failed request (offline) also threw inside the tab's view model.
+
+**Change.** The flow is shared once for the whole app (`stateIn(..., SharingStarted.Lazily, null)`) and a network error
+is logged instead of thrown.
+
+| | before | after |
+| --- | ---: | ---: |
+| update checks, quick run (45 opens) | 91 | **1** |
+| update checks, full run (9 repositories) | 19 | **1** |
+| open, quick (median of 2 × 45) | 144 ms | 139 ms |
+| CPU, quick run | 30.4 s | 29.4 s |
