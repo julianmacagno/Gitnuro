@@ -6,7 +6,6 @@ import androidx.navigation3.runtime.NavKey
 import com.jetpackduba.gitnuro.Screen
 import com.jetpackduba.gitnuro.TabViewModel
 import com.jetpackduba.gitnuro.common.printLog
-import com.jetpackduba.gitnuro.common.systemSeparator
 import com.jetpackduba.gitnuro.compose.detachedCopy
 import com.jetpackduba.gitnuro.di.TabComponent
 import com.jetpackduba.gitnuro.domain.MAX_COMPLETED_TASKS_KEPT
@@ -14,6 +13,7 @@ import com.jetpackduba.gitnuro.domain.TabCoroutineScope
 import com.jetpackduba.gitnuro.domain.credentials.CredentialsState
 import com.jetpackduba.gitnuro.domain.credentials.CredentialsStateManager
 import com.jetpackduba.gitnuro.domain.errors.Either
+import com.jetpackduba.gitnuro.domain.errors.okOrNull
 import com.jetpackduba.gitnuro.domain.extensions.removeGitSuffix
 import com.jetpackduba.gitnuro.domain.interfaces.IFileChangesWatcher
 import com.jetpackduba.gitnuro.domain.interfaces.IInitLocalRepositoryGitAction
@@ -21,6 +21,7 @@ import com.jetpackduba.gitnuro.domain.models.RepositorySelectionState
 import com.jetpackduba.gitnuro.domain.repositories.CompletedTask
 import com.jetpackduba.gitnuro.domain.repositories.FailureSeverity
 import com.jetpackduba.gitnuro.domain.repositories.RecentRepositoriesRepository
+import com.jetpackduba.gitnuro.domain.repositories.RepositoryCustomNamesRepository
 import com.jetpackduba.gitnuro.domain.repositories.RepositoryDataRepository
 import com.jetpackduba.gitnuro.domain.repositories.RepositoryStateRepository
 import com.jetpackduba.gitnuro.domain.usecases.AutoFetchAllUseCase
@@ -28,6 +29,9 @@ import com.jetpackduba.gitnuro.domain.usecases.GetWorktreeUseCase
 import com.jetpackduba.gitnuro.domain.usecases.FilterValidRepositoriesUseCase
 import com.jetpackduba.gitnuro.domain.usecases.OpenRepositoryUseCase
 import com.jetpackduba.gitnuro.domain.usecases.SetRepositorySelectionStateToNoneUseCase
+import com.jetpackduba.gitnuro.domain.usecases.repositories.customnames.RemoveRepositoryCustomNameUseCase
+import com.jetpackduba.gitnuro.domain.usecases.repositories.customnames.SetRepositoryCustomNameUseCase
+import com.jetpackduba.gitnuro.domain.usecases.repositories.customnames.displayNameFor
 import com.jetpackduba.gitnuro.domain.usecases.repositories.recent.RemoveRecentRepositoryUseCase
 import com.jetpackduba.gitnuro.extensions.stateIn
 import com.jetpackduba.gitnuro.system.OpenFilePickerUseCase
@@ -78,6 +82,9 @@ class RepositoryTabViewModel @AssistedInject constructor(
     private val getWorktreeUseCase: GetWorktreeUseCase,
     private val appViewModel: AppViewModel,
     private val autoFetchAllUseCase: AutoFetchAllUseCase,
+    private val repositoryCustomNamesRepository: RepositoryCustomNamesRepository,
+    private val setRepositoryCustomNameUseCase: SetRepositoryCustomNameUseCase,
+    private val removeRepositoryCustomNameUseCase: RemoveRepositoryCustomNameUseCase,
     @Assisted private val initialPath: String?,
     updatesRepository: UpdatesRepository,
 ) : IVerticalSplitPaneConfig by verticalSplitPaneConfig,
@@ -95,6 +102,14 @@ class RepositoryTabViewModel @AssistedInject constructor(
             viewModelScope,
             SharingStarted.Eagerly,
             emptyList()
+        )
+
+    val repositoryCustomNames: StateFlow<Map<String, String>> = repositoryCustomNamesRepository
+        .customNames
+        .stateIn(
+            viewModelScope,
+            SharingStarted.Eagerly,
+            emptyMap()
         )
 
     var isLoaded = false
@@ -167,13 +182,27 @@ class RepositoryTabViewModel @AssistedInject constructor(
         }
         .stateIn(null)
 
-    override val tabName: StateFlow<String?> = repositoryDataRepository
+    /**
+     * Path that identifies this repository for its custom name: the worktree, as in the recent repositories list.
+     * The selection state holds the ".git" directory, which for a submodule lives inside the parent repository.
+     */
+    val customNamePath: StateFlow<String?> = repositoryDataRepository
         .repositorySelectionState
-        .map { state ->
-            val path = ((state as? RepositorySelectionState.Open)?.path ?: initialPath)?.removeGitSuffix()
-
-            path?.split(systemSeparator)?.lastOrNull()
+        .mapLatest { state ->
+            if (state is RepositorySelectionState.Open) {
+                getWorktreeUseCase().okOrNull() ?: state.path
+            } else {
+                initialPath
+            }
         }
+        .stateIn(initialPath)
+
+    override val tabName: StateFlow<String?> = combine(
+        customNamePath,
+        repositoryCustomNamesRepository.customNames,
+    ) { path, customNames ->
+        path?.let { customNames.displayNameFor(it) }
+    }
         .stateIn(null)
 
     override val extraInfo: StateFlow<String?> = repositoryPath
@@ -310,8 +339,13 @@ class RepositoryTabViewModel @AssistedInject constructor(
         openUrlInBrowserUseCase(url)
     }
 
+    fun setRepositoryCustomName(repositoryPath: String, name: String) = viewModelScope.launch {
+        setRepositoryCustomNameUseCase(repositoryPath, name)
+    }
+
     fun removeRepositoryFromRecent(repository: String) = viewModelScope.launch {
         removeRecentRepositoryUseCase(repository)
+        removeRepositoryCustomNameUseCase(repository)
     }
 
     fun loadTab() {

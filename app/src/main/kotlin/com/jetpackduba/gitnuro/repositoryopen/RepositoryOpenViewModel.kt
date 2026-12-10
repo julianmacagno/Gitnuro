@@ -82,6 +82,7 @@ class RepositoryOpenViewModel @Inject constructor(
     private val getWorktreeUseCase: GetWorktreeUseCase,
     private val historyViewModelProvider: Provider<HistoryViewModel>,
     private val recentRepositoriesRepository: RecentRepositoriesRepository,
+    repositoryCustomNamesRepository: RepositoryCustomNamesRepository,
     private val openFilePickerUseCase: OpenFilePickerUseCase,
     private val filterValidRepositoriesUseCase: FilterValidRepositoriesUseCase,
     private val openUrlInBrowserUseCase: OpenUrlInBrowserUseCase,
@@ -156,6 +157,14 @@ class RepositoryOpenViewModel @Inject constructor(
             viewModelScope,
             SharingStarted.Eagerly,
             emptyList()
+        )
+
+    val repositoryCustomNames: StateFlow<Map<String, String>> = repositoryCustomNamesRepository
+        .customNames
+        .stateIn(
+            viewModelScope,
+            SharingStarted.Eagerly,
+            emptyMap()
         )
 
     val displayLastLoadedTabs = combine(

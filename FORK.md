@@ -24,7 +24,8 @@ Read this before every upstream merge and keep it up to date.
 ## Features that only exist here
 
 Repository groups for tabs, automatic fetch of all remotes, staging and discarding by text selection,
-PageUp/PageDown scrolling in diff and log, opening several repositories from the folder picker.
+PageUp/PageDown scrolling in diff and log, opening several repositories from the folder picker, custom display names
+for repositories.
 
 ## Merging upstream
 

@@ -28,6 +28,8 @@ import com.jetpackduba.gitnuro.extensions.handOnHover
 import com.jetpackduba.gitnuro.extensions.onMiddleMouseButtonClick
 import com.jetpackduba.gitnuro.ui.components.tooltip.DelayedTooltip
 import com.jetpackduba.gitnuro.ui.components.tooltip.InstantTooltip
+import com.jetpackduba.gitnuro.ui.context_menu.ContextMenu
+import com.jetpackduba.gitnuro.ui.context_menu.ContextMenuElement
 import com.jetpackduba.gitnuro.ui.drag_sorting.HorizontalDraggableItem
 import com.jetpackduba.gitnuro.ui.drag_sorting.horizontalDragContainer
 import com.jetpackduba.gitnuro.ui.drag_sorting.rememberHorizontalDragDropState
@@ -46,6 +48,8 @@ fun <T : TabInformationProvider> TabsRow(
     onTabClosed: (TabInformation<T>) -> Unit,
     onMoveTab: (Int, Int) -> Unit,
     onAddNewTab: () -> Unit,
+    // Right click menu of a tab. Only shown for tabs with a name, an empty "new tab" has nothing to act on
+    tabContextMenu: ((T) -> List<ContextMenuElement>)? = null,
 ) {
     val stateHorizontal = rememberLazyListState()
     val scrollAdapter = rememberScrollbarAdapter(stateHorizontal)
@@ -116,18 +120,23 @@ fun <T : TabInformationProvider> TabsRow(
 
 
                         InstantTooltip(tooltip) {
-                            Tab(
-                                modifier = Modifier,
-                                title = tabName ?: defaultTabName,
-                                isSelected = currentTab == tab,
-                                isLoading = isLoading,
-                                onClick = {
-                                    onTabSelected(tab)
-                                },
-                                onCloseTab = {
-                                    onTabClosed(tab)
-                                }
-                            )
+                            ContextMenu(
+                                enabled = tabContextMenu != null && tabName != null,
+                                items = { tabContextMenu?.invoke(tab.data).orEmpty() },
+                            ) {
+                                Tab(
+                                    modifier = Modifier,
+                                    title = tabName ?: defaultTabName,
+                                    isSelected = currentTab == tab,
+                                    isLoading = isLoading,
+                                    onClick = {
+                                        onTabSelected(tab)
+                                    },
+                                    onCloseTab = {
+                                        onTabClosed(tab)
+                                    }
+                                )
+                            }
                         }
                     }
                 }

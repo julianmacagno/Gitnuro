@@ -30,6 +30,10 @@
     <string name="home_recent_repositories_search_label">Cerca de repositories recents</string>
     <string name="home_recent_repositories_list_empty">No hi ha res aquí, obre un repositori primer!</string>
     <string name="home_recent_repositories_remove_repository">Eliminar repositori del llistat de recents</string>
+    <string name="repository_custom_name_edit">Canviar el nom visible</string>
+    <string name="repository_custom_name_dialog_title">Nom visible</string>
+    <string name="repository_custom_name_dialog_subtitle">Nom que es mostra en lloc del de la carpeta. Deixa'l buit per tornar a mostrar "%1$s"</string>
+    <string name="repository_custom_name_dialog_action">Desar</string>
 
     <!-- Top menu -->
     <string name="menu_open">Obrir</string>
@@ -442,6 +446,7 @@
     <string name="whats_new_section_improved">Millores</string>
     <string name="whats_new_section_fixed">Correccions</string>
     <string-array name="whats_new_new">
+        <item>Posa un nom propi als repositoris, des de la llista de recents o amb clic dret a la seva pestanya.</item>
         <item>Organitza les pestanyes en grups de repositoris.</item>
         <item>Obre diversos repositoris alhora.</item>
         <item>Fes stage, unstage o descarta només el text que seleccionis al diff.</item>

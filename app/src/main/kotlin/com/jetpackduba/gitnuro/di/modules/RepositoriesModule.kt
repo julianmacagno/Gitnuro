@@ -6,6 +6,7 @@ import com.jetpackduba.gitnuro.data.repositories.JvmSystemProxyRepository
 import com.jetpackduba.gitnuro.data.repositories.NetworkLfsRepository
 import com.jetpackduba.gitnuro.domain.repositories.GlobalSettingsRepository
 import com.jetpackduba.gitnuro.data.repositories.configuration.DataStoreGlobalSettingsRepository
+import com.jetpackduba.gitnuro.data.repositories.customnames.DataStoreRepositoryCustomNamesRepository
 import com.jetpackduba.gitnuro.data.repositories.recent.DataStoreRecentRepositoriesRepository
 import com.jetpackduba.gitnuro.data.repositories.tabs.DataStoreTabsOpenRepository
 import com.jetpackduba.gitnuro.data.repositories.ui.DataStoreUiStateRepository
@@ -13,6 +14,7 @@ import com.jetpackduba.gitnuro.domain.repositories.CredentialsRepository
 import com.jetpackduba.gitnuro.domain.repositories.LfsRepository
 import com.jetpackduba.gitnuro.domain.repositories.NotificationsRepository
 import com.jetpackduba.gitnuro.domain.repositories.RecentRepositoriesRepository
+import com.jetpackduba.gitnuro.domain.repositories.RepositoryCustomNamesRepository
 import com.jetpackduba.gitnuro.domain.repositories.SystemProxyRepository
 import com.jetpackduba.gitnuro.domain.repositories.TabsOpenRepository
 import com.jetpackduba.gitnuro.domain.repositories.UiStateRepository
@@ -50,4 +52,8 @@ interface RepositoriesModule {
     @Singleton
     @Binds
     fun uiStateRepository(repository: DataStoreUiStateRepository): UiStateRepository
+
+    @Singleton
+    @Binds
+    fun repositoryCustomNamesRepository(repository: DataStoreRepositoryCustomNamesRepository): RepositoryCustomNamesRepository
 }

@@ -60,6 +60,7 @@ fun Menu(
 ) {
     val isPullWithRebaseDefault by viewModel.isPullWithRebaseDefault.collectAsState(false)
     val lastLoadedTabs by viewModel.displayLastLoadedTabs.collectAsState()
+    val repositoryCustomNames by viewModel.repositoryCustomNames.collectAsState()
     val hasUncommittedChanges by viewModel.hasUncommittedChanges.collectAsState()
     val stashesState by viewModel.stashesState.collectAsState()
     val remotes by viewModel.remoteState.collectAsState()
@@ -276,7 +277,8 @@ fun Menu(
                         },
                         onExitClicked = {
                             onShowOpenPopupChange(false)
-                        }
+                        },
+                        repositoryCustomNames = repositoryCustomNames,
                     )
                 }
 
