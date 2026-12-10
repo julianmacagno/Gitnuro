@@ -30,6 +30,10 @@
     <string name="home_recent_repositories_search_label">Search for recent repositories</string>
     <string name="home_recent_repositories_list_empty">Nothing to see here, open a repository first!</string>
     <string name="home_recent_repositories_remove_repository">Remove repository from recent</string>
+    <string name="repository_custom_name_edit">Change display name</string>
+    <string name="repository_custom_name_dialog_title">Display name</string>
+    <string name="repository_custom_name_dialog_subtitle">Name shown instead of the folder name. Leave it empty to show "%1$s" again</string>
+    <string name="repository_custom_name_dialog_action">Save</string>
 
     <!-- Top menu -->
     <string name="menu_open">Open</string>
@@ -415,6 +419,7 @@
     <string name="whats_new_section_improved">Improved</string>
     <string name="whats_new_section_fixed">Fixed</string>
     <string-array name="whats_new_new">
+        <item>Give repositories your own name, from the recent list or by right clicking their tab.</item>
         <item>Organize your tabs in repository groups.</item>
         <item>Open several repositories at once.</item>
         <item>Stage, unstage or discard just the text you select in the diff.</item>

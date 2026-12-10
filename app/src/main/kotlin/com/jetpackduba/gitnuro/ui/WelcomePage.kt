@@ -36,6 +36,7 @@ import com.jetpackduba.gitnuro.app.generated.resources.*
 import com.jetpackduba.gitnuro.domain.extensions.dirName
 import com.jetpackduba.gitnuro.domain.extensions.dirPath
 import com.jetpackduba.gitnuro.domain.extensions.lowercaseContains
+import com.jetpackduba.gitnuro.domain.usecases.repositories.customnames.customNameFor
 import com.jetpackduba.gitnuro.extensions.*
 import com.jetpackduba.gitnuro.keybindings.KeybindingOption
 import com.jetpackduba.gitnuro.keybindings.matchesBinding
@@ -47,6 +48,7 @@ import com.jetpackduba.gitnuro.ui.components.AdjustableOutlinedTextField
 import com.jetpackduba.gitnuro.ui.components.BottomInfoBar
 import com.jetpackduba.gitnuro.ui.components.tooltip.DelayedTooltip
 import com.jetpackduba.gitnuro.ui.components.tooltip.InstantTooltip
+import com.jetpackduba.gitnuro.ui.dialogs.RepositoryCustomNameDialog
 import com.jetpackduba.gitnuro.updates.Update
 import com.jetpackduba.gitnuro.viewmodels.RepositoryTabViewModel
 import kotlinx.coroutines.launch
@@ -62,10 +64,13 @@ fun WelcomePage(
     onShowAppInfo: () -> Unit,
 ) {
     val recentlyOpenedRepositories by repositoryTabViewModel.recentRepositories.collectAsState()
+    val repositoryCustomNames by repositoryTabViewModel.repositoryCustomNames.collectAsState()
     val newUpdate by repositoryTabViewModel.update.collectAsState()
+    var repositoryToRename by remember { mutableStateOf<String?>(null) }
 
     WelcomeView(
         recentlyOpenedRepositories,
+        repositoryCustomNames,
         newUpdate,
         onShowCloneDialog = onShowCloneDialog,
         onShowSettings = onShowSettings,
@@ -82,8 +87,18 @@ fun WelcomePage(
         onOpenKnownRepository = { repositoryTabViewModel.openRepositoryOrSelectExisting(it) },
         onOpenUrlInBrowser = { repositoryTabViewModel.openUrlInBrowser(it) },
         onRemoveRepositoryFromRecent = { repositoryTabViewModel.removeRepositoryFromRecent(it) },
+        onEditCustomName = { repositoryToRename = it },
         onShowAppInfo = onShowAppInfo,
     )
+
+    repositoryToRename?.let { repositoryPath ->
+        RepositoryCustomNameDialog(
+            repositoryPath = repositoryPath,
+            customNames = repositoryCustomNames,
+            onSave = { repositoryTabViewModel.setRepositoryCustomName(repositoryPath, it) },
+            onDismiss = { repositoryToRename = null },
+        )
+    }
 }
 
 @Preview
@@ -97,6 +112,7 @@ fun WelcomeViewPreview() {
         }
         WelcomeView(
             recentlyOpenedRepositories = recentRepositories,
+            repositoryCustomNames = mapOf("/home/user/sample1" to "Backend"),
             newUpdate = null,
             onShowCloneDialog = {},
             onShowSettings = {},
@@ -105,6 +121,7 @@ fun WelcomeViewPreview() {
             onStartRepository = {},
             onOpenUrlInBrowser = {},
             onRemoveRepositoryFromRecent = {},
+            onEditCustomName = {},
             onShowAppInfo = {},
         )
     }
@@ -113,6 +130,7 @@ fun WelcomeViewPreview() {
 @Composable
 fun WelcomeView(
     recentlyOpenedRepositories: List<String>,
+    repositoryCustomNames: Map<String, String>,
     newUpdate: Update?,
     onShowCloneDialog: () -> Unit,
     onShowSettings: () -> Unit,
@@ -121,6 +139,7 @@ fun WelcomeView(
     onStartRepository: () -> Unit,
     onOpenUrlInBrowser: (String) -> Unit,
     onRemoveRepositoryFromRecent: (String) -> Unit,
+    onEditCustomName: (String) -> Unit,
     onShowAppInfo: () -> Unit,
 ) {
 
@@ -177,9 +196,11 @@ fun WelcomeView(
 
                 RecentRepositories(
                     recentlyOpenedRepositories,
+                    repositoryCustomNames = repositoryCustomNames,
                     canRepositoriesBeRemoved = true,
                     onOpenKnownRepository = onOpenKnownRepository,
                     onRemoveRepositoryFromRecent = onRemoveRepositoryFromRecent,
+                    onEditCustomName = onEditCustomName,
                     searchFieldFocusRequester = searchFocusRequester,
                 )
             }
@@ -277,8 +298,10 @@ fun HomeButtons(
 @Composable
 fun RecentRepositories(
     recentlyOpenedRepositories: List<String>,
+    repositoryCustomNames: Map<String, String>,
     canRepositoriesBeRemoved: Boolean,
     onRemoveRepositoryFromRecent: (String) -> Unit,
+    onEditCustomName: (String) -> Unit,
     onOpenKnownRepository: (String) -> Unit,
     searchFieldFocusRequester: FocusRequester,
 ) {
@@ -298,8 +321,10 @@ fun RecentRepositories(
         } else {
             RecentRepositoriesList(
                 recentlyOpenedRepositories = recentlyOpenedRepositories,
+                repositoryCustomNames = repositoryCustomNames,
                 canRepositoriesBeRemoved = canRepositoriesBeRemoved,
                 onRemoveRepositoryFromRecent = onRemoveRepositoryFromRecent,
+                onEditCustomName = onEditCustomName,
                 onOpenKnownRepository = onOpenKnownRepository,
                 searchFieldFocusRequester = searchFieldFocusRequester,
             )
@@ -315,6 +340,9 @@ fun RecentRepositoriesList(
     onRemoveRepositoryFromRecent: (String) -> Unit,
     onOpenKnownRepository: (String) -> Unit,
     onExitClicked: () -> Unit = {},
+    repositoryCustomNames: Map<String, String> = emptyMap(),
+    // Null hides the edit button
+    onEditCustomName: ((String) -> Unit)? = null,
 ) {
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
@@ -326,12 +354,13 @@ fun RecentRepositoriesList(
 
     var isSearchFocused by remember { mutableStateOf(false) }
 
-    val filteredRepositories = remember(filter, recentlyOpenedRepositories) {
+    val filteredRepositories = remember(filter, recentlyOpenedRepositories, repositoryCustomNames) {
         if (filter.isBlank()) {
             recentlyOpenedRepositories
         } else {
             recentlyOpenedRepositories.filter { repository ->
-                repository.lowercaseContains(filter)
+                repository.lowercaseContains(filter) ||
+                    repositoryCustomNames.customNameFor(repository)?.lowercaseContains(filter) == true
             }
         }
     }
@@ -427,8 +456,10 @@ fun RecentRepositoriesList(
                 modifier = Modifier.fillMaxSize(),
             ) {
                 itemsIndexed(items = filteredRepositories) { index, repo ->
-                    val repoDirName = repo.dirName
-                    val repoDirPath = repo.dirPath
+                    val customName = repositoryCustomNames.customNameFor(repo)
+                    val repoDirName = customName ?: repo.dirName
+                    // With a custom name the directory name is no longer visible, so show the full path instead
+                    val repoDirPath = if (customName != null) repo else repo.dirPath
                     val hoverInteraction = remember { MutableInteractionSource() }
                     val isHovered by hoverInteraction.collectIsHoveredAsState()
 
@@ -481,6 +512,28 @@ fun RecentRepositoriesList(
                             }
                         }
 
+
+                        if (onEditCustomName != null) {
+                            DelayedTooltip(
+                                text = stringResource(Res.string.repository_custom_name_edit),
+                            ) {
+                                IconButton(
+                                    onClick = { onEditCustomName(repo) },
+                                    enabled = isHovered,
+                                    modifier = Modifier.alpha(if (isHovered) 1f else 0f)
+                                        .padding(end = 4.dp)
+                                        .size(24.dp)
+                                        .handOnHover(),
+                                ) {
+                                    Icon(
+                                        painterResource(Res.drawable.edit),
+                                        contentDescription = stringResource(Res.string.repository_custom_name_edit),
+                                        modifier = Modifier.size(20.dp),
+                                        tint = MaterialTheme.colors.onBackgroundSecondary
+                                    )
+                                }
+                            }
+                        }
 
                         val buttonAlpha = if (canRepositoriesBeRemoved && isHovered) {
                             1f

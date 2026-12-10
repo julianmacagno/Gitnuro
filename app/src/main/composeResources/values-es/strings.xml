@@ -30,6 +30,10 @@
     <string name="home_recent_repositories_search_label">Búsqueda de repositorios recientes</string>
     <string name="home_recent_repositories_list_empty">¡No hay nada que ver aquí! Abre un repositorio primero</string>
     <string name="home_recent_repositories_remove_repository">Eliminar repositorio del listado de recientes</string>
+    <string name="repository_custom_name_edit">Cambiar nombre visible</string>
+    <string name="repository_custom_name_dialog_title">Nombre visible</string>
+    <string name="repository_custom_name_dialog_subtitle">Nombre que se muestra en lugar del de la carpeta. Déjalo vacío para volver a mostrar "%1$s"</string>
+    <string name="repository_custom_name_dialog_action">Guardar</string>
 
     <!-- Top menu -->
     <string name="menu_open">Abrir</string>
@@ -409,6 +413,7 @@
     <string name="whats_new_section_improved">Mejoras</string>
     <string name="whats_new_section_fixed">Correcciones</string>
     <string-array name="whats_new_new">
+        <item>Ponle a los repositorios un nombre propio, desde la lista de recientes o con clic derecho en su pestaña.</item>
         <item>Organiza tus pestañas en grupos de repositorios.</item>
         <item>Abre varios repositorios a la vez.</item>
         <item>Haz stage, unstage o descarta solo el texto que seleccionas en el diff.</item>

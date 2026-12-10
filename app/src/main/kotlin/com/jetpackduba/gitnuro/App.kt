@@ -60,6 +60,8 @@ import com.jetpackduba.gitnuro.ui.components.TabGroupSelector
 import com.jetpackduba.gitnuro.ui.components.TabInformation
 import com.jetpackduba.gitnuro.ui.components.TabsRow
 import com.jetpackduba.gitnuro.ui.context_menu.AppPopupMenu
+import com.jetpackduba.gitnuro.ui.context_menu.tabContextMenu
+import com.jetpackduba.gitnuro.ui.dialogs.RepositoryCustomNameDialog
 import com.jetpackduba.gitnuro.ui.dialogs.WhatsNew
 import com.jetpackduba.gitnuro.ui.dialogs.WhatsNewDialog
 import com.jetpackduba.gitnuro.viewmodels.RepositoryTabViewModel
@@ -397,6 +399,7 @@ class App @Inject constructor(
     ) {
         val groups by appViewModel.groups.collectAsState()
         val activeGroup by appViewModel.activeGroup.collectAsState()
+        var tabToRename by remember { mutableStateOf<RepositoryTabViewModel?>(null) }
 
         Row(
             modifier = Modifier
@@ -425,7 +428,25 @@ class App @Inject constructor(
                 onMoveTab = { fromIndex, toIndex ->
                     appViewModel.onMoveTab(fromIndex, toIndex)
                 },
+                tabContextMenu = { tab ->
+                    tabContextMenu(onEditName = { tabToRename = tab })
+                },
             )
+        }
+
+        tabToRename?.let { tab ->
+            val repositoryPath by tab.customNamePath.collectAsState()
+            val customNames by tab.repositoryCustomNames.collectAsState()
+            val path = repositoryPath
+
+            if (path != null) {
+                RepositoryCustomNameDialog(
+                    repositoryPath = path,
+                    customNames = customNames,
+                    onSave = { tab.setRepositoryCustomName(path, it) },
+                    onDismiss = { tabToRename = null },
+                )
+            }
         }
     }
 

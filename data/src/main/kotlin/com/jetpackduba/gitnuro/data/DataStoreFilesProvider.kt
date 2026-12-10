@@ -29,6 +29,10 @@ class DataStoreFilesProvider @Inject constructor(
         return getPreferencesDir() + systemSeparator + "ui_sizes.preferences_pb"
     }
 
+    fun getRepositoryCustomNamesPath(): String {
+        return getPreferencesDir() + systemSeparator + "repository_custom_names.preferences_pb"
+    }
+
     fun getMigrationsPath(): String {
         return getPreferencesDir() + systemSeparator + "migrations.preferences_pb"
     }
