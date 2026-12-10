@@ -454,11 +454,8 @@ private fun TabContent(viewModel: RepositoryTabViewModel) {
     // Hidden tabs must not keep their UI tree alive through the scroll states they keep
     DisposableEffect(viewModel) { onDispose { viewModel.onUiDetached() } }
 
-    Box(
-        modifier = Modifier
-            .background(MaterialTheme.colors.background)
-            .fillMaxSize(),
-    ) {
+    // No background: AppTab fills the whole tab with its own
+    Box(modifier = Modifier.fillMaxSize()) {
         AppTab(viewModel)
     }
 }

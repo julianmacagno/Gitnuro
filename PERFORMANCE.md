@@ -140,3 +140,31 @@ Measured by touching a tracked file and running `git status` in a terminal 30 ti
 | --- | ---: | ---: |
 | CPU for 30 `git status` | 2.61 / 2.60 s | **1.54 / 1.53 s** |
 | CPU per `git status` | ~87 ms | **~51 ms** |
+
+## 8. The tab no longer paints a background that AppTab covers
+
+**Problem.** Re-profiling after section 6: each open tab's `TabContent` filled the whole tab with the background color,
+and `AppTab`, inside it, filled the same area again with the surface color, so the first fill never showed.
+
+**Change.** `TabContent` doesn't paint a background. Checked with `--bench-shots`: the window is identical, except for
+the tab bar, which caught a different number of tabs already open when the screenshot was taken.
+
+What's left can't be removed from the app: skiko clears the whole window twice per frame (once in the picture it
+records, with the AWT component's background, which `ComposeWindow.background` doesn't reach, and once in the
+surface). Setting the color of the first clear to surface would make `AppTab`'s fill unnecessary too, but needs
+finding skiko's `SkiaLayer` in the AWT tree, so it was left out.
+
+| | before | after |
+| --- | ---: | ---: |
+| scroll FPS (mean of 27 tabs, 3 full runs) | 29.5 | **31.9** |
+| CPU, full run | 65.7 s | 63.6 s |
+| open / commit / diff | 106 / 2 / 2 ms | 93 / 2 / 2 ms |
+
+## Discarded
+
+- **Incremental status** (reading only the changed paths and merging them into the previous status, like Fork does):
+  after section 5 the status is 0.1 % of the CPU of a full benchmark run, and merging would have to handle events
+  dropped while an operation runs, renames split across events, `.gitignore` edits, submodules and concurrent refreshes.
+- **Reading the log in parallel**: the reads take 0–27 ms; no measurable difference.
+- **detekt** (Kotlin static analysis, as the PMD alternative), with its performance rules: 3 `SpreadOperator` on
+  cold paths and 1 `ExplicitGarbageCollectionCall` in the benchmark; nothing worth changing.
