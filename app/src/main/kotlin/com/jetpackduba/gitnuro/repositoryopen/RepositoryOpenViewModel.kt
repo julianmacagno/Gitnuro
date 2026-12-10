@@ -1034,6 +1034,8 @@ class RepositoryOpenViewModel @Inject constructor(
     val diffRefreshTrigger = repositoryStateRepository
         .refreshTriggered
         .filter { it.contains(DataToRefresh.ALL) || it.contains(DataToRefresh.STATUS) }
+        // A commit's diff never changes: reloading it re-formats it and redraws the whole window on every status refresh
+        .filter { diffSelected.value !is DiffSelected.CommitedChanges }
         .onStart { emit(emptyList()) }
 
     val diffResult: StateFlow<ViewDiffResult?> = combine(

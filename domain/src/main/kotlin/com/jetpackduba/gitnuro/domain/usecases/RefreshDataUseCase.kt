@@ -13,6 +13,7 @@ import com.jetpackduba.gitnuro.domain.models.RebaseInteractiveState
 import com.jetpackduba.gitnuro.domain.models.RepositoryState
 import com.jetpackduba.gitnuro.domain.repositories.DataState
 import com.jetpackduba.gitnuro.domain.repositories.RepositoryDataRepository
+import com.jetpackduba.gitnuro.domain.repositories.dataOrNull
 import com.jetpackduba.gitnuro.domain.repositories.RepositoryStateRepository
 import kotlinx.coroutines.launch
 import org.eclipse.jgit.api.RebaseCommand
@@ -118,6 +119,15 @@ class RefreshDataUseCase @Inject constructor(
             repositoryDataRepository.updateLog {
                 getLogUseCase(repositoryPath, pagination = Pagination.None)
             }
+            refreshLogIfStale()
+        }
+    }
+
+    private fun refreshLogIfStale() {
+        val log = repositoryDataRepository.log.value.dataOrNull() ?: return
+
+        if (log.hasUncommittedChanges != repositoryDataRepository.hasUncommittedChanges) {
+            refreshLog()
         }
     }
 
@@ -126,6 +136,7 @@ class RefreshDataUseCase @Inject constructor(
             repositoryDataRepository.updateStatus {
                 getStatusGitAction(repositoryPath)
             }
+            refreshLogIfStale()
         }
     }
 

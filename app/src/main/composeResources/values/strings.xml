@@ -441,6 +441,7 @@
         <item>Uses 65% less memory.</item>
         <item>Faster refresh.</item>
         <item>New look for the open repository menu.</item>
+        <item>30% faster and 70% lighter.</item>
     </string-array>
     <string-array name="whats_new_fixed">
         <item>The diff now closes after you commit the file.</item>

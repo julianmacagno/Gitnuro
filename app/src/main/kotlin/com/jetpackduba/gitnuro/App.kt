@@ -268,7 +268,7 @@ class App @Inject constructor(
                         customTheme = customTheme,
                         linesHeightType = linesHeightType,
                     ) {
-                        Box(modifier = Modifier.background(MaterialTheme.colors.background)) {
+                        Box {
                             AppTabs()
                         }
 
@@ -328,7 +328,6 @@ class App @Inject constructor(
         if (currentTab != null) {
             Column(
                 modifier = Modifier
-                    .background(MaterialTheme.colors.background)
                     .onPreviewKeyEvent {
                         when {
                             it.matchesBinding(KeybindingOption.OPEN_NEW_TAB) -> {
@@ -401,7 +400,8 @@ class App @Inject constructor(
 
         Row(
             modifier = Modifier
-                .fillMaxWidth(),
+                .fillMaxWidth()
+                .background(MaterialTheme.colors.background),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             TabGroupSelector(
@@ -454,11 +454,8 @@ private fun TabContent(viewModel: RepositoryTabViewModel) {
     // Hidden tabs must not keep their UI tree alive through the scroll states they keep
     DisposableEffect(viewModel) { onDispose { viewModel.onUiDetached() } }
 
-    Box(
-        modifier = Modifier
-            .background(MaterialTheme.colors.background)
-            .fillMaxSize(),
-    ) {
+    // No background: AppTab fills the whole tab with its own
+    Box(modifier = Modifier.fillMaxSize()) {
         AppTab(viewModel)
     }
 }

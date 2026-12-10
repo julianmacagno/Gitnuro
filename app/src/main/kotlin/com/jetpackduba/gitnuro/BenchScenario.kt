@@ -19,6 +19,9 @@ import kotlinx.coroutines.withTimeoutOrNull
 import com.jetpackduba.gitnuro.data.DataStoreFilesProvider
 import com.jetpackduba.gitnuro.domain.AppFilesManager
 import kotlinx.serialization.json.Json
+import org.jetbrains.skia.EncodedImageFormat
+import org.jetbrains.skia.Image
+import org.jetbrains.skiko.SkiaLayer
 import java.io.File
 import java.nio.file.Files
 import java.lang.management.ManagementFactory
@@ -30,7 +33,9 @@ import kotlin.system.exitProcess
  * the log, selects commits, opens diffs, rotates tabs and closes them. Enabled only by the jar's `--bench` argument,
  * which takes the groups (and their repositories) saved in GitIA's settings; `--bench=a,b;c,d` lists them instead
  * (groups separated by `;`, repositories by `,`). Options: `--bench-out=<tsv>` (default bench.tsv),
- * `--bench-limit=<repos per group>`, `--bench-commits=<commits per repo>`, `--bench-hold=<seconds>`, `--bench-rss=ps`.
+ * `--bench-limit=<repos per group>`, `--bench-commits=<commits per repo>`, `--bench-hold=<seconds>`, `--bench-rss=ps`,
+ * `--bench-quick=<rounds>` (only opens and closes the groups that many times, to measure the open latency),
+ * `--bench-shots=<dir>` (saves a PNG of the window before each FPS measurement, to compare builds pixel by pixel).
  *
  * It runs with a throwaway settings directory, so the real tabs and groups are never touched, never fetches (auto fetch
  * is disabled while enabled) and only reads the repositories.
@@ -110,6 +115,7 @@ object BenchScenario {
     var uiScope: CoroutineScope? = null
 
     private val out by lazy { File(options["out"] ?: "bench.tsv") }
+    private val quick by lazy { options["quick"]?.toIntOrNull() }
     private val commitsPerRepo by lazy { options["commits"]?.toInt() ?: 6 }
     private val rows = StringBuilder("step\trssMb\trssAnonMb\trssFileMb\theapLiveMb\theapCommittedMb\tnonHeapMb\tpeakRssMb\tcpuSec\telapsedSec\n")
 
@@ -118,6 +124,23 @@ object BenchScenario {
             withTimeoutOrNull(30_000) { while (uiScope == null) delay(50) } // the window is composed
             delay(1000) // and painted
             sample("start")
+
+            options["saves"]?.toIntOrNull()?.let { count ->
+                measureSaves(appViewModel, groups.first().first(), count)
+                return
+            }
+
+            quick?.let { rounds ->
+                repeat(rounds) {
+                    for (group in groups) {
+                        group.forEach { repo -> openAndUse(appViewModel, repo, "quick") }
+                        appViewModel.tabs.value.toList().forEach { appViewModel.closeTab(it).join() }
+                        delay(300)
+                    }
+                }
+                reportLatencies("quick")
+                return
+            }
 
             for ((index, group) in groups.withIndex()) {
                 val name = "g$index"
@@ -164,6 +187,7 @@ object BenchScenario {
         appViewModel.addNewTabFromPath(repo, selectTab = true)
         val vm = currentViewModel(appViewModel) ?: run { rows.append("TIMEOUT\t$repo\n"); return }
         latency("open", openStart)
+        if (quick != null) return
 
         // Grow the log like scrolling to the bottom does, until no more pages come
         withTimeoutOrNull(60_000) {
@@ -177,6 +201,42 @@ object BenchScenario {
         }
         useCurrent(appViewModel, commitsPerRepo)
         sample("$group-${File(repo).name}")
+    }
+
+    /**
+     * How long a saved file takes to show in the changes: edits a tracked file in a subfolder and one at the root [count]
+     * times each, and waits for the status summary to count it as modified, then for the restored file to leave it.
+     */
+    private suspend fun measureSaves(appViewModel: AppViewModel, repo: String, count: Int) {
+        appViewModel.addNewTabFromPath(repo, selectTab = true)
+        val vm = currentViewModel(appViewModel) ?: return
+        delay(3000) // the watcher registers the folders after the first status
+        val tracked = ProcessBuilder("git", "-C", repo, "ls-files").start().inputStream.bufferedReader().readLines()
+        val files = listOfNotNull(
+            tracked.firstOrNull { it.count { c -> c == '/' } >= 2 }?.let { "save-deep" to it },
+            tracked.firstOrNull { '/' !in it }?.let { "save-root" to it },
+        )
+        fun modified() = vm.logState.value.statusSummary.modifiedCount
+
+        for ((kind, path) in files) {
+            val file = File(repo, path)
+            val original = file.readBytes()
+            repeat(count) {
+                val before = modified()
+                val start = System.nanoTime()
+                file.appendText("\n// bench\n")
+                if (withTimeoutOrNull(15_000) { while (modified() == before) delay(2) } == null) rows.append("TIMEOUT\t$kind\n")
+                else latency(kind, start)
+                delay(2000)
+                val restore = System.nanoTime()
+                file.writeBytes(original)
+                if (withTimeoutOrNull(15_000) { while (modified() != before) delay(2) } == null) rows.append("TIMEOUT\t$kind-restore\n")
+                else latency("$kind-restore", restore)
+                delay(2000)
+            }
+            file.writeBytes(original)
+        }
+        reportLatencies("saves")
     }
 
     /** Tabs with a repository: the app always keeps an empty one (sometimes with an unused RepositoryOpen view model). */
@@ -217,6 +277,7 @@ object BenchScenario {
             }
         }
         delay(1000)
+        options["shots"]?.let { dir -> withContext(Dispatchers.Main) { screenshot(windows, File(dir, "$label.png")) } }
         scope.launch { state.animateScrollBy(3_000f, tween(1000, easing = LinearEasing)) }.join() // warm up the JIT
 
         val frames = mutableListOf<Long>()
@@ -231,6 +292,17 @@ object BenchScenario {
         val line = "FPS\t$label\t%.1f\t%.1f\n".format(Locale.ROOT, fps, p95)
         rows.append(line)
         System.err.print("BENCH $line")
+    }
+
+    /** The last frame Skia drew, exactly as rendered (a screen capture is not possible on Wayland). */
+    private fun screenshot(windows: List<java.awt.Window>, file: File) {
+        fun findLayer(c: java.awt.Component): SkiaLayer? =
+            c as? SkiaLayer ?: (c as? java.awt.Container)?.components?.firstNotNullOfOrNull { findLayer(it) }
+
+        val layer = windows.firstNotNullOfOrNull { findLayer(it) } ?: return
+        file.parentFile.mkdirs()
+        val bitmap = layer.screenshot() ?: return
+        Image.makeFromBitmap(bitmap).encodeToData(EncodedImageFormat.PNG)?.bytes?.let(file::writeBytes)
     }
 
     private val latencies = mutableMapOf<String, MutableList<Double>>()

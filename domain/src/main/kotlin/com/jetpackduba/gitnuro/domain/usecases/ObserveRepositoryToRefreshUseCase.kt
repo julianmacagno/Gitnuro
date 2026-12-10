@@ -10,7 +10,9 @@ import com.jetpackduba.gitnuro.domain.errors.okOrNull
 import com.jetpackduba.gitnuro.domain.interfaces.IFileChangesWatcher
 import com.jetpackduba.gitnuro.domain.interfaces.IGetStatusGitAction
 import com.jetpackduba.gitnuro.domain.models.WatcherEvent
+import com.jetpackduba.gitnuro.domain.repositories.DataState
 import com.jetpackduba.gitnuro.domain.repositories.RepositoryDataRepository
+import com.jetpackduba.gitnuro.domain.repositories.dataOrNull
 import com.jetpackduba.gitnuro.domain.repositories.RepositoryStateRepository
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -71,14 +73,23 @@ class ObserveRepositoryToRefreshUseCase @Inject constructor(
                                         return@collect
                                     }
                                     
-                                    val hasGitDirChanged = changes.any { it.path.startsWith(repositoryPath) }
+                                    val gitDirChanges = changes.filter { it.path.startsWith(repositoryPath) }
+                                    // Other tools rewrite the index often (a `git status` in a terminal or an IDE
+                                    // refreshing its view) without touching commits or refs
+                                    val onlyIndexChanged = gitDirChanges.all {
+                                        File(it.path).name == GitConstants.INDEX || File(it.path).name == GitConstants.INDEX_LOCK
+                                    }
 
                                     updateWatchedDirectories(event, repositoryPath, worktreeDir + systemSeparator)
 
-                                    if (hasGitDirChanged) {
+                                    if (gitDirChanges.isNotEmpty() && !onlyIndexChanged) {
                                         refreshDataUseCase(DataToRefresh.ALL)
+                                    } else if (gitDirChanges.isNotEmpty()) {
+                                        refreshDataUseCase(DataToRefresh.STATUS, DataToRefresh.REPO_STATE)
                                     } else {
-                                        refreshDataUseCase(DataToRefresh.STATUS, DataToRefresh.LOG, DataToRefresh.REPO_STATE)
+                                        // No LOG: the commits didn't change, and RefreshDataUseCase rebuilds the log if the new
+                                        // status changes whether there are uncommitted changes
+                                        refreshDataUseCase(DataToRefresh.STATUS, DataToRefresh.REPO_STATE)
                                     }
                                 } else {
                                     printDebug(TAG, "Ignoring detected changes because the time diff since last change is too short or currently running other tasks")
@@ -97,7 +108,8 @@ class ObserveRepositoryToRefreshUseCase @Inject constructor(
             fileChangesWatcher.addPathToWatch("$repositoryPath${systemSeparator}refs", true)
             fileChangesWatcher.addPathToWatch("$repositoryPath${systemSeparator}modules", true)
 
-            val status = getStatusGitAction(repositoryPath).okOrNull()
+            // The status the tab reads when it opens, instead of a third full scan of the working tree just for the ignored files
+            val status = repositoryDataRepository.status.first { it !is DataState.Loading }.dataOrNull()
 
             val worktreeDirFile = File(worktreeDir)
 

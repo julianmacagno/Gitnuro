@@ -468,6 +468,7 @@
         <item>Fa servir un 65% menys de memòria.</item>
         <item>Actualització més ràpida de les dades del repositori.</item>
         <item>Nou disseny del menú per obrir repositoris.</item>
+        <item>Un 30% més ràpid i un 70% més lleuger.</item>
     </string-array>
     <string-array name="whats_new_fixed">
         <item>El diff ara es tanca després de fer commit del fitxer.</item>

@@ -23,6 +23,8 @@ interface RepositoryDataRepository {
     val persistedCommitMessage: Flow<DataState<PersistedCommitMessage>>
     var maxCommitsToLoadLimit: Int
 
+    val hasUncommittedChanges: Boolean
+
     fun setRepositorySelectionState(state: RepositorySelectionState)
     fun clearAll()
     suspend fun updateStatus(block: suspend () -> Either<Status, AppError>)
