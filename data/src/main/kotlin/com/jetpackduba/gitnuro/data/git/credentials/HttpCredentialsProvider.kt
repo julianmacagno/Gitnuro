@@ -1,5 +1,6 @@
 package com.jetpackduba.gitnuro.data.git.credentials
 
+import com.jetpackduba.gitnuro.common.currentOs
 import com.jetpackduba.gitnuro.common.printError
 import com.jetpackduba.gitnuro.common.printLog
 import com.jetpackduba.gitnuro.domain.IShellManager
@@ -25,7 +26,6 @@ import java.util.concurrent.TimeUnit
 
 private const val TIMEOUT_MIN = 1L
 private const val TAG = "HttpCredentialsProvider"
-private const val GH_CLI_ARGS = "auth git-credential"
 
 
 @AssistedFactory
@@ -139,8 +139,8 @@ class HttpCredentialsProvider @AssistedInject constructor(
         externalCredentialsHelper: ExternalCredentialsHelper,
         credentials: CredentialsAccepted.HttpCredentialsAccepted,
     ) {
-        val arguments = listOf("store")
-        val process = shellManager.runCommandProcess(externalCredentialsHelper.sanitizedCommand() + arguments)
+        val operation = "store"
+        val process = shellManager.runCommandProcess(externalCredentialsHelper.command(operation))
 
         val output = process.outputStream // write to the input stream of the helper
         val bufferedWriter = BufferedWriter(OutputStreamWriter(output))
@@ -169,8 +169,8 @@ class HttpCredentialsProvider @AssistedInject constructor(
         externalCredentialsHelper: ExternalCredentialsHelper, uri: URIish, items: Array<out CredentialItem>,
     ): ExternalCredentialsRequestResult {
         // auth git-credential
-        val arguments = listOf("get")
-        val process = shellManager.runCommandProcess(externalCredentialsHelper.sanitizedCommand() + arguments)
+        val operation = "get"
+        val process = shellManager.runCommandProcess(externalCredentialsHelper.command(operation))
 
         val output = process.outputStream // write to the input stream of the helper
         val input = process.inputStream // reads from the output stream of the helper
@@ -256,7 +256,11 @@ class HttpCredentialsProvider @AssistedInject constructor(
 
         val genericCredentialHelper = config.getString("credential", null, "helper")
         val uriSpecificCredentialHelper = config.getString("credential", hostWithProtocol, "helper")
-        var credentialHelperPath = uriSpecificCredentialHelper ?: genericCredentialHelper ?: return null
+        var credentialHelperPath = (uriSpecificCredentialHelper ?: genericCredentialHelper)?.trim() ?: return null
+        var isBinary = false
+
+        // An empty value resets the helpers list (`gh auth setup-git` writes one before its own helper)
+        if (credentialHelperPath.isEmpty()) return null
 
         if (credentialHelperPath == "cache" || credentialHelperPath == "store") {
             printError(TAG, "Invalid credentials helper: \"$credentialHelperPath\" is not yet supported")
@@ -269,6 +273,7 @@ class HttpCredentialsProvider @AssistedInject constructor(
                 ?: throw NotSupportedHelper("Could not find git credentials manager path")
 
             credentialHelperPath = credentialsPath
+            isBinary = true
         }
 
         // Use getString instead of getBoolean as boolean has a default value by we want null if the config field is not set
@@ -277,7 +282,7 @@ class HttpCredentialsProvider @AssistedInject constructor(
 
         val useHttpPath = uriSpecificUseHttpHelper?.toBoolean() ?: genericUseHttpHelper
 
-        return ExternalCredentialsHelper(credentialHelperPath, useHttpPath)
+        return ExternalCredentialsHelper(credentialHelperPath, useHttpPath, isBinary)
     }
 
     override suspend fun cacheCredentialsIfNeeded() {
@@ -287,24 +292,61 @@ class HttpCredentialsProvider @AssistedInject constructor(
     }
 }
 
+/**
+ * A `credential.helper` value, interpreted like git does (see gitcredentials(7)):
+ *  - `!snippet`: shell snippet (what `gh auth setup-git` writes: `!/usr/bin/gh auth git-credential`)
+ *  - absolute path (optionally with arguments): program
+ *  - anything else (`osxkeychain`, `libsecret`...): `git credential-<name>`
+ *
+ * [isBinary] is for a path we resolved ourselves (git credential manager): it's a single program, never a snippet.
+ */
 data class ExternalCredentialsHelper(
     val path: String,
     val useHttpPath: Boolean,
+    val isBinary: Boolean = false,
 ) {
-    /**
-     * Sometimes the git credentials manager path also includes these arguments (detected on Linux), they should be
-     * treated as arguments instead of part of the binary path
-     */
-    fun sanitizedCommand(): List<String> {
-        return if (path.endsWith(GH_CLI_ARGS)) {
-            val path = path.removeSuffix(GH_CLI_ARGS).trim()
-            val arguments = GH_CLI_ARGS.split(" ")
+    fun command(operation: String, isWindows: Boolean = currentOs.isWindows()): List<String> {
+        val helper = path.trim()
 
-            listOf(path) + arguments
-        } else {
-            listOf(path)
+        val snippet = when {
+            isBinary -> return listOf(helper, operation)
+            helper.startsWith("!") -> helper.removePrefix("!")
+            ABSOLUTE_PATH.containsMatchIn(helper) -> {
+                // Paths with spaces are not valid for git, but worked here before: keep them working
+                if (File(helper).isFile) return listOf(helper, operation)
+                helper
+            }
+
+            else -> "git credential-$helper"
+        }
+
+        // Git runs the snippet with `sh -c "<snippet> <operation>"`. Windows may not have an `sh` in the PATH.
+        return if (isWindows) splitArguments(snippet) + operation else listOf("sh", "-c", "$snippet $operation")
+    }
+}
+
+private val ABSOLUTE_PATH = Regex("^(/|[A-Za-z]:[\\\\/])")
+
+/**
+ * Splits a command line honoring single and double quotes. Backslashes are not escapes, they are Windows path separators.
+ */
+internal fun splitArguments(line: String): List<String> {
+    val args = mutableListOf<String>()
+    val current = StringBuilder()
+    var quote: Char? = null
+    var hasToken = false
+
+    for (c in line) {
+        when {
+            quote != null -> if (c == quote) quote = null else current.append(c)
+            c == '"' || c == '\'' -> { quote = c; hasToken = true }
+            c.isWhitespace() -> if (hasToken) { args += current.toString(); current.clear(); hasToken = false }
+            else -> { current.append(c); hasToken = true }
         }
     }
+    if (hasToken) args += current.toString()
+
+    return args
 }
 
 enum class ExternalCredentialsRequestResult {

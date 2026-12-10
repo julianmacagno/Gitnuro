@@ -485,5 +485,6 @@
         <item>El rebase ja no falla quan un submòdul té conflictes.</item>
         <item>Les branques i tags s'actualitzen després de fer fetch de tots els remots.</item>
         <item>Un hook que falla torna a mostrar el seu nom.</item>
+        <item>Els credential helpers configurats per GitHub CLI (gh auth setup-git) ja no fallen a Linux.</item>
     </string-array>
 </resources>

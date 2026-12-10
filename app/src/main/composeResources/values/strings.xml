@@ -458,6 +458,7 @@
         <item>Rebasing no longer crashes when a submodule has conflicts.</item>
         <item>Branches and tags refresh after fetching all remotes.</item>
         <item>A failed hook shows its name again.</item>
+        <item>Credential helpers set up by the GitHub CLI (gh auth setup-git) no longer fail on Linux.</item>
     </string-array>
 
     <!-- Delete branch confirmation dialog -->

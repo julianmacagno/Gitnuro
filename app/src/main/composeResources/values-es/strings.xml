@@ -452,6 +452,7 @@
         <item>El rebase ya no falla cuando un submódulo tiene conflictos.</item>
         <item>Las ramas y tags se actualizan después de hacer fetch de todos los remotos.</item>
         <item>Un hook que falla vuelve a mostrar su nombre.</item>
+        <item>Los credential helpers configurados por GitHub CLI (gh auth setup-git) ya no fallan en Linux.</item>
     </string-array>
     <string name="bottom_info_bar_update_installing">Instalando la actualización…</string>
     <string name="bottom_info_bar_update_done">Actualización instalada, reinicia GitIA para aplicarla</string>
