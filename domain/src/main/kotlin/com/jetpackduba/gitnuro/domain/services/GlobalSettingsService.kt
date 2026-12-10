@@ -56,6 +56,7 @@ class GlobalSettingsService @Inject constructor(
     val groupBranchesWithRemotes: Flow<Boolean> get() = globalSettingsRepository.groupBranchesWithRemotes.defaultIfNull { DEFAULT_GROUP_BRANCHES_WITH_REMOTES }
     val requestDeleteBranch: Flow<RequestDeleteBranch> get() = globalSettingsRepository.requestDeleteBranch.defaultIfNull { DEFAULT_REQUEST_DELETE_BRANCH }
     val showDiffWithLog: Flow<Boolean> get() = globalSettingsRepository.showDiffWithLog.defaultIfNull { DEFAULT_SHOW_DIFF_WITH_LOG }
+    val hideSidePanel: Flow<Boolean> get() = globalSettingsRepository.hideSidePanel.defaultIfNull { DEFAULT_HIDE_SIDE_PANEL }
 
     companion object {
         val DEFAULT_THEME = Theme.DARK
@@ -85,6 +86,7 @@ class GlobalSettingsService @Inject constructor(
         const val DEFAULT_GROUP_BRANCHES_WITH_REMOTES = true
         val DEFAULT_REQUEST_DELETE_BRANCH = RequestDeleteBranch.ALWAYS
         const val DEFAULT_SHOW_DIFF_WITH_LOG = false
+        const val DEFAULT_HIDE_SIDE_PANEL = false
         val DEFAULT_LANGUAGE = AppLanguage.SYSTEM_DEFAULT
     }
 }

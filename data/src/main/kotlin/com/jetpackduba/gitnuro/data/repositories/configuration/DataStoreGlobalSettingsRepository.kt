@@ -33,6 +33,7 @@ import com.jetpackduba.gitnuro.data.repositories.configuration.PreferencesKeys.s
 import com.jetpackduba.gitnuro.data.repositories.configuration.PreferencesKeys.showAuthorInLogPreference
 import com.jetpackduba.gitnuro.data.repositories.configuration.PreferencesKeys.showAuthorWithEmailInLogPreference
 import com.jetpackduba.gitnuro.data.repositories.configuration.PreferencesKeys.showChangesAsTreePreference
+import com.jetpackduba.gitnuro.data.repositories.configuration.PreferencesKeys.hideSidePanelPreference
 import com.jetpackduba.gitnuro.data.repositories.configuration.PreferencesKeys.showDiffWithLogPreference
 import com.jetpackduba.gitnuro.data.repositories.configuration.PreferencesKeys.swapStatusPanesPreference
 import com.jetpackduba.gitnuro.data.repositories.configuration.PreferencesKeys.terminalPathPreference
@@ -77,6 +78,7 @@ class DataStoreGlobalSettingsRepository @Inject constructor(
     override val showAuthorInLog get() = dataStore[showAuthorInLogPreference]
     override val showAuthorWithEmailInLog get() = dataStore[showAuthorWithEmailInLogPreference]
     override val showDiffWithLog = dataStore[showDiffWithLogPreference]
+    override val hideSidePanel = dataStore[hideSidePanelPreference]
 
     override val avatarProvider
         get() = dataStore[avatarProviderPreference].map {
@@ -173,6 +175,7 @@ class DataStoreGlobalSettingsRepository @Inject constructor(
                 is GlobalConfig.TerminalPath -> setValue(terminalPathPreference, globalConfig.value)
                 is GlobalConfig.GroupBranches -> setValue(groupBranchesWithRemotesPreference, globalConfig.value)
                 is GlobalConfig.ShowDiffWithLog -> setValue(showDiffWithLogPreference, globalConfig.value)
+                is GlobalConfig.HideSidePanel -> setValue(hideSidePanelPreference, globalConfig.value)
                 is GlobalConfig.RequestDeleteBranch -> setValue(
                     requestDeleteBranchPreference,
                     requestDeleteBranchMapper.toData(globalConfig.value)

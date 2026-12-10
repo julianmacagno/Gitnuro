@@ -532,6 +532,15 @@ private fun Layout(settingsViewState: SettingsViewState, onAction: (SettingsActi
         }
     )
 
+    SettingToggle(
+        title = stringResource(Res.string.settings_layout_hide_side_panel_title),
+        subtitle = stringResource(Res.string.settings_layout_hide_side_panel_description),
+        value = settingsViewState.hideSidePanel,
+        onValueChanged = { value ->
+            onAction(SettingsAction.SetConfig(GlobalConfig.HideSidePanel(value)))
+        }
+    )
+
     SettingIntInput(
         title = stringResource(Res.string.settings_layout_diff_context_lines_title),
         subtitle = stringResource(Res.string.settings_layout_diff_context_lines_description),

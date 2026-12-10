@@ -33,6 +33,7 @@ interface GlobalSettingsRepository {
     val groupBranchesWithRemotes: Flow<Boolean?>
     val requestDeleteBranch: Flow<RequestDeleteBranch?>
     val showDiffWithLog: Flow<Boolean?>
+    val hideSidePanel: Flow<Boolean?>
 
     // Git
     val pullWithRebase: Flow<Boolean?>

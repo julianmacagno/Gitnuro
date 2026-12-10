@@ -81,6 +81,10 @@
     <string name="side_pane_tags_title">Tags</string>
     <string name="side_pane_stashes_title">Stashes</string>
     <string name="side_pane_submodules_title">Submódulos</string>
+    <string name="side_pane_add_remote">Añadir remote</string>
+    <string name="side_pane_add_submodule">Añadir submódulo</string>
+    <string name="side_pane_selector_minimize">Minimizar</string>
+    <string name="side_pane_selector_expand">Expandir</string>
 
     <!-- Uncommited changes view -->
     <string name="uncommited_changes_unstaged_title">Unstaged</string>
@@ -220,6 +224,8 @@
     <string name="settings_layout_swap_status_description">Mostrar la lista de cambios unstaged arriba de la lista de cambios staged</string>
     <string name="settings_layout_diff_with_log_title">Mostrar la vista de diff debajo del historial de commits</string>
     <string name="settings_layout_diff_with_log_description">Permite mantener ambos visibles al mismo tiempo</string>
+    <string name="settings_layout_hide_side_panel_title">Ocultar el panel lateral</string>
+    <string name="settings_layout_hide_side_panel_description">Ramas, remotes, tags y stashes pasan a la barra superior</string>
     <string name="settings_datetime_use_system_format_title">Usar el formato de fecha/hora del sistema</string>
     <string name="settings_datetime_use_system_format_description">Si se activa, la fecha actual se mostrará como "%1$s"</string>
     <string name="settings_datetime_custom_date_format_title">Formato de fecha personalizado</string>
@@ -432,6 +438,7 @@
         <item>Elige el idioma de la app: inglés, español o catalán.</item>
         <item>Confirmación antes de eliminar ramas, configurable.</item>
         <item>Deshaz el último commit, merge, pull o rebase con el botón Deshacer.</item>
+        <item>Opción para ocultar el panel lateral y abrir ramas, remotes, tags, stashes y submódulos desde la barra superior. Clic derecho en un selector para minimizarlo a solo su ícono.</item>
     </string-array>
     <string-array name="whats_new_improved">
         <item>Funciona con Java 17 o posterior.</item>

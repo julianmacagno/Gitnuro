@@ -81,6 +81,10 @@
     <string name="side_pane_tags_title">Tags</string>
     <string name="side_pane_stashes_title">Stashes</string>
     <string name="side_pane_submodules_title">Submòduls</string>
+    <string name="side_pane_add_remote">Afegir remote</string>
+    <string name="side_pane_add_submodule">Afegir submòdul</string>
+    <string name="side_pane_selector_minimize">Minimitzar</string>
+    <string name="side_pane_selector_expand">Expandir</string>
 
     <!-- Uncommited changes view -->
     <string name="uncommited_changes_unstaged_title">Unstaged</string>
@@ -220,6 +224,8 @@
     <string name="settings_layout_swap_status_description">Mostrar la llista de canvis unstaged per sobre de la llista de canvis staged</string>
     <string name="settings_layout_diff_with_log_title">Mostrar la vista de diff sota l'historial de commits</string>
     <string name="settings_layout_diff_with_log_description">Permet mantenir ambdós visibles al mateix temps</string>
+    <string name="settings_layout_hide_side_panel_title">Amagar el panell lateral</string>
+    <string name="settings_layout_hide_side_panel_description">Branques, remotes, tags i stashes passen a la barra superior</string>
     <string name="settings_datetime_use_system_format_title">Utilitzar el format de data/hora del sistema</string>
     <string name="settings_datetime_use_system_format_description">Si s'activa, la data actual es mostrarà com "%1$s"</string>
     <string name="settings_datetime_custom_date_format_title">Format de data personalitzat</string>
@@ -465,6 +471,7 @@
         <item>Tria l'idioma de l'aplicació: anglès, castellà o català.</item>
         <item>Confirmació abans d'eliminar branques, configurable.</item>
         <item>Desfés l'últim commit, merge, pull o rebase amb el botó Desfer.</item>
+        <item>Opció per amagar el panell lateral i obrir branques, remotes, tags, stashes i submòduls des de la barra superior. Clic dret en un selector per minimitzar-lo a només la seva icona.</item>
     </string-array>
     <string-array name="whats_new_improved">
         <item>Funciona amb Java 17 o posterior.</item>
