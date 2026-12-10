@@ -40,7 +40,8 @@ Next time, it will already be in the "Run Configurations" at the top right of th
 won't have to open the "Gradle" window again.
 You can also run these in debug mode and set break points in the code.
 
-Alternatively on CLI: `./gradlew run` or `./gradlew test`.
+Alternatively on CLI: `./gradlew run` or `./gradlew test`. `./gradlew installApp` builds the universal jar and installs it
+for the current user (like `java -jar <jar> --install`).
 
 ## Memory
 

@@ -154,3 +154,13 @@ tasks.register("fatJarUniversal", type = Jar::class) {
     configureFatJar("$projectName-universal-$projectVersion", universalRuntime)
 }
 
+
+// Builds the universal jar and installs it for the current user (`--install`, see Installer)
+tasks.register<JavaExec>("installApp") {
+    group = "application"
+    val jar = tasks.named<Jar>("fatJarUniversal")
+    dependsOn(jar)
+    classpath = files(jar.flatMap { it.archiveFile })
+    mainClass.set("com.jetpackduba.gitnuro.MainKt")
+    args("--install")
+}
