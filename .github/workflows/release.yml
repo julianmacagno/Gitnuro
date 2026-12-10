@@ -19,7 +19,7 @@ jobs:
         uses: actions/setup-java@v5
         with:
           java-version: '25'
-          distribution: 'jetbrains'
+          distribution: 'temurin'
       - name: Build universal jar
         run: ./gradlew fatJarUniversal
       - name: Collect artifacts
