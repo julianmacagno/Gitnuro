@@ -141,6 +141,7 @@ class RepositoryOpenViewModel @Inject constructor(
     private val stashChangesUseCase: StashChangesUseCase,
     private val openRepositoryInTerminalGitAction: OpenRepositoryInTerminalGitAction,
     private val isBranchMergedUseCase: IsBranchMergedUseCase,
+    private val uiStateRepository: UiStateRepository,
 ) : IVerticalSplitPaneConfig by verticalSplitPaneConfig,
     TabViewModel() {
     val completedTasks = repositoryStateRepository.completedTasks
@@ -236,6 +237,17 @@ class RepositoryOpenViewModel @Inject constructor(
         field = MutableStateFlow<DiffSelected?>(null)
 
     val showDiffWithLog = appSettings.showDiffWithLog
+    val hideSidePanel = appSettings.hideSidePanel
+
+    /** Ids of the toolbar selectors (shown instead of the side panel) that are collapsed to just their icon */
+    val minimizedSidePanelSelectors = uiStateRepository.minimizedSidePanelSelectors
+        .map { it.orEmpty() }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
+
+    fun toggleSidePanelSelectorMinimized(id: String) = viewModelScope.launch {
+        val current = minimizedSidePanelSelectors.value
+        uiStateRepository.minimizedSidePanelSelectors(if (id in current) current - id else current + id)
+    }
 
     private val closeableViews = ArrayDeque<CloseableView>()
     private val closeableViewsMutex = Mutex()

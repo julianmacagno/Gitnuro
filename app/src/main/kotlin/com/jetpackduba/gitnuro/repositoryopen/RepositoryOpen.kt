@@ -139,6 +139,7 @@ fun RepositoryOpenPage(
                     },
                     onQuickActions = { onNavigate(Screen.QuickActions) },
                     onShowSettingsDialog = { onNavigate(Screen.GlobalSettings) },
+                    onNavigate = onNavigate,
                     showOpenPopup = showOpenPopup,
                     onShowOpenPopupChange = { showOpenPopup = it }
                 )
@@ -270,6 +271,7 @@ fun MainContentView(
     val statusListStates by viewModel.statusListStates.collectAsState()
 
     val showDiffWithLog by viewModel.showDiffWithLog.collectAsState(false)
+    val hideSidePanel by viewModel.hideSidePanel.collectAsState(false)
 
     // We create 2 mutableStates here because using directly the flow makes compose lose some drag events for some reason
     var firstWidth by remember(viewModel) { mutableStateOf(viewModel.firstPaneWidth.value) }
@@ -285,7 +287,7 @@ fun MainContentView(
 
     TripleVerticalSplitPanel(
         modifier = Modifier.fillMaxSize(),
-        firstWidth = if (rebaseInteractiveState is RebaseInteractiveState.AwaitingInteraction) 0f else firstWidth,
+        firstWidth = if (hideSidePanel || rebaseInteractiveState is RebaseInteractiveState.AwaitingInteraction) 0f else firstWidth,
         thirdWidth = thirdWidth,
         first = {
             SidePanel(

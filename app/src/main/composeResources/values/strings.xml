@@ -84,6 +84,10 @@
     <string name="side_pane_tags_title">Tags</string>
     <string name="side_pane_stashes_title">Stashes</string>
     <string name="side_pane_submodules_title">Submodules</string>
+    <string name="side_pane_add_remote">Add remote</string>
+    <string name="side_pane_add_submodule">Add submodule</string>
+    <string name="side_pane_selector_minimize">Minimize</string>
+    <string name="side_pane_selector_expand">Expand</string>
 
     <!-- Uncommited changes view -->
     <string name="uncommited_changes_unstaged_title">Unstaged</string>
@@ -226,6 +230,8 @@
     <string name="settings_layout_diff_context_lines_description">Unchanged lines shown above and below each change (0-100)</string>
     <string name="settings_layout_diff_with_log_title">Show diff view below the commits history</string>
     <string name="settings_layout_diff_with_log_description">Allows you to keep both visible at the same time</string>
+    <string name="settings_layout_hide_side_panel_title">Hide the side panel</string>
+    <string name="settings_layout_hide_side_panel_description">Branches, remotes, tags and stashes move to the top bar</string>
     <string name="settings_datetime_use_system_format_title">Use system's Date/Time format</string>
     <string name="settings_datetime_use_system_format_description">If enabled, current date would be shown as "%1$s"</string>
     <string name="settings_datetime_custom_date_format_title">Custom date format</string>
@@ -438,6 +444,7 @@
         <item>Choose the app language: English, Spanish or Catalan.</item>
         <item>Confirm before deleting branches, configurable from settings.</item>
         <item>Undo the last commit, merge, pull or rebase with the Undo button.</item>
+        <item>Option to hide the side panel and open branches, remotes, tags, stashes and submodules from the top bar. Right-click a selector to minimize it to just its icon.</item>
     </string-array>
     <string-array name="whats_new_improved">
         <item>Works with Java 17 or newer.</item>

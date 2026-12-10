@@ -17,6 +17,7 @@ object PreferencesKeys {
     val diffTextViewTypePreference get() = stringPreferencesKey("diff_text_view")
     val showChangesAsTreePreference get() = booleanPreferencesKey("show_changes_as_tree")
     val showDiffWithLogPreference get() = booleanPreferencesKey("show_diff_with_log")
+    val hideSidePanelPreference get() = booleanPreferencesKey("hide_side_panel")
 
     val groupBranchesWithRemotesPreference get() = booleanPreferencesKey("group_branches_with_remotes")
     val requestDeleteBranchPreference get() = stringPreferencesKey("branches_request_delete")

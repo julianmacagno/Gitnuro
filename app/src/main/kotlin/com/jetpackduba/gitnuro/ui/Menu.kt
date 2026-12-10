@@ -27,7 +27,9 @@ import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
 import com.jetpackduba.gitnuro.app.generated.resources.*
+import com.jetpackduba.gitnuro.Screen
 import com.jetpackduba.gitnuro.domain.models.PullType
+import com.jetpackduba.gitnuro.domain.models.RebaseInteractiveState
 import com.jetpackduba.gitnuro.extensions.handMouseClickable
 import com.jetpackduba.gitnuro.extensions.handOnHover
 import com.jetpackduba.gitnuro.extensions.ignoreKeyEvents
@@ -55,6 +57,7 @@ fun Menu(
     onStashWithMessage: () -> Unit,
     onQuickActions: () -> Unit,
     onShowSettingsDialog: () -> Unit,
+    onNavigate: (Screen) -> Unit,
     showOpenPopup: Boolean,
     onShowOpenPopupChange: (Boolean) -> Unit,
 ) {
@@ -66,16 +69,16 @@ fun Menu(
     val remotes by viewModel.remoteState.collectAsState()
     val hasRemotes = remotes.remotes.isNotEmpty()
     val (position, setPosition) = remember { mutableStateOf<LayoutCoordinates?>(null) }
+    val hideSidePanel by viewModel.hideSidePanel.collectAsState(false)
+    val showHistory by viewModel.showHistory.collectAsState()
+    val rebaseInteractiveState by viewModel.rebaseInteractiveState.collectAsState()
+    // The same cases in which the side panel is not shown
+    val showSelectors = hideSidePanel && !showHistory && rebaseInteractiveState !is RebaseInteractiveState.AwaitingInteraction
 
-    Row(
-        modifier = modifier,
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
+    // With the selectors on the left, "Open" moves to the right side
+    val openButton = @Composable { buttonModifier: Modifier ->
         MenuButton(
-            modifier = Modifier
-                .padding(start = 16.dp)
-                .onGloballyPositioned { setPosition(it) },
+            modifier = buttonModifier.onGloballyPositioned { setPosition(it) },
             title = stringResource(Res.string.menu_open),
             icon = painterResource(Res.drawable.open),
             keybinding = KeybindingOption.OPEN_REPOSITORY.keyBinding,
@@ -83,157 +86,186 @@ fun Menu(
             tooltipEnabled = !showOpenPopup,
             onClick = { onShowOpenPopupChange(true) },
         )
+    }
 
-        Spacer(modifier = Modifier.weight(1f))
-
-        val pullTooltip = if (!hasRemotes) {
-            stringResource(Res.string.menu_pull_tooltip_disabled)
-        } else if (isPullWithRebaseDefault) {
-            stringResource(Res.string.menu_pull_rebase)
-        } else {
-            stringResource(Res.string.menu_pull_default)
-        }
-
-        ExtendedMenuButton(
-            modifier = Modifier.padding(end = 4.dp),
-            title = stringResource(Res.string.menu_pull),
-            tooltipText = pullTooltip,
-            enabled = hasRemotes,
-            icon = painterResource(Res.drawable.download),
-            keybinding = KeybindingOption.PULL.keyBinding,
-            onClick = { viewModel.pull(PullType.DEFAULT) },
-            extendedListItems = pullContextMenuItems(
-                isPullWithRebaseDefault = isPullWithRebaseDefault,
-                onPullWith = {
-                    // Do the reverse of the default
-                    val pullType = if (isPullWithRebaseDefault) {
-                        PullType.MERGE
-                    } else {
-                        PullType.REBASE
-                    }
-
-                    viewModel.pull(pullType = pullType)
-                },
-                onFetchAll = {
-                    viewModel.fetchAll()
-                }
-            )
-        )
-
-        val pushTooltip = if (!hasRemotes) {
-            stringResource(Res.string.menu_push_tooltip_disabled)
-        } else {
-            stringResource(Res.string.menu_push_tooltip)
-        }
-
-        ExtendedMenuButton(
-            title = stringResource(Res.string.menu_push),
-            tooltipText = pushTooltip,
-            enabled = hasRemotes,
-            icon = painterResource(Res.drawable.upload),
-            onClick = { viewModel.push(force = false, pushTags = false) },
-            keybinding = KeybindingOption.PUSH.keyBinding,
-            extendedListItems = pushContextMenuItems(
-                onPushWithTags = {
-                    viewModel.push(force = false, pushTags = true)
-                },
-                onForcePush = {
-                    viewModel.push(force = true, pushTags = false)
-                }
-            )
-        )
-
-        Spacer(modifier = Modifier.width(32.dp))
-
-        MenuButton(
-            modifier = Modifier.padding(end = 4.dp),
-            title = stringResource(Res.string.menu_undo),
-            icon = painterResource(Res.drawable.undo),
-            onClick = { viewModel.undo() },
-            tooltip = stringResource(Res.string.menu_undo_tooltip),
-            keybinding = null,
-        )
-
-        MenuButton(
-            title = stringResource(Res.string.menu_branch),
-            icon = painterResource(Res.drawable.branch),
-            onClick = {
-                onCreateBranch()
-            },
-            tooltip = stringResource(Res.string.menu_branch_tooltip),
-            keybinding = KeybindingOption.BRANCH_CREATE.keyBinding,
-        )
-
-
-        Spacer(modifier = Modifier.width(32.dp))
-
-        val enableStash = hasUncommittedChanges
-
-        val stashTooltipText = if (enableStash) {
-            stringResource(Res.string.menu_stash_tooltip)
-        } else {
-            stringResource(Res.string.menu_stash_tooltip_disabled)
-        }
-
-        ExtendedMenuButton(
-            modifier = Modifier.padding(end = 4.dp),
-            title = stringResource(Res.string.menu_stash),
-            tooltipText = stashTooltipText,
-            enabled = enableStash,
-            icon = painterResource(Res.drawable.stash),
-            keybinding = if (enableStash) KeybindingOption.STASH.keyBinding else null,
-            onClick = { viewModel.stash() },
-            extendedListItems = stashContextMenuItems(
-                onStashWithMessage = onStashWithMessage
-            )
-        )
-
-        val enablePopStash = stashesState.stashes.isNotEmpty()
-
-        val popStashTooltipText = if (enablePopStash) {
-            stringResource(Res.string.menu_pop_stash_tooltip)
-        } else {
-            stringResource(Res.string.menu_pop_stash_tooltip_disabled)
-        }
-
-        MenuButton(
-            title = stringResource(Res.string.menu_pop_stash),
-            icon = painterResource(Res.drawable.apply_stash),
-            keybinding = KeybindingOption.STASH_POP.keyBinding,
-            tooltip = popStashTooltipText,
-            enabled = enablePopStash,
-        ) { viewModel.popStash() }
-
-        Spacer(modifier = Modifier.weight(1f))
-
-        MenuButton(
-            modifier = Modifier.padding(end = 4.dp),
-            title = stringResource(Res.string.menu_terminal),
-            icon = painterResource(Res.drawable.terminal),
-            onClick = { viewModel.openTerminal() },
-            tooltip = stringResource(Res.string.menu_terminal_tooltip),
-            keybinding = null,
-        )
-
-        MenuButton(
-            modifier = Modifier.padding(end = 4.dp),
-            title = stringResource(Res.string.menu_actions),
-            icon = painterResource(Res.drawable.bolt),
-            onClick = onQuickActions,
-            tooltip = stringResource(Res.string.menu_actions_tooltip),
-            keybinding = null,
-        )
-
-        Box(
-            modifier = Modifier.padding(end = 16.dp)
+    // Three groups aligned to start, center and end, so the center one is in the middle of the window
+    // and not in the middle of the space left by the other two
+    Box(modifier = modifier) {
+        Row(
+            modifier = Modifier.align(Alignment.CenterStart),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            MenuButton(
-                title = stringResource(Res.string.menu_settings),
-                icon = painterResource(Res.drawable.settings),
-                onClick = onShowSettingsDialog,
-                tooltip = stringResource(Res.string.menu_settings_tooltip),
-                keybinding = KeybindingOption.SETTINGS.keyBinding,
+            if (showSelectors) {
+                SidePanelSelectors(
+                    viewModel = viewModel,
+                    onNavigate = onNavigate,
+                    modifier = Modifier.padding(start = 16.dp),
+                )
+            } else {
+                openButton(Modifier.padding(start = 16.dp))
+            }
+        }
+
+        Row(
+            modifier = Modifier.align(Alignment.Center),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            val pullTooltip = if (!hasRemotes) {
+                stringResource(Res.string.menu_pull_tooltip_disabled)
+            } else if (isPullWithRebaseDefault) {
+                stringResource(Res.string.menu_pull_rebase)
+            } else {
+                stringResource(Res.string.menu_pull_default)
+            }
+
+            ExtendedMenuButton(
+                modifier = Modifier.padding(end = 4.dp),
+                title = stringResource(Res.string.menu_pull),
+                tooltipText = pullTooltip,
+                enabled = hasRemotes,
+                icon = painterResource(Res.drawable.download),
+                keybinding = KeybindingOption.PULL.keyBinding,
+                onClick = { viewModel.pull(PullType.DEFAULT) },
+                extendedListItems = pullContextMenuItems(
+                    isPullWithRebaseDefault = isPullWithRebaseDefault,
+                    onPullWith = {
+                        // Do the reverse of the default
+                        val pullType = if (isPullWithRebaseDefault) {
+                            PullType.MERGE
+                        } else {
+                            PullType.REBASE
+                        }
+
+                        viewModel.pull(pullType = pullType)
+                    },
+                    onFetchAll = {
+                        viewModel.fetchAll()
+                    }
+                )
             )
+
+            val pushTooltip = if (!hasRemotes) {
+                stringResource(Res.string.menu_push_tooltip_disabled)
+            } else {
+                stringResource(Res.string.menu_push_tooltip)
+            }
+
+            ExtendedMenuButton(
+                title = stringResource(Res.string.menu_push),
+                tooltipText = pushTooltip,
+                enabled = hasRemotes,
+                icon = painterResource(Res.drawable.upload),
+                onClick = { viewModel.push(force = false, pushTags = false) },
+                keybinding = KeybindingOption.PUSH.keyBinding,
+                extendedListItems = pushContextMenuItems(
+                    onPushWithTags = {
+                        viewModel.push(force = false, pushTags = true)
+                    },
+                    onForcePush = {
+                        viewModel.push(force = true, pushTags = false)
+                    }
+                )
+            )
+
+            Spacer(modifier = Modifier.width(32.dp))
+
+            MenuButton(
+                modifier = Modifier.padding(end = 4.dp),
+                title = stringResource(Res.string.menu_undo),
+                icon = painterResource(Res.drawable.undo),
+                onClick = { viewModel.undo() },
+                tooltip = stringResource(Res.string.menu_undo_tooltip),
+                keybinding = null,
+            )
+
+            MenuButton(
+                title = stringResource(Res.string.menu_branch),
+                icon = painterResource(Res.drawable.branch),
+                onClick = {
+                    onCreateBranch()
+                },
+                tooltip = stringResource(Res.string.menu_branch_tooltip),
+                keybinding = KeybindingOption.BRANCH_CREATE.keyBinding,
+            )
+
+
+            Spacer(modifier = Modifier.width(32.dp))
+
+            val enableStash = hasUncommittedChanges
+
+            val stashTooltipText = if (enableStash) {
+                stringResource(Res.string.menu_stash_tooltip)
+            } else {
+                stringResource(Res.string.menu_stash_tooltip_disabled)
+            }
+
+            ExtendedMenuButton(
+                modifier = Modifier.padding(end = 4.dp),
+                title = stringResource(Res.string.menu_stash),
+                tooltipText = stashTooltipText,
+                enabled = enableStash,
+                icon = painterResource(Res.drawable.stash),
+                keybinding = if (enableStash) KeybindingOption.STASH.keyBinding else null,
+                onClick = { viewModel.stash() },
+                extendedListItems = stashContextMenuItems(
+                    onStashWithMessage = onStashWithMessage
+                )
+            )
+
+            val enablePopStash = stashesState.stashes.isNotEmpty()
+
+            val popStashTooltipText = if (enablePopStash) {
+                stringResource(Res.string.menu_pop_stash_tooltip)
+            } else {
+                stringResource(Res.string.menu_pop_stash_tooltip_disabled)
+            }
+
+            MenuButton(
+                title = stringResource(Res.string.menu_pop_stash),
+                icon = painterResource(Res.drawable.apply_stash),
+                keybinding = KeybindingOption.STASH_POP.keyBinding,
+                tooltip = popStashTooltipText,
+                enabled = enablePopStash,
+            ) { viewModel.popStash() }
+        }
+
+        Row(
+            modifier = Modifier.align(Alignment.CenterEnd),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (showSelectors) {
+                openButton(Modifier.padding(end = 4.dp))
+            }
+
+            MenuButton(
+                modifier = Modifier.padding(end = 4.dp),
+                title = stringResource(Res.string.menu_terminal),
+                icon = painterResource(Res.drawable.terminal),
+                onClick = { viewModel.openTerminal() },
+                tooltip = stringResource(Res.string.menu_terminal_tooltip),
+                keybinding = null,
+            )
+
+            MenuButton(
+                modifier = Modifier.padding(end = 4.dp),
+                title = stringResource(Res.string.menu_actions),
+                icon = painterResource(Res.drawable.bolt),
+                onClick = onQuickActions,
+                tooltip = stringResource(Res.string.menu_actions_tooltip),
+                keybinding = null,
+            )
+
+            Box(
+                modifier = Modifier.padding(end = 16.dp)
+            ) {
+                MenuButton(
+                    title = stringResource(Res.string.menu_settings),
+                    icon = painterResource(Res.drawable.settings),
+                    onClick = onShowSettingsDialog,
+                    tooltip = stringResource(Res.string.menu_settings_tooltip),
+                    keybinding = KeybindingOption.SETTINGS.keyBinding,
+                )
+            }
         }
     }
 
@@ -249,7 +281,14 @@ fun Menu(
                         layoutDirection: LayoutDirection,
                         popupContentSize: IntSize,
                     ): IntOffset {
-                        return IntOffset(boundsInRoot.left.toInt(), boundsInRoot.bottom.toInt())
+                        // On the right side the popup grows to the left, so it doesn't go out of the window
+                        val x = if (showSelectors) {
+                            (boundsInRoot.right.toInt() - popupContentSize.width).coerceAtLeast(0)
+                        } else {
+                            boundsInRoot.left.toInt()
+                        }
+
+                        return IntOffset(x, boundsInRoot.bottom.toInt())
                     }
                 },
             onDismissRequest = { onShowOpenPopupChange(false) },
