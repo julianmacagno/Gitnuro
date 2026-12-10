@@ -51,6 +51,7 @@ import com.jetpackduba.gitnuro.common.printLog
 import com.jetpackduba.gitnuro.domain.BranchesConstants.LOCAL_PREFIX_LENGTH
 import com.jetpackduba.gitnuro.domain.models.*
 import com.jetpackduba.gitnuro.domain.models.ui.SelectedItem
+import com.jetpackduba.gitnuro.domain.repositories.CloseableView
 import com.jetpackduba.gitnuro.extensions.*
 import com.jetpackduba.gitnuro.keybindings.KeybindingOption
 import com.jetpackduba.gitnuro.keybindings.matchesBinding
@@ -61,6 +62,7 @@ import com.jetpackduba.gitnuro.repositoryopen.RepositoryOpenViewModel
 import com.jetpackduba.gitnuro.theme.*
 import com.jetpackduba.gitnuro.ui.components.AvatarImage
 import com.jetpackduba.gitnuro.ui.components.ScrollableLazyColumn
+import com.jetpackduba.gitnuro.ui.components.SearchBar
 import com.jetpackduba.gitnuro.ui.components.tooltip.InstantTooltip
 import com.jetpackduba.gitnuro.ui.components.tooltip.InstantTooltipPosition
 import com.jetpackduba.gitnuro.ui.context_menu.*
@@ -117,17 +119,31 @@ fun Log(
 ) {
     val logStatusState = viewModel.logState.collectAsState()
     val logStatus = logStatusState.value
+    val verticalScrollState by viewModel.verticalListState.collectAsState()
     var graphPadding by remember(viewModel) { mutableStateOf(viewModel.graphPadding) }
+    var searchFocusRequestKey by remember { mutableStateOf(0) }
 
-    LaunchedEffect(logStatus.verticalScrollState, logStatus.commitList) {
+    LaunchedEffect(viewModel) {
+        viewModel.openSearchFlow.collect {
+            if (it == CloseableView.LOG_SEARCH) {
+                if (viewModel.logSearchFilterResults.value is LogSearch.NotSearching) {
+                    viewModel.onAction(LogAction.SearchValueChange(""))
+                }
+
+                searchFocusRequestKey++
+            }
+        }
+    }
+
+    LaunchedEffect(verticalScrollState, logStatus.commitList) {
         launch {
             viewModel.focusCommit.collect { commit ->
-                scrollToCommit(logStatus.verticalScrollState, logStatus.commitList, commit.commit)
+                scrollToCommit(verticalScrollState, logStatus.commitList, commit.commit)
             }
         }
         launch {
             viewModel.scrollToUncommittedChanges.collect {
-                scrollToUncommittedChanges(logStatus.verticalScrollState, logStatus.commitList)
+                scrollToUncommittedChanges(verticalScrollState, logStatus.commitList)
             }
         }
     }
@@ -137,13 +153,14 @@ fun Log(
             (selectedItem is SelectedItem.CommitBasedItem && selectedItem !is SelectedItem.CommitItem) ||
             (selectedItem is SelectedItem.CommitItem && selectedItem.scrollToItem)
         ) {
-            scrollToCommit(logStatus.verticalScrollState, logStatus.commitList, selectedItem.commit)
+            scrollToCommit(verticalScrollState, logStatus.commitList, selectedItem.commit)
         }
     }
 
     Box(modifier) {
         LogView(
             logState = logStatus,
+            verticalScrollState = verticalScrollState,
             selectedItem = selectedItem,
             repositoryState = repositoryState,
             graphPadding = graphPadding,
@@ -163,6 +180,7 @@ fun Log(
                     logViewModel = viewModel,
                     searchFilterResults = it,
                     searchFocused = { viewModel.addSearchToCloseableView() },
+                    focusRequestKey = searchFocusRequestKey,
                 )
             }
         )
@@ -176,6 +194,7 @@ fun Log(
 @Composable
 private fun LogView(
     logState: LogState,
+    verticalScrollState: LazyListState,
     selectedItem: SelectedItem,
     repositoryState: RepositoryState,
     graphPadding: Float,
@@ -193,7 +212,6 @@ private fun LogView(
     val hasUncommittedChanges = logState.hasUncommittedChanges
     val commitList = logState.commitList
 
-    val verticalScrollState = logState.verticalScrollState
     val horizontalScrollState = logState.horizontalScrollState
     val searchFilterValue = logState.searchFilter
 
@@ -391,100 +409,26 @@ fun SearchFilter(
     logViewModel: RepositoryOpenViewModel,
     searchFilterResults: LogSearch.SearchResults,
     searchFocused: () -> Unit,
+    focusRequestKey: Int,
 ) {
     val scope = rememberCoroutineScope()
     var searchFilterText by remember { mutableStateOf(logViewModel.savedSearchFilter) }
-    val textFieldFocusRequester = remember { FocusRequester() }
 
-    LaunchedEffect(Unit) {
-        textFieldFocusRequester.requestFocus()
-    }
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(56.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        TextField(
-            value = searchFilterText,
-            onValueChange = {
-                searchFilterText = it
-                scope.launch {
-                    logViewModel.onSearchValueChanged(it)
-                }
-            },
-            maxLines = 1,
-            modifier = Modifier
-                .fillMaxSize()
-                .focusRequester(textFieldFocusRequester)
-                .onFocusChanged {
-                    if (it.isFocused) {
-                        searchFocused()
-                    }
-                }
-                .onPreviewKeyEvent { keyEvent ->
-                    when {
-                        keyEvent.matchesBinding(KeybindingOption.SIMPLE_ACCEPT) -> {
-                            scope.launch {
-                                logViewModel.selectNextFilterCommit()
-                            }
-                            true
-                        }
-
-                        else -> false
-                    }
-                },
-            label = {
-                Text("Search by message, author name or commit ID")
-            },
-            colors = textFieldColors(),
-            textStyle = MaterialTheme.typography.body1,
-            trailingIcon = {
-                Row(
-                    modifier = Modifier
-                        .fillMaxHeight(),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    if (searchFilterText.isNotEmpty()) {
-                        Text(
-                            "${searchFilterResults.index}/${searchFilterResults.totalCount}",
-                            color = MaterialTheme.colors.onBackgroundSecondary,
-                        )
-                    }
-
-                    IconButton(
-                        modifier = Modifier
-                            .handOnHover(),
-                        onClick = {
-                            scope.launch { logViewModel.selectPreviousFilterCommit() }
-                        }
-                    ) {
-                        Icon(painterResource(Res.drawable.arrow_up), contentDescription = null)
-                    }
-
-                    IconButton(
-                        modifier = Modifier
-                            .handOnHover(),
-                        onClick = {
-                            scope.launch { logViewModel.selectNextFilterCommit() }
-                        }
-                    ) {
-                        Icon(painterResource(Res.drawable.expand_more), contentDescription = null)
-                    }
-
-                    IconButton(
-                        modifier = Modifier
-                            .handOnHover()
-                            .padding(end = 4.dp),
-                        onClick = { logViewModel.closeSearch() }
-                    ) {
-                        Icon(painterResource(Res.drawable.close), contentDescription = null)
-                    }
-                }
-            }
-        )
-    }
+    SearchBar(
+        text = searchFilterText,
+        onTextChange = {
+            searchFilterText = it
+            logViewModel.onSearchValueChanged(it)
+        },
+        label = "Search by message, author name or commit ID",
+        index = searchFilterResults.index,
+        totalCount = searchFilterResults.totalCount,
+        onPrevious = { scope.launch { logViewModel.selectPreviousFilterCommit() } },
+        onNext = { scope.launch { logViewModel.selectNextFilterCommit() } },
+        onClose = { logViewModel.closeSearch() },
+        onFocused = searchFocused,
+        focusRequestKey = focusRequestKey,
+    )
 }
 
 @OptIn(ExperimentalComposeUiApi::class)
@@ -576,6 +520,8 @@ fun CommitsList(
                 graphNode = graphNode,
                 isSelected = selectedCommit?.hash == graphNode.hash,
                 showInAmend = logState.currentBranch?.hash == graphNode.hash && !hasUncommittedChanges,
+                showAuthor = logState.showAuthor,
+                showAuthorWithEmail = logState.showAuthorWithEmail,
                 isStash = isStash,
                 branches = branches[graphNode.hash].orEmpty(),
                 tags = tags[graphNode.hash].orEmpty(),
@@ -829,6 +775,8 @@ private fun CommitLine(
     graphNode: GraphCommit,
     isSelected: Boolean,
     currentBranch: Branch?,
+    showAuthor: Boolean,
+    showAuthorWithEmail: Boolean,
     isStash: Boolean,
     showInAmend: Boolean,
     matchesSearchFilter: Boolean?,
@@ -895,7 +843,8 @@ private fun CommitLine(
         ) {
             val nodeColor = colors[graphNode.lane % colors.size]
 
-            Box {
+            // Clipped to its column, so the row doesn't need a background to hide what overflows
+            Box(modifier = Modifier.width(graphWidth)) {
                 Row(
                     modifier = Modifier
                         .clipToBounds()
@@ -918,7 +867,6 @@ private fun CommitLine(
                 modifier = Modifier
                     .padding(start = graphWidth)
                     .fillMaxHeight()
-                    .background(MaterialTheme.colors.background)
                     .backgroundIf(isSelected, MaterialTheme.colors.backgroundSelected)
             ) {
 
@@ -946,6 +894,8 @@ private fun CommitLine(
                         branches = branches,
                         tags = tags,
                         groupBranchesWithRemotes = groupBranchesWithRemotes,
+                        showAuthor = showAuthor,
+                        showAuthorWithEmail = showAuthorWithEmail,
                         onCheckoutBranch = { ref ->
                             if (ref.isRemote) {
                                 onCheckoutRemoteBranch(ref)
@@ -981,6 +931,8 @@ fun CommitMessage(
     nodeColor: Color,
     matchesSearchFilter: Boolean?,
     groupBranchesWithRemotes: Boolean,
+    showAuthor: Boolean,
+    showAuthorWithEmail: Boolean,
     onCheckoutBranch: (ref: Branch) -> Unit,
     onMergeBranch: (ref: Branch) -> Unit,
     onDeleteBranch: (ref: Branch) -> Unit,
@@ -1057,18 +1009,34 @@ fun CommitMessage(
             overflow = TextOverflow.Ellipsis,
         )
 
+        val tooltipTime = graphCommit.date.toSmartSystemString(allowRelative = false, showTime = true)
+
         InstantTooltip(
-            text = graphCommit.date.toSmartSystemString(allowRelative = false, showTime = true),
+            text = "$tooltipTime - ${graphCommit.author.formatted(true)}",
             modifier = Modifier.padding(horizontal = 16.dp),
-            position = InstantTooltipPosition.RIGHT,
+            position = InstantTooltipPosition.LEFT,
         ) {
-            Text(
-                text = graphCommit.date.toSmartSystemString(),
-                style = MaterialTheme.typography.caption,
-                color = MaterialTheme.colors.onBackgroundSecondary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            Column(
+                horizontalAlignment = Alignment.End,
+            ) {
+                Text(
+                    text = graphCommit.date.toSmartSystemString(),
+                    style = MaterialTheme.typography.caption,
+                    color = MaterialTheme.colors.onBackgroundSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+
+                if (showAuthor) {
+                    Text(
+                        text = graphCommit.author.formatted(showEmail = showAuthorWithEmail),
+                        style = MaterialTheme.typography.caption,
+                        color = MaterialTheme.colors.onBackgroundSecondary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
         }
     }
 }
@@ -1315,7 +1283,7 @@ fun CommitNode(
         }
 
         InstantTooltip(
-            "${author.name} <${author.email}>",
+            author.toString(),
             position = InstantTooltipPosition.RIGHT,
         ) {
             Box(

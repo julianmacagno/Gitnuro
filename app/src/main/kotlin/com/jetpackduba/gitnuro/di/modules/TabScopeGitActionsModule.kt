@@ -306,6 +306,10 @@ interface TabScopeGitActionsModule {
 
     @Binds
     @TabScope
+    fun bindsIsBranchMergedGitAction(action: IsBranchMergedGitAction): IIsBranchMergedGitAction
+
+    @Binds
+    @TabScope
     fun bindsOpenRepositoryGitAction(action: OpenRepositoryGitAction): IOpenRepositoryGitAction
 
     @Binds
@@ -347,6 +351,10 @@ interface TabScopeGitActionsModule {
     @Binds
     @TabScope
     fun bindsResetToCommitGitAction(action: ResetToCommitGitAction): IResetToCommitGitAction
+
+    @Binds
+    @TabScope
+    fun bindsUndoLastOperationGitAction(action: UndoLastOperationGitAction): IUndoLastOperationGitAction
 
     @Binds
     @TabScope

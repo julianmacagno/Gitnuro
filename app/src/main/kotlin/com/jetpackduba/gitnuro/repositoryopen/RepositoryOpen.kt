@@ -61,7 +61,7 @@ fun RepositoryOpenPage(
             .focusable(true)
             .then(
                 if (isDiffShown) Modifier
-                else Modifier.pageKeyScroll { repositoryOpenViewModel.logState.value.verticalScrollState }
+                else Modifier.pageKeyScroll { repositoryOpenViewModel.verticalListState.value }
             )
             .onPreviewKeyEvent {
                 when {
@@ -107,6 +107,11 @@ fun RepositoryOpenPage(
 
                     it.matchesBinding(KeybindingOption.SETTINGS) -> {
                         onNavigate(Screen.GlobalSettings)
+                        true
+                    }
+
+                    it.matchesBinding(KeybindingOption.FIND) -> {
+                        repositoryOpenViewModel.openSearch(isDiffShown)
                         true
                     }
 
@@ -173,6 +178,12 @@ fun RepositoryOpenPage(
 
         repositoryOpenViewModel.requestTabFocusFlow.collectLatest {
             focusRequester.requestFocus()
+        }
+    }
+
+    LaunchedEffect(repositoryOpenViewModel) {
+        repositoryOpenViewModel.navigateToDeleteBranchConfirmation.collectLatest { branch ->
+            onNavigate(Screen.DeleteBranchConfirmation(branch))
         }
     }
 }
@@ -256,6 +267,9 @@ fun MainContentView(
     val scope = rememberCoroutineScope()
 
     val statusState by viewModel.statusState.collectAsState()
+    val statusListStates by viewModel.statusListStates.collectAsState()
+
+    val showDiffWithLog by viewModel.showDiffWithLog.collectAsState(false)
 
     // We create 2 mutableStates here because using directly the flow makes compose lose some drag events for some reason
     var firstWidth by remember(viewModel) { mutableStateOf(viewModel.firstPaneWidth.value) }
@@ -300,26 +314,31 @@ fun MainContentView(
                     )
                 } else {
                     Column {
-                        Box(modifier = Modifier.weight(1f, true)) {
+                        Column(modifier = Modifier.weight(1f, true)) {
                             val showDiff = diffSelected?.entries?.count() == 1
 
-                            Log(
-                                modifier = Modifier.focusable(!showDiff),
-                                viewModel = viewModel,
-                                selectedItem = selectedItem,
-                                repositoryState = repositoryState,
-                                // TODO Move nav outside of this? Applies to next lines
-                                onCreateBranch = { onNavigate(Screen.BranchCreate(it)) },
-                                onResetBranch = { onNavigate(Screen.BranchReset(it)) },
-                                onCreateTag = { onNavigate(Screen.TagCreate(it)) },
-                                onChangeUpstreamBranch = { onNavigate(Screen.BranchChangeUpstream(it)) },
-                                onRenameBranch = { onNavigate(Screen.BranchRename(it)) },
-                            )
+                            if (showDiffWithLog || !showDiff) {
+                                Log(
+                                    modifier = Modifier
+                                        .focusable(!showDiff)
+                                        .weight(1f, true),
+                                    viewModel = viewModel,
+                                    selectedItem = selectedItem,
+                                    repositoryState = repositoryState,
+                                    // TODO Move nav outside of this? Applies to next lines
+                                    onCreateBranch = { onNavigate(Screen.BranchCreate(it)) },
+                                    onResetBranch = { onNavigate(Screen.BranchReset(it)) },
+                                    onCreateTag = { onNavigate(Screen.TagCreate(it)) },
+                                    onChangeUpstreamBranch = { onNavigate(Screen.BranchChangeUpstream(it)) },
+                                    onRenameBranch = { onNavigate(Screen.BranchRename(it)) },
+                                )
+                            }
 
                             if (showDiff) {
                                 val tabFocusRequester = LocalTabFocusRequester.current
 
                                 DiffPane(
+                                    modifier = Modifier.weight(1f, true),
                                     viewModel = viewModel,
                                     onCloseDiffView = {
                                         tabFocusRequester.requestFocus()
@@ -356,6 +375,7 @@ fun MainContentView(
                 } else if (rebaseInteractiveState !is RebaseInteractiveState.AwaitingInteraction) {
                     StatusPane(
                         statusState = statusState,
+                        listStates = statusListStates,
                         onAction = { viewModel.onAction(it) },
                         onBlameFile = { viewModel.blameFile(it) },
                         onHistoryFile = { viewModel.fileHistory(it) }

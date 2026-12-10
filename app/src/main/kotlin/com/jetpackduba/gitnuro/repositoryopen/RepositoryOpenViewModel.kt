@@ -9,16 +9,13 @@ import com.jetpackduba.gitnuro.app.generated.resources.pull_with_merge_automatic
 import com.jetpackduba.gitnuro.app.generated.resources.pull_with_merge_from_specific_branch_automatic_stash_description
 import com.jetpackduba.gitnuro.collectLatestInViewModel
 import com.jetpackduba.gitnuro.common.flows.invert
+import com.jetpackduba.gitnuro.common.printError
 import com.jetpackduba.gitnuro.common.printLog
 import com.jetpackduba.gitnuro.domain.TabCoroutineScope
 import com.jetpackduba.gitnuro.domain.errors.Either
 import com.jetpackduba.gitnuro.domain.errors.okOrNull
 import com.jetpackduba.gitnuro.domain.exceptions.InvalidMessageException
-import com.jetpackduba.gitnuro.domain.extensions.lowercaseContains
-import com.jetpackduba.gitnuro.domain.extensions.openFileInFolder
-import com.jetpackduba.gitnuro.domain.extensions.removeGitSuffix
-import com.jetpackduba.gitnuro.domain.extensions.toMutableSetAndAdd
-import com.jetpackduba.gitnuro.domain.extensions.toMutableSetAndRemove
+import com.jetpackduba.gitnuro.domain.extensions.*
 import com.jetpackduba.gitnuro.domain.models.*
 import com.jetpackduba.gitnuro.domain.models.ui.SelectedItem
 import com.jetpackduba.gitnuro.domain.repositories.*
@@ -42,6 +39,7 @@ import com.jetpackduba.gitnuro.viewmodels.sidepanel.*
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.*
+import com.jetpackduba.gitnuro.compose.detachedCopy
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -111,6 +109,7 @@ class RepositoryOpenViewModel @Inject constructor(
     private val deleteTagUseCase: DeleteTagUseCase,
     private val applyStashUseCase: ApplyStashUseCase,
     private val popStashUseCase: PopStashUseCase,
+    private val undoLastOperationUseCase: UndoLastOperationUseCase,
     private val deleteStashUseCase: DeleteStashUseCase,
     private val startRebaseInteractiveUseCase: StartRebaseInteractiveUseCase,
     private val cherryPickCommitUseCase: CherryPickCommitUseCase,
@@ -140,6 +139,7 @@ class RepositoryOpenViewModel @Inject constructor(
     private val fetchAllUseCase: FetchAllBranchUseCase,
     private val stashChangesUseCase: StashChangesUseCase,
     private val openRepositoryInTerminalGitAction: OpenRepositoryInTerminalGitAction,
+    private val isBranchMergedUseCase: IsBranchMergedUseCase,
 ) : IVerticalSplitPaneConfig by verticalSplitPaneConfig,
     TabViewModel() {
     val completedTasks = repositoryStateRepository.completedTasks
@@ -213,8 +213,20 @@ class RepositoryOpenViewModel @Inject constructor(
     val requestTabFocusFlow: SharedFlow<Unit>
         field = MutableSharedFlow<Unit>()
 
+    val openSearchFlow: SharedFlow<CloseableView>
+        field = MutableSharedFlow<CloseableView>()
+
+    fun openSearch(isDiffShown: Boolean) = viewModelScope.launch {
+        openSearchFlow.emit(if (isDiffShown) CloseableView.DIFF_SEARCH else CloseableView.LOG_SEARCH)
+    }
+
+    val navigateToDeleteBranchConfirmation: SharedFlow<Branch>
+        field = MutableSharedFlow<Branch>()
+
     val diffSelected: StateFlow<DiffSelected?>
         field = MutableStateFlow<DiffSelected?>(null)
+
+    val showDiffWithLog = appSettings.showDiffWithLog
 
     private val closeableViews = ArrayDeque<CloseableView>()
     private val closeableViewsMutex = Mutex()
@@ -364,7 +376,10 @@ class RepositoryOpenViewModel @Inject constructor(
             getSummaryFromStatusUseCase(status)
         }
 
-    private val verticalListState = MutableStateFlow(LazyListState(0, 0))
+    // Scroll states live outside LogState/StatusState: a stateIn initial value is never released, and a LazyListState
+    // retains the UI it last measured, so they must stay replaceable (see onUiDetached)
+    val verticalListState: StateFlow<LazyListState>
+        field = MutableStateFlow(LazyListState(0, 0))
     private val horizontalListState = MutableStateFlow(ScrollState(0))
 
 
@@ -380,9 +395,10 @@ class RepositoryOpenViewModel @Inject constructor(
         stashes = stashesHashes,
         statusSummary,
         logSearchFilterResults,
-        verticalListState,
         horizontalListState,
         groupBranchesWithRemotes = appSettings.groupBranchesWithRemotes,
+        showAuthor = appSettings.showAuthorInLog,
+        showAuthorWithEmail = appSettings.showAuthorWithEmailInLog,
     )
         .stateIn(LogState(true))
 
@@ -419,6 +435,7 @@ class RepositoryOpenViewModel @Inject constructor(
     val commitChangesState = commitChangesViewModelExtender.commitChangesState
 
     val statusState = statusViewModelExtender.statusState
+    val statusListStates = statusViewModelExtender.listStates
 
     init {
         closeViewFlow.collectLatestInViewModel {
@@ -440,6 +457,7 @@ class RepositoryOpenViewModel @Inject constructor(
                 }
 
                 CloseableView.DIFF -> {}
+                CloseableView.DIFF_SEARCH -> {}
 
                 CloseableView.COMMIT_CHANGES_SEARCH -> commitChangesViewModelExtender.searchFilterToggled(false)
                 CloseableView.BLAME -> {}
@@ -560,13 +578,46 @@ class RepositoryOpenViewModel @Inject constructor(
         }
     }
 
-    fun deleteBranch(branch: Branch) = deleteBranchUseCase(branch)
+    fun deleteLocalBranch(branch: Branch) {
+        deleteBranch(branch) { deleteBranchUseCase(branch) }
+    }
+
+    fun deleteRemoteBranch(branch: Branch) {
+        deleteBranch(branch) { deleteRemoteBranchUseCase(branch) }
+    }
+
+    private fun deleteBranch(branch: Branch, deleteAction: (Branch) -> Unit) {
+        viewModelScope.launch {
+            val requestDelete = appSettings.requestDeleteBranch.firstOrNull() ?: return@launch
+
+            when (requestDelete) {
+                RequestDeleteBranch.ALWAYS -> navigateToDeleteBranchConfirmation.emit(branch)
+                RequestDeleteBranch.UNMERGED -> {
+                    val isMerged = isBranchMergedUseCase(branch)
+
+                    if (isMerged is Either.Err) {
+                        printError(
+                            TAG,
+                            "Failed to check if branch has been merged, falling back to requiring confirmation"
+                        )
+                    }
+
+                    if (isMerged.okOrNull() == true) {
+                        deleteAction(branch)
+                    } else {
+                        navigateToDeleteBranchConfirmation.emit(branch)
+                    }
+                }
+
+                RequestDeleteBranch.NEVER -> deleteAction(branch)
+            }
+        }
+    }
 
     fun checkoutBranch(branch: Branch) = checkoutBranchUseCase(branch)
 
     fun rebaseBranch(branch: Branch) = rebaseBranchUseCase(branch)
 
-    fun deleteRemoteBranch(branch: Branch) = deleteRemoteBranchUseCase(branch)
 
     fun checkoutRemoteBranch(remoteBranch: Branch) = checkoutBranchUseCase(remoteBranch)
 
@@ -589,6 +640,8 @@ class RepositoryOpenViewModel @Inject constructor(
     fun stash() = stashChangesUseCase(null)
 
     fun popStash() = popStashUseCase(null)
+
+    fun undo() = undoLastOperationUseCase()
 
     fun openTerminal() {
         openRepositoryInTerminalGitAction()
@@ -653,6 +706,14 @@ class RepositoryOpenViewModel @Inject constructor(
 
 
     override fun onClear() {
+        super.onClear()
+        historyViewModel?.onClear()
+    }
+
+    override fun onUiDetached() {
+        verticalListState.update { it.detachedCopy() }
+        diffLazyListState.update { it.detachedCopy() }
+        statusViewModelExtender.onUiDetached()
     }
 
     private fun refreshRepositoryInfo() {
@@ -742,21 +803,13 @@ class RepositoryOpenViewModel @Inject constructor(
     private var lastIndexUsedToLoadData = 0
     private val loadItemsMutex = Mutex()
 
-    // TODO Restore functionality after refactoring
-    private val scrollToItem: Flow<GraphCommit> = emptyFlow() /*tabState.taskEvent
-        .filterIsInstance<TaskEvent.ScrollToGraphItem>()
-        .map { it.selectedItem }
-        .filterIsInstance<SelectedItem.CommitBasedItem>()
-        .map { it.revCommit }
-*/
     val scrollToUncommittedChanges: Flow<SelectedItem.UncommittedChanges> = emptyFlow() /*tabState.taskEvent
         .filterIsInstance<TaskEvent.ScrollToGraphItem>()
         .map { it.selectedItem }
         .filterIsInstance()*/
 
-    private val _focusCommit = MutableSharedFlow<GraphCommit>()
-    val focusCommit: Flow<GraphCommit> = merge(_focusCommit, scrollToItem)
-
+    val focusCommit: Flow<GraphCommit>
+        field = MutableSharedFlow<GraphCommit>()
 
     fun onAction(action: StatusAction) {
         statusViewModelExtender.onAction(action)
@@ -775,7 +828,7 @@ class RepositoryOpenViewModel @Inject constructor(
             is LogAction.CheckoutTag -> checkoutTag(action.tag)
             is LogAction.CherryPickCommit -> cherryPickCommit(action.commit)
             is LogAction.CommitSelected -> selectCommit(action.commit, action.isStash)
-            is LogAction.DeleteBranch -> deleteBranch(action.branch)
+            is LogAction.DeleteBranch -> deleteLocalBranch(action.branch)
             is LogAction.DeleteRemoteBranch -> deleteRemoteBranch(action.branch)
             is LogAction.DeleteStash -> deleteStash(action.commit)
             is LogAction.DeleteTag -> deleteTag(action.tag)
@@ -856,7 +909,7 @@ class RepositoryOpenViewModel @Inject constructor(
             var startingUiIndex = NONE_MATCHING_INDEX
 
             if (matchingCommits.isNotEmpty()) {
-                _focusCommit.emit(matchingCommits.entries.first().value)
+                focusCommit.emit(matchingCommits.entries.first().value)
                 startingUiIndex = FIRST_INDEX
             }
 
@@ -884,7 +937,7 @@ class RepositoryOpenViewModel @Inject constructor(
         val newCommitToSelect = commits[newIndex - 1]
 
         logSearchFilterResults.value = logSearchFilterResultsValue.copy(index = newIndex)
-        _focusCommit.emit(newCommitToSelect)
+        focusCommit.emit(newCommitToSelect)
     }
 
     suspend fun selectNextFilterCommit() {
@@ -906,7 +959,7 @@ class RepositoryOpenViewModel @Inject constructor(
         val newCommitToSelect = commits[index]
 
         logSearchFilterResults.value = logSearchFilterResultsValue.copy(index = newIndex)
-        _focusCommit.emit(newCommitToSelect)
+        focusCommit.emit(newCommitToSelect)
     }
 
     fun closeSearch() {
@@ -921,7 +974,10 @@ class RepositoryOpenViewModel @Inject constructor(
         removeCloseableView(CloseableView.LOG_SEARCH)
     }
 
-    private fun rebaseInteractive(commit: Commit) = startRebaseInteractiveUseCase(commit)
+    private fun rebaseInteractive(commit: Commit) {
+        diffSelected.value = null
+        startRebaseInteractiveUseCase(commit)
+    }
 
     fun loadMoreLogItems(firstVisibleItemIndex: Int) = viewModelScope.launch {
         val logState = this@RepositoryOpenViewModel.logState.value
@@ -972,17 +1028,20 @@ class RepositoryOpenViewModel @Inject constructor(
         .distinctUntilChanged()
 
     val diffTypeFlow = settings.diffTextViewType
+    private val diffTypeAndContextFlow = diffTypeFlow.combine(settings.diffContextLines) { type, _ -> type }
     val isDisplayFullFile = settings.diffDisplayFullFile
 
     val diffRefreshTrigger = repositoryStateRepository
         .refreshTriggered
         .filter { it.contains(DataToRefresh.ALL) || it.contains(DataToRefresh.STATUS) }
+        // A commit's diff never changes: reloading it re-formats it and redraws the whole window on every status refresh
+        .filter { diffSelected.value !is DiffSelected.CommitedChanges }
         .onStart { emit(emptyList()) }
 
     val diffResult: StateFlow<ViewDiffResult?> = combine(
         diffSelected,
         refreshDiffFlow,
-        diffTypeFlow,
+        diffTypeAndContextFlow,
         isDisplayFullFile,
         diffRefreshTrigger,
     ) { diffSelected, _, diffType, isDisplayFullFile, _ ->
@@ -1004,12 +1063,19 @@ class RepositoryOpenViewModel @Inject constructor(
 
     private var diffJob: Job? = null
 
-    val lazyListState = MutableStateFlow(
-        LazyListState(
-            0,
-            0
+    val diffLazyListState =
+        diffSelected.map {
+            LazyListState(
+                0,
+                0
+            )
+        }.mutableStateIn(
+            viewModelScope,
+            initialValue = LazyListState(
+                0,
+                0
+            )
         )
-    )
 
     private suspend fun loadDiff(
         diffType: DiffType,
@@ -1062,17 +1128,6 @@ class RepositoryOpenViewModel @Inject constructor(
     fun discardSelectedText(entry: DiffEntry, selectedLineTextList: List<SelectedLineText>) =
         discardSelectedTextUseCase(entry, selectedLineTextList)
 
-    fun openSubmodule(path: String) {
-        val repositoryPath = repositoryDataRepository.repositoryPath
-
-        // TODO RepositoryPath point to .git dir instead of worktree? Fix if so
-        if (repositoryPath != null) {
-            viewModelScope.launch {
-                appViewModel.addNewTabFromPath("$repositoryPath/$path", true)
-            }
-        }
-    }
-
     fun clearDiff() {
         val diff = when (val state = diffResult.value) {
             is ViewDiffResult.DiffNotFound -> state.diffType
@@ -1099,7 +1154,8 @@ class RepositoryOpenViewModel @Inject constructor(
 
         if (diffSelected is DiffSelected.CommitedChanges) {
             val newDiffSelected = diffSelected.copy(items = diffSelected.items - selectedToRemove)
-            this.diffSelected.value = newDiffSelected
+
+            updateDiffEntries(newDiffSelected)
         }
     }
 
@@ -1108,7 +1164,17 @@ class RepositoryOpenViewModel @Inject constructor(
 
         if (diffSelected is DiffSelected.UncommittedChanges && diffSelected.entryType == entryType) {
             val newDiffSelected = diffSelected.copy(items = diffSelected.items - selectedToRemove)
-            this.diffSelected.value = newDiffSelected
+            updateDiffEntries(newDiffSelected)
+        }
+    }
+
+    private fun updateDiffEntries(
+        newDiffSelected: DiffSelected
+    ) {
+        diffSelected.value = if (newDiffSelected.entries.isEmpty()) {
+            null
+        } else {
+            newDiffSelected
         }
     }
 

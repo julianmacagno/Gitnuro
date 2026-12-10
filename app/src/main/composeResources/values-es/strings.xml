@@ -1,0 +1,485 @@
+<resources>
+    <string name="app_name">GitIA</string>
+
+    <!-- Generic -->
+    <string name="generic_button_ok">OK</string>
+    <string name="generic_button_accept">Aceptar</string>
+    <string name="generic_button_cancel">Cancelar</string>
+    <string name="generic_button_close">Cerrar</string>
+    <string name="generic_button_continue">Continuar</string>
+    <string name="generic_save">Guardar</string>
+    <string name="generic_save_as_default">Guardar como predeterminado</string>
+    <string name="generic_repository_url">URL del repositorio</string>
+    <string name="generic_directory">Directorio</string>
+    <string name="generic_search">Búsqueda</string>
+    <string name="generic_repository_folder_name">Carpeta del repositorio</string>
+    <string name="generic_date_today">Hoy</string>
+    <string name="generic_date_yesterday">Ayer</string>
+
+
+    <!-- Home page -->
+    <string name="home_button_open_repository">Abrir repositorio</string>
+    <string name="home_button_clone_repository">Clonar repositorio</string>
+    <string name="home_button_start_repository">Iniciar repositorio local</string>
+    <string name="home_label_additional_options">Opciones adicionales</string>
+    <string name="home_button_source_code">Código fuente</string>
+    <string name="home_button_report_bug">Reportar un problema</string>
+    <string name="home_button_additional_information">Información adicional</string>
+    <string name="home_button_settings">Ajustes</string>
+
+    <string name="home_recent_repositories_search_label">Búsqueda de repositorios recientes</string>
+    <string name="home_recent_repositories_list_empty">¡No hay nada que ver aquí! Abre un repositorio primero</string>
+    <string name="home_recent_repositories_remove_repository">Eliminar repositorio del listado de recientes</string>
+
+    <!-- Top menu -->
+    <string name="menu_open">Abrir</string>
+    <string name="menu_open_dialog_title">Abrir un repositorio</string>
+    <string name="menu_open_tooltip">Abrir un repositorio diferente</string>
+    <string name="menu_pull">Pull</string>
+    <string name="menu_pull_default">Hacer pull de la rama actual</string>
+    <string name="menu_pull_rebase">Hacer pull de la rama actual con rebase</string>
+    <string name="menu_pull_tooltip_disabled">Pull no disponible sin un repositorio remoto</string>
+    <string name="menu_push">Push</string>
+    <string name="menu_push_tooltip">Hacer push de los cambios de la rama actual</string>
+    <string name="menu_push_tooltip_disabled">Push no disponible sin un repositorio remoto</string>
+    <string name="menu_undo">Deshacer</string>
+    <string name="menu_undo_tooltip">Deshacer el último commit, merge, pull o rebase de la rama actual</string>
+    <string name="menu_branch">Rama</string>
+    <string name="menu_branch_tooltip">Crear una nueva rama</string>
+    <string name="menu_stash">Stash</string>
+    <string name="menu_stash_tooltip">Hacer stash de los cambios sin commit</string>
+    <string name="menu_stash_tooltip_disabled">Modifica algunos archivos para poder hacer stash</string>
+    <string name="menu_pop_stash">Pop stash</string>
+    <string name="menu_pop_stash_tooltip">Hacer pop del último stash</string>
+    <string name="menu_pop_stash_tooltip_disabled">No hay stashes para hacer pop</string>
+    <string name="menu_terminal">Terminal</string>
+    <string name="menu_terminal_tooltip">Abrir una terminal en la ruta del repositorio</string>
+    <string name="menu_actions">Acciones</string>
+    <string name="menu_actions_tooltip">Acciones adicionales</string>
+    <string name="menu_settings">Ajustes</string>
+    <string name="menu_settings_tooltip">Ajustes de GitIA</string>
+
+    <string name="rebase_interactive_view_title">Rebase interactivo</string>
+    <string name="rebase_interactive_view_button_complete_rebase">Completar rebase</string>
+
+    <!-- Bottom info bar -->
+    <string name="bottom_info_bar_name_and_email">%1$s &lt;%2$s&gt;</string>
+    <string name="bottom_info_bar_name_not_set">Nombre no configurado</string>
+    <string name="bottom_info_bar_email_not_set">Correo no configurado</string>
+    <string name="bottom_info_bar_update_available">Actualización %1$s disponible, haz clic para instalarla</string>
+    <string name="bottom_info_bar_app_version">Versión %1$s</string>
+
+    <!-- Side pane view -->
+    <string name="side_pane_search_hint">Busca ramas, tags y más</string>
+    <string name="side_pane_local_branches_title">Ramas locales</string>
+    <string name="side_pane_local_branches_current_branch_label">HEAD</string>
+    <string name="side_pane_remotes_title">Remotos</string>
+    <string name="side_pane_tags_title">Tags</string>
+    <string name="side_pane_stashes_title">Stashes</string>
+    <string name="side_pane_submodules_title">Submódulos</string>
+
+    <!-- Uncommited changes view -->
+    <string name="uncommited_changes_unstaged_title">Unstaged</string>
+    <string name="uncommited_changes_unstaged_all_items_action">Hacer stage de todo</string>
+    <string name="uncommited_changes_unstaged_selected_items_action">Hacer stage de los seleccionados</string>
+    <string name="uncommited_changes_unstaged_item_action">Stage</string>
+
+    <string name="uncommited_changes_staged_title">Staged</string>
+    <string name="uncommited_changes_staged_all_items_action">Hacer unstage de todo</string>
+    <string name="uncommited_changes_staged_selected_items_action">Hacer unstage de los seleccionados</string>
+    <string name="uncommited_changes_staged_item_action">Unstage</string>
+
+    <string name="uncommited_changes_text_input_label_message_read_only">Mensaje de commit (solo lectura)</string>
+    <string name="uncommited_changes_text_input_label_message">Escribe el mensaje de commit aquí</string>
+    <string name="uncommited_changes_primary_button_commit">Commit</string>
+    <string name="uncommited_changes_primary_button_amend">Amend</string>
+    <string name="uncommited_changes_primary_button_merge">Merge</string>
+    <string name="uncommited_changes_primary_button_continue">Continuar</string>
+    <string name="uncommited_changes_primary_button_skip">Omitir</string>
+    <string name="uncommited_changes_secondary_button_abort">Abortar</string>
+    <string name="uncommited_changes_amend_check">Hacer amend del commit anterior</string>
+
+    <!-- Merge automatic stash -->
+    <string name="merge_automatic_stash_description">Stash automático (snapshot) antes del merge de "%1$s" a "%2$s"</string>
+    <string name="pull_with_merge_automatic_stash_description">Stash automático (snapshot) antes del pull de "%1$s"</string>
+    <string name="pull_with_merge_from_specific_branch_automatic_stash_description">Stash automático (snapshot) antes del pull de "%1$s" a "%2$s"</string>
+
+    <!-- Status entries context menu -->
+    <string name="status_entries_context_menu_delete_file">Eliminar archivo</string>
+    <string name="status_entries_context_menu_file_history">Historial del archivo</string>
+    <string name="status_entries_context_menu_blame_file">Hacer blame del archivo</string>
+    <string name="status_entries_context_menu_discard_file_changes">Descartar cambios del archivo</string>
+    <string name="status_entries_context_menu_open_file_in_folder">Abrir carpeta en explorador de archivos</string>
+    <string name="status_entries_context_menu_copy_file_absolute_path">Copiar ruta</string>
+    <string name="status_entries_context_menu_copy_file_relative_path">Copiar ruta relativa</string>
+    <string name="status_entries_context_menu_discard_multiple_files">Descartar %1$s archivos</string>
+    <string name="status_entries_context_menu_stage_multiple_files">Hacer stage de %1$s archivos</string>
+    <string name="status_entries_context_menu_unstage_multiple_files">Hacer unstage de %1$s archivos</string>
+    <string name="status_entries_context_menu_copy_files_absolute_paths">Copiar rutas</string>
+    <string name="status_entries_context_menu_copy_files_relative_paths">Copiar rutas relativas</string>
+
+    <!-- Branch context menu -->
+    <string name="branch_context_menu_checkout_branch">Hacer checkout de la rama</string>
+    <string name="branch_context_menu_merge_branch">Hacer merge de la rama</string>
+    <string name="branch_context_menu_rebase_branch">Hacer rebase de la rama</string>
+    <string name="branch_context_menu_push_current_to_target">Hacer push de "%1$s" a "%2$s"</string>
+    <string name="branch_context_menu_pull_target_to_current">Hacer pull de "%1$s" a "%2$s"</string>
+    <string name="branch_context_menu_rename_branch">Renombrar rama</string>
+    <string name="branch_context_menu_change_default_upstream_branch">Cambiar la rama upstream por defecto</string>
+    <string name="branch_context_menu_delete_remote_branch">Eliminar rama remota</string>
+    <string name="branch_context_menu_delete_branch">Eliminar rama</string>
+    <string name="branch_context_menu_copy_branch_name">Copiar nombre de rama</string>
+
+    <!-- Committed changes context menu -->
+    <string name="committed_changes_context_menu_blame_file">Hacer blame del archivo</string>
+    <string name="committed_changes_context_menu_file_history">Historial del archivo</string>
+    <string name="committed_changes_context_menu_open_file_in_folder">Abrir archivo en la carpeta</string>
+
+    <!-- Log context menu -->
+    <string name="log_context_menu_show_status_to_amend">Mostrar el estado para hacer amend de este commit</string>
+    <string name="log_context_menu_checkout_commit">Hacer checkout del commit</string>
+    <string name="log_context_menu_create_branch">Crear rama</string>
+    <string name="log_context_menu_create_tag">Crear tag</string>
+    <string name="log_context_menu_rebase_interactive">Rebase interactivo</string>
+    <string name="log_context_menu_revert_commit">Hacer revert del commit</string>
+    <string name="log_context_menu_cherry_pick_commit">Hacer cherry-pick del commit</string>
+    <string name="log_context_menu_reset_current_branch_to_commit">Hacer reset de la rama actual a este commit</string>
+
+    <!-- Pull context menu -->
+    <string name="pull_context_menu_pull_with_merge">Pull con merge</string>
+    <string name="pull_context_menu_pull_with_rebase">Pull con rebase</string>
+    <string name="pull_context_menu_fetch_all">Hacer fetch de todos los remotos</string>
+
+    <!-- Push context menu -->
+    <string name="push_context_menu_push_including_tags">Push incluyendo tags</string>
+    <string name="push_context_menu_force_push">Force push</string>
+
+    <!-- Remote context menu -->
+    <string name="remote_context_menu_edit">Editar</string>
+    <string name="remote_context_menu_delete">Eliminar</string>
+    <string name="remote_context_menu_fetch_all">Hacer fetch de las ramas</string>
+
+    <!-- Stash menu context menu -->
+    <string name="stash_context_menu_stash_with_message">Hacer stash con mensaje</string>
+
+    <!-- Stashes context menu -->
+    <string name="stashes_context_menu_apply_stash">Hacer apply del stash</string>
+    <string name="stashes_context_menu_pop_stash">Hacer pop del stash</string>
+    <string name="stashes_context_menu_drop_stash">Hacer drop del stash</string>
+
+    <!-- Status dir entries context menu -->
+    <string name="status_dir_entries_context_menu_unstage_changes">Hacer unstage de los cambios del directorio</string>
+    <string name="status_dir_entries_context_menu_stage_changes">Hacer stage de los cambios del directorio</string>
+    <string name="status_dir_entries_context_menu_discard_changes">Descartar cambios</string>
+
+    <!-- Submodules context menu -->
+    <string name="submodules_context_menu_initialize_submodule">Inicializar submódulo</string>
+    <string name="submodules_context_menu_open_submodule_in_tab">Abrir submódulo en pestaña nueva</string>
+    <string name="submodules_context_menu_sync_submodule">Sincronizar submódulo</string>
+    <string name="submodules_context_menu_update_submodule">Actualizar submódulo</string>
+    <string name="submodules_context_menu_delete_submodule">Eliminar submódulo</string>
+
+    <!-- Tag context menu -->
+    <string name="tag_context_menu_checkout_tag_commit">Hacer checkout del commit del tag</string>
+    <string name="tag_context_menu_delete_tag">Eliminar tag</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Ajustes</string>
+    <string name="settings_environment_default_clone_directory_title">Directorio de clonado por defecto</string>
+    <string name="settings_environment_default_clone_directory_description">Directorio que se usará por defecto al clonar un repositorio</string>
+    <string name="settings_section_user_interface">Interfaz de usuario</string>
+    <string name="settings_entry_appearance">Apariencia</string>
+    <string name="settings_entry_layout">Diseño</string>
+    <string name="settings_entry_datetime">Fecha/Hora</string>
+    <string name="settings_entry_commits_history">Historial de commits</string>
+    <string name="settings_section_git">GIT</string>
+    <string name="settings_entry_environment">Entorno</string>
+    <string name="settings_entry_branches">Ramas</string>
+    <string name="settings_entry_remote_actions">Acciones de remotos</string>
+    <string name="settings_section_network">Red</string>
+    <string name="settings_entry_proxy">Proxy</string>
+    <string name="settings_entry_auth">Autenticación</string>
+    <string name="settings_entry_security">Seguridad</string>
+    <string name="settings_section_tools">Herramientas</string>
+    <string name="settings_entry_terminal">Terminal</string>
+    <string name="settings_entry_logs">Logs</string>
+    <string name="settings_branches_fast_wordard_merge_title">Merge fast-forward</string>
+    <string name="settings_branches_fast_wordard_merge_description">Intenta hacer merges fast-forward cuando sea posible</string>
+    <string name="settings_branches_automatic_stash_title">Hacer stash automático de los cambios sin commit antes del merge</string>
+    <string name="settings_branches_automatic_stash_description">Para no perder trabajo si el merge se aborta, la app puede crear un snapshot de los cambios sin commit</string>
+    <string name="settings_branches_delete_requires_confirmation_title">Solicitar confirmación para eliminar ramas</string>
+    <string name="settings_branches_delete_requires_confirmation_description">Se aplica a ramas locales y remotas</string>
+    <string name="settings_branches_delete_requires_confirmation_option_always">Siempre</string>
+    <string name="settings_branches_delete_requires_confirmation_option_unmerged">Unmerged</string>
+    <string name="settings_branches_delete_requires_confirmation_option_never">Nunca</string>
+    <string name="settings_layout_swap_status_title">Intercambiar la posición de las vistas staged y unstaged</string>
+    <string name="settings_layout_swap_status_description">Mostrar la lista de cambios unstaged arriba de la lista de cambios staged</string>
+    <string name="settings_layout_diff_with_log_title">Mostrar la vista de diff debajo del historial de commits</string>
+    <string name="settings_layout_diff_with_log_description">Permite mantener ambos visibles al mismo tiempo</string>
+    <string name="settings_datetime_use_system_format_title">Usar el formato de fecha/hora del sistema</string>
+    <string name="settings_datetime_use_system_format_description">Si se activa, la fecha actual se mostrará como "%1$s"</string>
+    <string name="settings_datetime_custom_date_format_title">Formato de fecha personalizado</string>
+    <string name="settings_datetime_custom_date_format_description_invalid">Formato de fecha/hora inválido</string>
+    <string name="settings_datetime_custom_date_format_description_valid">La fecha actual se mostrará como "%1$s"</string>
+    <string name="settings_datetime_use_24h_title">Usar formato de 24h</string>
+    <string name="settings_datetime_relative_date_title">Fecha relativa</string>
+    <string name="settings_datetime_relative_date_description">Usar "Hoy" y "Ayer" en lugar de la fecha</string>
+    <string name="settings_commmits_history_show_author_title">Mostrar autor</string>
+    <string name="settings_commmits_history_show_author_description">Mostrar el autor de los commits</string>
+    <string name="settings_commmits_history_show_author_with_email_title">Mostrar el correo del autor</string>
+    <string name="settings_commmits_history_show_author_with_email_description">Mostrar el autor de los commits con su correo</string>
+    <string name="settings_appearence_language_title">Idioma</string>
+    <string name="settings_appearence_language_description">Selecciona el idioma de la aplicación</string>
+    <string name="settings_appearence_theme_title">Tema</string>
+    <string name="settings_appearence_theme_description">Selecciona el tema de la interfaz de usuario</string>
+    <string name="settings_appearence_theme_option_system_default">Por defecto</string>
+    <string name="settings_appearence_theme_option_light">Claro</string>
+    <string name="settings_appearence_theme_option_dark">Oscuro</string>
+    <string name="settings_appearence_theme_option_custom">Personalizado</string>
+    <string name="settings_appearence_custom_theme_title">Tema personalizado</string>
+    <string name="settings_appearence_custom_theme_description">Agrega un JSON con el tema personalizado</string>
+    <string name="settings_appearence_line_spacing_title">Espaciado de listas</string>
+    <string name="settings_appearence_line_spacing_description">Espaciado alrededor de los elementos de las listas</string>
+    <string name="settings_appearence_line_spacing_option_spaced">Espaciado</string>
+    <string name="settings_appearence_line_spacing_option_compacted">Compacto</string>
+    <string name="settings_appearence_scale_title">Escala</string>
+    <string name="settings_appearence_scale_description">Adapta la interfaz con tu escala elegida</string>
+    <string name="settings_appearence_avatar_provider_title">Proveedor de avatares</string>
+    <string name="settings_appearence_avatar_provider_description">Al usar un proveedor, las direcciones de correo son procesadas mediante SHA256</string>
+    <string name="settings_appearence_group_branches_title">Agrupa ramas locales con sus contrapartes remotas</string>
+    <string name="settings_appearence_group_branches_description">Agrupa las ramas locales con sus contrapartes remotas cuando están en el mismo commit</string>
+    <string name="settings_proxy_use_proxy_title">Usar proxy</string>
+    <string name="settings_proxy_use_proxy_description">Configura tu proxy si es necesario</string>
+    <string name="settings_proxy_proxy_type_title">Tipo de proxy</string>
+    <string name="settings_proxy_proxy_type_description">Elige entre HTTP o SOCKS</string>
+    <string name="settings_proxy_host_name_title">Host</string>
+    <string name="settings_proxy_port_number_title">Puerto</string>
+    <string name="settings_proxy_proxy_authentication_title">Autenticación del proxy</string>
+    <string name="settings_proxy_proxy_authentication_description">Usa tus credenciales para identificarte ante el servidor proxy</string>
+    <string name="settings_proxy_login_title">Usuario</string>
+    <string name="settings_proxy_password_title">Contraseña</string>
+    <string name="settings_remote_actions_auto_fetch_all_title">Hacer fetch de todos los remotos automáticamente</string>
+    <string name="settings_remote_actions_auto_fetch_all_description">Hace fetch en segundo plano cuando la ventana recibe el foco o cambias de pestaña. Nunca hace pull ni merge</string>
+    <string name="settings_remote_actions_pull_with_rebase_title">Pull con rebase por defecto</string>
+    <string name="settings_remote_actions_pull_with_rebase_description">Hacer rebase de los cambios en lugar de merge al hacer pull</string>
+    <string name="settings_remote_actions_force_push_with_lease_title">Force push con lease</string>
+    <string name="settings_remote_actions_force_push_with_lease_description">Comprueba si la versión local de la rama remota está actualizada para evitar sobrescribir commits por accidente</string>
+    <string name="settings_authentication_cache_http_title">Recordar credenciales HTTP en memoria</string>
+    <string name="settings_authentication_cache_http_description">Si está activo, las credenciales HTTP se recordarán hasta que se cierre GitIA</string>
+    <string name="settings_security_do_not_verify_ssl_title">No verificar la seguridad SSL</string>
+    <string name="settings_security_do_not_verify_ssl_description">Si está activo, podrías conectarte al servidor remoto mediante una conexión HTTPS insegura</string>
+    <string name="settings_terminal_custom_terminal_title">Ruta de terminal personalizada</string>
+    <string name="settings_terminal_custom_terminal_description">Si está vacío, GitIA intentará abrir el emulador de terminal por defecto</string>
+    <string name="settings_logs_open_logs_title">Logs</string>
+    <string name="settings_logs_open_logs_description">Abrir la carpeta de logs</string>
+    <string name="settings_logs_open_logs_action">Abrir carpeta</string>
+
+
+    <!-- Notifications -->
+    <string name="notification_copied_branch_to_clipboard">"%1$s" copiado al portapapeles</string>
+
+    <!-- Error dialog -->
+    <string name="error_dialog_copy_button_tooltip">Copiar error</string>
+
+    <!-- Clone -->
+    <string name="clone_error_invalid_directory">Directorio vacío inválido</string>
+    <string name="clone_error_invalid_url">URL vacía inválida</string>
+    <string name="clone_error_invalid_folder_name">Nombre de carpeta vacío inválido</string>
+
+    <!-- Diff -->
+    <string name="diff_pane_no_changes">No hay cambios para mostrar</string>
+
+    <!-- Errors -->
+    <string name="error_create_branch_already_exists">La rama "%1$s" ya existe, por favor intenta con un nombre diferente</string>
+    <string name="error_create_branch_name_not_allowed">El nombre de rama "%1$s" no está permitido, por favor usa solo caracteres alfanuméricos.</string>
+
+    <string name="error_hook_rejection">Commit rechazado por el hook "%1$s" con error: "%2$s"</string>
+
+    <string name="error_repository_path_not_set">La ruta del repositorio no está guardada. Si crees que es un error, repórtalo en el gestor de incidencias de GitIA.</string>
+    <string name="error_repository_read_error">Error al leer el repositorio: %1$s. Por favor verifica que el repositorio exista y sea accesible.</string>
+
+    <string name="error_stash_no_data">No hay datos para hacer stash</string>
+
+    <string name="error_open_repository_dir_not_found">Error al abrir el repositorio, por favor verifica que exista y sea accesible</string>
+    <string name="error_open_repository_path_is_not_dir">Error al abrir el repositorio, la ruta especificada no es un directorio</string>
+    <string name="error_open_repository_repository_load">Error al abrir el repositorio, no se pudo cargar el repositorio: %1$s</string>
+    <string name="error_open_repository_repo_not_found">Error al abrir el repositorio, no se pudo encontrar un repositorio en la ruta especificada</string>
+
+    <string name="error_sign_ssh_key_not_found">No se pudo encontrar la clave de firma especificada en tu configuración</string>
+
+    <!-- Add edit remote -->
+    <string name="add_edit_remote_title_new">Nuevo remoto</string>
+    <string name="add_edit_remote_title_edit">Editar remoto "%1$s"</string>
+    <string name="add_edit_remote_name">Nombre del remoto</string>
+    <string name="add_edit_remote_fetch_url">URL de fetch</string>
+    <string name="add_edit_remote_push_url">URL de push</string>
+
+    <!-- App info -->
+    <string name="app_info_open_source_projects">GitIA ha sido posible gracias a los siguientes proyectos de código abierto:</string>
+
+    <!-- Author dialog -->
+    <string name="author_dialog_global_settings">Ajustes globales</string>
+    <string name="author_dialog_repository_settings">Ajustes del repositorio</string>
+    <string name="author_dialog_name">Nombre</string>
+    <string name="author_dialog_email">Correo</string>
+    <string name="author_dialog_override_global_values">Los valores a nivel de repositorio sobrescribirán los valores globales</string>
+
+    <!-- Clone dialog -->
+    <string name="clone_dialog_clone_new_repository">Clonar nuevo repositorio</string>
+    <string name="clone_dialog_clone_submodules_recursively">Clonar submódulos recursivamente</string>
+    <string name="clone_dialog_action">Clonar</string>
+
+    <!-- Create branch dialog -->
+    <string name="create_branch_dialog_title">Nueva rama</string>
+    <string name="create_branch_dialog_subtitle">Crea una nueva rama y haz checkout de ella</string>
+    <string name="create_branch_dialog_action">Crear rama</string>
+
+    <!-- Create tag dialog -->
+    <string name="create_tag_dialog_title">Nuevo tag</string>
+    <string name="create_tag_dialog_subtitle">Crea un nuevo tag en el commit especificado</string>
+    <string name="create_tag_dialog_action">Crear tag</string>
+
+    <!-- GPG password dialog -->
+    <string name="gpg_password_dialog_title">Escribe la contraseña de tu clave GPG</string>
+    <string name="gpg_password_dialog_subtitle">Tu clave GPG está protegida con una contraseña</string>
+    <string name="gpg_password_dialog_retry_message">Contraseña inválida, por favor inténtalo de nuevo</string>
+
+    <!-- HTTP credentials dialog -->
+    <string name="http_credentials_dialog_title">Escribe tus credenciales del servidor remoto</string>
+    <!-- TODO remove this \n and handle longer lines properly in the UI -->
+    <string name="http_credentials_dialog_subtitle">Tu remoto requiere autenticación con un\nusuario y una contraseña</string>
+
+
+    <!-- Quick actions dialog -->
+    <string name="quick_actions_dialog_entry_open_in_file_manager">Abrir repositorio en el explorador de archivos</string>
+    <string name="quick_actions_dialog_entry_clone_new_repository">Clonar nuevo repositorio</string>
+    <string name="quick_actions_dialog_entry_refresh_repository_data">Actualizar datos del repositorio</string>
+    <string name="quick_actions_dialog_entry_signoff_config">Configuración de sign-off</string>
+    <string name="quick_actions_dialog_search">Busca una acción o presiona ESC para cerrar el diálogo</string>
+
+    <!-- Rename branch dialog -->
+    <string name="rename_branch_dialog_title">Renombrar rama</string>
+    <string name="rename_branch_dialog_subtitle">Establece un nuevo nombre para la rama "%1$s"</string>
+    <string name="rename_branch_dialog_action">Renombrar rama</string>
+
+    <!-- Reset branch dialog -->
+    <string name="reset_branch_dialog_title">Hacer reset de la rama actual</string>
+    <string name="reset_branch_dialog_subtitle">Hace reset de los cambios de tu rama actual a un \ncommit previo o diferente</string>
+    <string name="reset_branch_dialog_action">Hacer reset de la rama</string>
+    <string name="reset_branch_dialog_entry_soft_title">Soft reset</string>
+    <string name="reset_branch_dialog_entry_soft_subtitle">Mantén los cambios en el índice (staged)</string>
+    <string name="reset_branch_dialog_entry_mixed_title">Mixed reset</string>
+    <string name="reset_branch_dialog_entry_mixed_subtitle">Mantén los cambios (unstaged)</string>
+    <string name="reset_branch_dialog_entry_hard_title">Hard reset</string>
+    <string name="reset_branch_dialog_entry_hard_subtitle">Descarta todos los cambios</string>
+
+    <!-- Delete branch confirmation dialog -->
+    <string name="delete_branch_confirmation_dialog_title">¿Eliminar las siguientes ramas?</string>
+    <string name="delete_branch_confirmation_dialog_subtitle">Esta es una operación destructiva que puede resultar en la pérdida de datos.</string>
+    <string name="delete_branch_confirmation_dialog_action">Eliminar</string>
+
+    <!-- Set upstream branch dialog -->
+    <string name="set_upstream_branch_dialog_title">Cambiar rama upstream</string>
+    <string name="set_upstream_branch_dialog_subtitle">Establece la rama remota upstream</string>
+    <string name="set_upstream_branch_dialog_label_remote">Remoto</string>
+    <string name="set_upstream_branch_dialog_label_branch">Rama</string>
+
+    <!-- Sign off dialog -->
+    <string name="sign_off_dialog_title">Editar sign-off</string>
+    <string name="sign_off_dialog_subtitle">Activa o desactiva el sign-off o ajusta su formato</string>
+    <string name="sign_off_dialog_option_enable_for_repository">Activar sign-off para este repositorio</string>
+
+    <!-- Ssh password dialog -->
+    <string name="ssh_password_dialog_title">Escribe la contraseña de tu clave SSH</string>
+    <string name="ssh_password_dialog_subtitle">Tu clave SSH está protegida con una contraseña</string>
+    <string name="ssh_password_dialog_retry">Contraseña inválida, por favor inténtalo de nuevo</string>
+
+    <!-- Stash with message dialog -->
+    <string name="stash_with_message_dialog_title">Mensaje del stash</string>
+    <string name="stash_with_message_dialog_subtitle">Crea un nuevo stash con un mensaje personalizado</string>
+    <string name="stash_with_message_dialog_action">Stash</string>
+
+    <!-- Base user password dialog -->
+    <string name="user_password_dialog_label_username">Usuario</string>
+    <string name="user_password_dialog_label_password">Contraseña</string>
+
+    <string name="whats_new_title">Novedades</string>
+    <string name="whats_new_version">Versión %1$s</string>
+    <string name="whats_new_section_new">Nuevo</string>
+    <string name="whats_new_section_improved">Mejoras</string>
+    <string name="whats_new_section_fixed">Correcciones</string>
+    <string-array name="whats_new_new">
+        <item>Organiza tus pestañas en grupos de repositorios.</item>
+        <item>Abre varios repositorios a la vez.</item>
+        <item>Haz stage, unstage o descarta solo el texto que seleccionas en el diff.</item>
+        <item>Fetch automático opcional al cambiar de pestaña o volver a la app.</item>
+        <item>Desplázate con Re Pág y Av Pág.</item>
+        <item>Instalación fácil en Linux, macOS y Windows con una sola descarga.</item>
+        <item>Conecta tus cuentas de GitHub y GitLab y clona tus repositorios desde una lista.</item>
+        <item>Actualiza la app con un clic.</item>
+        <item>Busca dentro del diff con Ctrl+F.</item>
+        <item>Opción para mostrar el diff debajo de la lista de commits, para ver los dos a la vez.</item>
+        <item>Consulta quién escribió cada commit.</item>
+        <item>Consulta cuántos commits tiene cada rama para hacer pull.</item>
+        <item>Se detectan los archivos renombrados.</item>
+        <item>Elige cuántas líneas de contexto muestra el diff.</item>
+        <item>Elimina varios archivos a la vez.</item>
+        <item>Elige el idioma de la app: inglés, español o catalán.</item>
+        <item>Confirmación antes de eliminar ramas, configurable.</item>
+        <item>Deshaz el último commit, merge, pull o rebase con el botón Deshacer.</item>
+    </string-array>
+    <string-array name="whats_new_improved">
+        <item>Funciona con Java 17 o posterior.</item>
+        <item>Mejor resaltado de sintaxis.</item>
+        <item>Los cambios unstaged se muestran primero.</item>
+        <item>Usa un 65% menos de memoria.</item>
+        <item>Actualización más rápida de los datos del repositorio.</item>
+        <item>Nuevo diseño del menú para abrir repositorios.</item>
+        <item>Un 30% más rápido y un 70% más liviano.</item>
+        <item>El scroll es el doble de fluido en Linux.</item>
+    </string-array>
+    <string-array name="whats_new_fixed">
+        <item>El diff ahora se cierra después de hacer commit del archivo.</item>
+        <item>El rebase interactivo ahora se abre aunque haya un diff abierto.</item>
+        <item>Al cambiar de diff, ahora empieza desde arriba.</item>
+        <item>Arreglos en el instalador de Windows.</item>
+        <item>Abrir un submódulo desde el diff vuelve a funcionar.</item>
+        <item>El rebase ya no falla cuando un submódulo tiene conflictos.</item>
+        <item>Las ramas y tags se actualizan después de hacer fetch de todos los remotos.</item>
+        <item>Un hook que falla vuelve a mostrar su nombre.</item>
+    </string-array>
+    <string name="bottom_info_bar_update_installing">Instalando la actualización…</string>
+    <string name="bottom_info_bar_update_done">Actualización instalada, reinicia GitIA para aplicarla</string>
+    <string name="bottom_info_bar_update_failed">La actualización falló, haz clic para reintentar</string>
+    <string name="status_entries_context_menu_delete_multiple_files">Eliminar %1$s archivos</string>
+    <string name="settings_layout_diff_context_lines_title">Líneas de contexto del diff</string>
+    <string name="settings_layout_diff_context_lines_description">Líneas sin cambios que se muestran arriba y abajo de cada cambio (0-100)</string>
+    <string name="settings_appearence_language_option_system_default">Predeterminado del sistema</string>
+    <string name="tab_groups_new_group">Nuevo grupo...</string>
+    <string name="tab_groups_rename_group">Renombrar grupo</string>
+    <string name="tab_groups_delete_group">Eliminar grupo</string>
+    <string name="tab_groups_new_group_title">Nuevo grupo</string>
+    <string name="tab_groups_dialog_subtitle">Cada grupo tiene su propio conjunto de repositorios abiertos</string>
+    <string name="tab_groups_dialog_create">Crear</string>
+    <string name="tab_groups_dialog_rename">Renombrar</string>
+    <string name="clone_accounts_or_choose">O elige uno de tus repositorios</string>
+    <string name="clone_accounts_select_repository">Selecciona un repositorio</string>
+    <string name="clone_accounts_add_account">+ Agregar cuenta</string>
+    <string name="clone_accounts_host">Servidor de GitLab</string>
+    <string name="clone_accounts_token">Token de acceso personal</string>
+    <string name="clone_accounts_token_hint_github">Crea uno en GitHub → Settings → Developer settings → Personal access tokens (classic) con los permisos repo y workflow.</string>
+    <string name="clone_accounts_token_hint_gitlab">Crea uno en GitLab → Preferences → Access tokens con los permisos read_api, read_repository y write_repository.</string>
+    <string name="clone_accounts_enter_code">Escribe este código en %1$s:</string>
+    <string name="clone_accounts_not_persisted">No hay ningún credential helper de git configurado, así que el token se olvidará cuando se cierre GitIA. Configura uno (credential.helper) para conservarlo.</string>
+    <string name="clone_accounts_prefer_token">Recomendado: usa un token de acceso personal. El inicio de sesión con el navegador puede vencer.</string>
+    <string name="clone_accounts_connect">Conectar con token</string>
+    <string name="clone_accounts_sign_in_browser">Iniciar sesión con el navegador</string>
+    <string name="clone_accounts_copy_code">Copiar código</string>
+    <string name="clone_accounts_open_browser">Abrir navegador</string>
+    <string name="clone_accounts_code_copied">El código se copió al portapapeles.</string>
+    <string name="clone_accounts_continue">Continuar</string>
+    <string name="clone_accounts_remove">Quitar cuenta</string>
+    <string name="clone_accounts_retry">Reintentar</string>
+    <string name="clone_accounts_reconnect">Reconectar</string>
+    <string name="clone_accounts_copied">¡Copiado!</string>
+</resources>

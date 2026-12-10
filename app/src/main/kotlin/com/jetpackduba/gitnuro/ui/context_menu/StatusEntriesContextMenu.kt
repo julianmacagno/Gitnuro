@@ -82,6 +82,7 @@ fun statusEntriesContextMenuItems(
     selectedEntriesCount: Int,
     entryType: EntryType,
     onDiscard: () -> Unit,
+    onDelete: () -> Unit,
     onStageSelected: () -> Unit,
     onUnstageSelected: () -> Unit,
     onCopyFilesPath: (relative: Boolean) -> Unit,
@@ -122,6 +123,16 @@ fun statusEntriesContextMenuItems(
             icon = { painterResource(Res.drawable.undo) },
             onClick = onDiscard,
         )
+
+        if (entryType == EntryType.UNSTAGED) {
+            addContextMenu(
+                composableLabel = {
+                    stringResource(Res.string.status_entries_context_menu_delete_multiple_files, selectedEntriesCount)
+                },
+                icon = { painterResource(Res.drawable.delete) },
+                onClick = onDelete,
+            )
+        }
 
         add(ContextMenuElement.ContextSeparator)
 

@@ -20,6 +20,7 @@ sealed interface StatusAction {
         val diffEntries: List<TreeItem<StatusEntry>>,
         val selectedEntries: List<DiffType.UncommittedDiff>,
     ) : StatusAction
+    data object DeleteSelected : StatusAction
     data class DiscardSelected(val entryType: EntryType) : StatusAction
     data class SelectedEntriesAction(val entryType: EntryType) : StatusAction
     data class OpenInFolder(val path: String) : StatusAction

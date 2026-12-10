@@ -1,8 +1,8 @@
 package com.jetpackduba.gitnuro.domain
 
-import com.jetpackduba.gitnuro.domain.exceptions.CommandExecutionFailed
 import com.jetpackduba.gitnuro.common.printError
 import com.jetpackduba.gitnuro.common.printLog
+import com.jetpackduba.gitnuro.domain.exceptions.CommandExecutionFailed
 import java.io.File
 import java.io.IOException
 import java.util.*
@@ -15,6 +15,8 @@ interface IShellManager {
     fun runCommandInPath(command: List<String>, path: String)
     fun runCommandWithoutResult(command: List<String>): Boolean
     fun runCommandProcess(command: List<String>, directory: File? = null): Process
+    fun prepareProcessBuilder(command: List<String>, directory: File? = null): ProcessBuilder
+    fun prepareProcessBuilderOrNull(command: List<String>, directory: File? = null): ProcessBuilder?
 }
 
 class ShellManager @Inject constructor() : IShellManager {
@@ -81,6 +83,19 @@ class ShellManager @Inject constructor() : IShellManager {
     override fun runCommandProcess(command: List<String>, directory: File?): Process {
         printLog(TAG, "runCommandProcess: " + command.joinToString(" "))
         try {
+            return prepareProcessBuilder(command).start()
+        } catch (ex: IOException) {
+            throw CommandExecutionFailed(ex.message.orEmpty(), ex)
+        }
+    }
+
+    override fun prepareProcessBuilder(
+        command: List<String>,
+        directory: File?
+    ): ProcessBuilder {
+        printLog(TAG, "prepareProcessBuilder: " + command.joinToString(" "))
+
+        try {
             return ProcessBuilder(command)
                 .run {
                     if (directory != null) {
@@ -89,35 +104,30 @@ class ShellManager @Inject constructor() : IShellManager {
                         this
                     }
                 }
-                .start()
         } catch (ex: IOException) {
             throw CommandExecutionFailed(ex.message.orEmpty(), ex)
         }
     }
-}
 
-/**
- * Encapsulates [ShellManager] to add the required prefix to commands before running them in a flatpak sandbox environment.
- */
-class FlatpakShellManager @Inject constructor(
-    private val shellManager: ShellManager,
-) : IShellManager {
-    private val flatpakPrefix = listOf("/usr/bin/flatpak-spawn", "--host", "--env=TERM=xterm-256color")
+    override fun prepareProcessBuilderOrNull(
+        command: List<String>,
+        directory: File?
+    ): ProcessBuilder? {
+        printLog(TAG, "prepareProcessBuilder: " + command.joinToString(" "))
 
-    override fun runCommand(command: List<String>): String? {
-        return shellManager.runCommand(flatpakPrefix + command)
-    }
-
-    override fun runCommandInPath(command: List<String>, path: String) {
-        shellManager.runCommandInPath(flatpakPrefix + command, path)
-    }
-
-    override fun runCommandWithoutResult(command: List<String>): Boolean {
-        return shellManager.runCommandWithoutResult(flatpakPrefix + command)
-    }
-
-    override fun runCommandProcess(command: List<String>, directory: File?): Process {
-        return shellManager.runCommandProcess(flatpakPrefix + command)
+        return try {
+            ProcessBuilder(command)
+                .run {
+                    if (directory != null) {
+                        this.directory(directory)
+                    } else {
+                        this
+                    }
+                }
+        } catch (ex: Exception) {
+            printError(TAG, "Error preparing process: ${ex.message}", ex)
+            null
+        }
     }
 
 }

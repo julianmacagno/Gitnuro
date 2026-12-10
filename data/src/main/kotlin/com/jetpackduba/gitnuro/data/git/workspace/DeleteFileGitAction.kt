@@ -20,12 +20,12 @@ class DeleteFileGitAction @Inject constructor(
 ) : IDeleteFileGitAction {
     override suspend fun invoke(
         repositoryPath: String,
-        filePath: String
+        filePaths: List<String>
     ) = jgit.provide(repositoryPath) { git ->
-        val fileToDelete = File(git.repository.workTree, filePath)
-
-        if (!fileToDelete.deleteRecursively()) {
-            raiseError(GenericError("Delete file recursively failed"))
+        for (filePath in filePaths) {
+            if (!File(git.repository.workTree, filePath).deleteRecursively()) {
+                raiseError(GenericError("Delete file recursively failed: $filePath"))
+            }
         }
     }
 }

@@ -24,6 +24,7 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
+import com.jetpackduba.gitnuro.compose.detachedCopy
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.time.Duration.Companion.milliseconds
@@ -80,8 +81,9 @@ class StatusViewModelExtender @AssistedInject constructor(
         ): StatusViewModelExtender
     }
 
-    private val stagedLazyListState = LazyListState()
-    private val unstagedLazyListState = LazyListState()
+    /** Staged to unstaged, replaced by [onUiDetached]. Kept out of [statusState]: see RepositoryOpenViewModel.verticalListState */
+    val listStates: StateFlow<Pair<LazyListState, LazyListState>>
+        field = MutableStateFlow(LazyListState() to LazyListState())
 
     val showSearchUnstaged: StateFlow<Boolean>
         field = MutableStateFlow(false)
@@ -212,15 +214,12 @@ class StatusViewModelExtender @AssistedInject constructor(
         previousCommitMessage,
         repositoryDataRepository.repositoryState.toUiDataState(),
         repositoryPath,
-        stagedLazyListState,
-        unstagedLazyListState
     )
-        .stateIn(
-            StatusState(
-                stagedLazyListState = stagedLazyListState,
-                unstagedLazyListState = unstagedLazyListState,
-            )
-        )
+        .stateIn(StatusState())
+
+    fun onUiDetached() {
+        listStates.update { (staged, unstaged) -> staged.detachedCopy() to unstaged.detachedCopy() }
+    }
 
     init {
         showSearchStaged.collectLatestInCoroutineScope {
@@ -286,6 +285,7 @@ class StatusViewModelExtender @AssistedInject constructor(
         }
 
         is StatusAction.Delete -> deleteFile(action.statusEntry)
+        is StatusAction.DeleteSelected -> deleteSelectedUnstaged()
         is StatusAction.DirectoryAction -> when (action.entryType) {
             EntryType.STAGED -> unstageByDirectory(action.path)
             EntryType.UNSTAGED -> stageByDirectory(action.path)
@@ -595,7 +595,14 @@ class StatusViewModelExtender @AssistedInject constructor(
     private fun skipRebase() = skipRebaseUseCase()
     private fun resetRepoState() = resetRepositoryStateUseCase()
 
-    private fun deleteFile(statusEntry: StatusEntry) = deleteFileUseCase(statusEntry.filePath)
+    private fun deleteFile(statusEntry: StatusEntry) = deleteFileUseCase(listOf(statusEntry.filePath))
+
+    private fun deleteSelectedUnstaged() = deleteFileUseCase(
+        selectedUnstagedDiffEntries.value
+            .map { it.statusEntry }
+            .filter { it.statusType != StatusType.REMOVED }
+            .map { it.filePath }
+    )
 
     fun amend(isAmend: Boolean) {
         this.isAmend.value = isAmend
@@ -630,6 +637,12 @@ class StatusViewModelExtender @AssistedInject constructor(
         if (doCommitResult is Either.Ok) {
             updateCommitMessage(TextFieldValue(""))
             isAmend.value = false
+            
+            val diffSelected = diffSelected.value
+
+            if (diffSelected is DiffSelected.UncommittedChanges && diffSelected.entryType == EntryType.STAGED) {
+                this@StatusViewModelExtender.onDiffSelected(DiffSelected.UncommittedChanges(EntryType.STAGED, emptySet()))
+            }
         } else {
             // If committing failed and the message was going to be persisted before the commit, restart the
             // persistence task

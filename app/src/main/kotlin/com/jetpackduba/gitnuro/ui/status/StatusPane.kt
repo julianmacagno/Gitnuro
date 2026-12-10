@@ -60,13 +60,13 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun StatusPane(
     statusState: StatusState,
+    listStates: Pair<LazyListState, LazyListState>,
     onAction: (StatusAction) -> Unit,
     onBlameFile: (String) -> Unit,
     onHistoryFile: (String) -> Unit,
 ) {
     val swapUncommittedChanges = statusState.swapUncommittedChanges
-    val stagedListState = statusState.stagedLazyListState
-    val unstagedListState = statusState.unstagedLazyListState
+    val (stagedListState, unstagedListState) = listStates
 
     val commitMessage = statusState.commitMessage
 
@@ -297,6 +297,7 @@ fun ColumnScope.ChangesList(
             selectedEntriesCount = selectedEntries.count(),
             entryType = entryType,
             onDiscard = { onAction(StatusAction.DiscardSelected(entryType)) },
+            onDelete = { onAction(StatusAction.DeleteSelected) },
             onStageSelected = { onAction(StatusAction.SelectedEntriesAction(EntryType.UNSTAGED)) },
             onUnstageSelected = { onAction(StatusAction.SelectedEntriesAction(EntryType.STAGED)) },
             onCopyFilesPath = { relative ->

@@ -1,9 +1,11 @@
 package com.jetpackduba.gitnuro.domain.repositories
 
+import com.jetpackduba.gitnuro.domain.models.AppLanguage
 import com.jetpackduba.gitnuro.domain.models.GlobalConfig
 import com.jetpackduba.gitnuro.domain.models.AvatarProviderType
 import com.jetpackduba.gitnuro.domain.models.DiffTextViewType
 import com.jetpackduba.gitnuro.domain.models.ProxyType
+import com.jetpackduba.gitnuro.domain.models.RequestDeleteBranch
 import com.jetpackduba.gitnuro.domain.models.ui.WindowPlacement
 import com.jetpackduba.gitnuro.domain.models.ui.LinesHeightType
 import com.jetpackduba.gitnuro.domain.models.ui.Theme
@@ -11,6 +13,7 @@ import kotlinx.coroutines.flow.Flow
 
 interface GlobalSettingsRepository {
     // UI
+    val appLanguage: Flow<AppLanguage?>
     val scaleUi: Flow<Float?>
     val theme: Flow<Theme?>
     val customTheme: Flow<String?>
@@ -19,12 +22,17 @@ interface GlobalSettingsRepository {
     val dateFormatCustomFormat: Flow<String?>
     val dateFormatIs24h: Flow<Boolean?>
     val dateFormatUseRelative: Flow<Boolean?>
+    val showAuthorInLog: Flow<Boolean?>
+    val showAuthorWithEmailInLog: Flow<Boolean?>
     val avatarProvider: Flow<AvatarProviderType?>
     val swapStatusPanes: Flow<Boolean?>
     val showChangesAsTree: Flow<Boolean?>
     val diffDisplayFullFile: Flow<Boolean?>
+    val diffContextLines: Flow<Int?>
     val diffTextViewType: Flow<DiffTextViewType?>
     val groupBranchesWithRemotes: Flow<Boolean?>
+    val requestDeleteBranch: Flow<RequestDeleteBranch?>
+    val showDiffWithLog: Flow<Boolean?>
 
     // Git
     val pullWithRebase: Flow<Boolean?>

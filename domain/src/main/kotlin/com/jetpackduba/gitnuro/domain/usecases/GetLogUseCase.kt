@@ -19,16 +19,16 @@ class GetLogUseCase @Inject constructor(
     private val getTagsGitAction: IGetTagsGitAction,
     private val getRemotesUseCase: GetRemotesUseCase,
     private val getStashListGitAction: IGetStashListGitAction,
-    private val getStatusGitAction: IGetStatusGitAction,
     private val getCurrentBranchAction: IGetCurrentBranchGitAction,
     private val graphLogGenerator: GraphLogGenerator,
     private val repositoryDataRepository: RepositoryDataRepository,
 ) {
     suspend operator fun invoke(repository: String, pagination: Pagination) = either<GraphCommits, AppError> {
-        val status = getStatusGitAction(repository).bind()
+        val hasUncommittedChanges = when (pagination) {
+            Pagination.None -> repositoryDataRepository.hasUncommittedChanges
+            is Pagination.Paginated -> pagination.data.hasUncommittedChanges
+        }
         val currentBranch = getCurrentBranchAction(repository).bind()
-
-        val hasUncommittedChanges = status.staged.isNotEmpty() || status.unstaged.isNotEmpty()
 
         val branches = getBranchesGitAction(repository).okOrNull().orEmpty()
         val tags = getTagsGitAction(repository).okOrNull().orEmpty()
@@ -49,6 +49,6 @@ class GetLogUseCase @Inject constructor(
             pagination = pagination,
         )
 
-        Either.Ok(r)
+        Either.Ok(r.copy(hasUncommittedChanges = hasUncommittedChanges))
     }
 }

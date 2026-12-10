@@ -3,6 +3,7 @@ package com.jetpackduba.gitnuro.data.repositories.configuration
 import com.jetpackduba.gitnuro.data.GlobalSettingsDataStore
 import com.jetpackduba.gitnuro.data.extensions.get
 import com.jetpackduba.gitnuro.data.extensions.setValue
+import com.jetpackduba.gitnuro.data.repositories.configuration.PreferencesKeys.appLanguagePreference
 import com.jetpackduba.gitnuro.data.repositories.configuration.PreferencesKeys.autoFetchAllPreference
 import com.jetpackduba.gitnuro.data.repositories.configuration.PreferencesKeys.autoStashOnMergePreference
 import com.jetpackduba.gitnuro.data.repositories.configuration.PreferencesKeys.avatarProviderPreference
@@ -13,6 +14,7 @@ import com.jetpackduba.gitnuro.data.repositories.configuration.PreferencesKeys.d
 import com.jetpackduba.gitnuro.data.repositories.configuration.PreferencesKeys.dateFormatIs24hPreference
 import com.jetpackduba.gitnuro.data.repositories.configuration.PreferencesKeys.dateFormatUseDefaultPreference
 import com.jetpackduba.gitnuro.data.repositories.configuration.PreferencesKeys.dateFormatUseRelativePreference
+import com.jetpackduba.gitnuro.data.repositories.configuration.PreferencesKeys.diffContextLinesPreference
 import com.jetpackduba.gitnuro.data.repositories.configuration.PreferencesKeys.diffDisplayFullFilePreference
 import com.jetpackduba.gitnuro.data.repositories.configuration.PreferencesKeys.diffTextViewTypePreference
 import com.jetpackduba.gitnuro.data.repositories.configuration.PreferencesKeys.fastForwardMergePreference
@@ -26,8 +28,12 @@ import com.jetpackduba.gitnuro.data.repositories.configuration.PreferencesKeys.p
 import com.jetpackduba.gitnuro.data.repositories.configuration.PreferencesKeys.proxyUseAuthPreference
 import com.jetpackduba.gitnuro.data.repositories.configuration.PreferencesKeys.pullWithRebasePreference
 import com.jetpackduba.gitnuro.data.repositories.configuration.PreferencesKeys.pushWithLeasePreference
+import com.jetpackduba.gitnuro.data.repositories.configuration.PreferencesKeys.requestDeleteBranchPreference
 import com.jetpackduba.gitnuro.data.repositories.configuration.PreferencesKeys.scaleUiPreference
+import com.jetpackduba.gitnuro.data.repositories.configuration.PreferencesKeys.showAuthorInLogPreference
+import com.jetpackduba.gitnuro.data.repositories.configuration.PreferencesKeys.showAuthorWithEmailInLogPreference
 import com.jetpackduba.gitnuro.data.repositories.configuration.PreferencesKeys.showChangesAsTreePreference
+import com.jetpackduba.gitnuro.data.repositories.configuration.PreferencesKeys.showDiffWithLogPreference
 import com.jetpackduba.gitnuro.data.repositories.configuration.PreferencesKeys.swapStatusPanesPreference
 import com.jetpackduba.gitnuro.data.repositories.configuration.PreferencesKeys.terminalPathPreference
 import com.jetpackduba.gitnuro.data.repositories.configuration.PreferencesKeys.themePreference
@@ -35,6 +41,7 @@ import com.jetpackduba.gitnuro.data.repositories.configuration.PreferencesKeys.u
 import com.jetpackduba.gitnuro.data.repositories.configuration.PreferencesKeys.verifySslPreference
 import com.jetpackduba.gitnuro.data.repositories.configuration.mappers.*
 import com.jetpackduba.gitnuro.domain.models.GlobalConfig
+import com.jetpackduba.gitnuro.domain.models.RequestDeleteBranch
 import com.jetpackduba.gitnuro.domain.repositories.GlobalSettingsRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -48,9 +55,12 @@ class DataStoreGlobalSettingsRepository @Inject constructor(
     private val avatarProviderMapper: AvatarProviderMapper,
     private val textDiffViewTypeMapper: TextDiffViewTypeMapper,
     private val proxyTypeMapper: ProxyTypeMapper,
+    private val appLanguageMapper: AppLanguageMapper,
+    private val requestDeleteBranchMapper: RequestDeleteBranchMapper,
 ) : GlobalSettingsRepository {
 
     // UI
+    override val appLanguage = dataStore[appLanguagePreference].map { appLanguageMapper.toDomain(it) }
     override val scaleUi = dataStore[scaleUiPreference]
 
     override val theme = dataStore[themePreference].map { themeMapper.toDomain(it) }
@@ -64,6 +74,9 @@ class DataStoreGlobalSettingsRepository @Inject constructor(
     override val dateFormatCustomFormat get() = dataStore[dateFormatCustomFormatPreference]
     override val dateFormatIs24h get() = dataStore[dateFormatIs24hPreference]
     override val dateFormatUseRelative get() = dataStore[dateFormatUseRelativePreference]
+    override val showAuthorInLog get() = dataStore[showAuthorInLogPreference]
+    override val showAuthorWithEmailInLog get() = dataStore[showAuthorWithEmailInLogPreference]
+    override val showDiffWithLog = dataStore[showDiffWithLogPreference]
 
     override val avatarProvider
         get() = dataStore[avatarProviderPreference].map {
@@ -73,6 +86,7 @@ class DataStoreGlobalSettingsRepository @Inject constructor(
         }
     override val swapStatusPanes get() = dataStore[swapStatusPanesPreference]
     override val showChangesAsTree get() = dataStore[showChangesAsTreePreference]
+    override val diffContextLines get() = dataStore[diffContextLinesPreference]
     override val diffDisplayFullFile get() = dataStore[diffDisplayFullFilePreference]
     override val diffTextViewType
         get() = dataStore[diffTextViewTypePreference].map {
@@ -88,6 +102,7 @@ class DataStoreGlobalSettingsRepository @Inject constructor(
     override val fastForwardMerge get() = dataStore[fastForwardMergePreference]
     override val autoStashOnMerge get() = dataStore[autoStashOnMergePreference]
     override val cloneDefaultDirectory get() = dataStore[cloneDefaultDirectoryPreference]
+    override val requestDeleteBranch: Flow<RequestDeleteBranch?> = dataStore[requestDeleteBranchPreference].map { it?.let { requestDeleteBranchMapper.toDomainOrNull(it) } }
 
 
     // Network
@@ -115,6 +130,8 @@ class DataStoreGlobalSettingsRepository @Inject constructor(
                 is GlobalConfig.DateFormatIs24h -> setValue(dateFormatIs24hPreference, globalConfig.value)
                 is GlobalConfig.DateFormatUseDefault -> setValue(dateFormatUseDefaultPreference, globalConfig.value)
                 is GlobalConfig.DateFormatUseRelative -> setValue(dateFormatUseRelativePreference, globalConfig.value)
+                is GlobalConfig.ShowAuthorInLog -> setValue(showAuthorInLogPreference, globalConfig.value)
+                is GlobalConfig.ShowAuthorInLogWithEmail -> setValue(showAuthorWithEmailInLogPreference, globalConfig.value)
                 is GlobalConfig.FastForwardMerge -> setValue(fastForwardMergePreference, globalConfig.value)
                 is GlobalConfig.LinesHeight -> setValue(
                     linesHeightPreference,
@@ -141,9 +158,11 @@ class DataStoreGlobalSettingsRepository @Inject constructor(
                     avatarProviderMapper.toData(globalConfig.value)
                 )
 
+                is GlobalConfig.Language -> setValue(appLanguagePreference, appLanguageMapper.toData(globalConfig.value))
                 is GlobalConfig.Theme -> setValue(themePreference, themeMapper.toData(globalConfig.value))
                 is GlobalConfig.CustomTheme -> setValue(customThemePreference, globalConfig.value)
                 is GlobalConfig.SwapStatusPanes -> setValue(swapStatusPanesPreference, globalConfig.value)
+                is GlobalConfig.DiffContextLines -> setValue(diffContextLinesPreference, globalConfig.value)
                 is GlobalConfig.DiffDisplayFullFile -> setValue(diffDisplayFullFilePreference, globalConfig.value)
                 is GlobalConfig.DiffTextViewType -> setValue(
                     diffTextViewTypePreference,
@@ -153,6 +172,11 @@ class DataStoreGlobalSettingsRepository @Inject constructor(
                 is GlobalConfig.ShowChangesAsTree -> setValue(showChangesAsTreePreference, globalConfig.value)
                 is GlobalConfig.TerminalPath -> setValue(terminalPathPreference, globalConfig.value)
                 is GlobalConfig.GroupBranches -> setValue(groupBranchesWithRemotesPreference, globalConfig.value)
+                is GlobalConfig.ShowDiffWithLog -> setValue(showDiffWithLogPreference, globalConfig.value)
+                is GlobalConfig.RequestDeleteBranch -> setValue(
+                    requestDeleteBranchPreference,
+                    requestDeleteBranchMapper.toData(globalConfig.value)
+                )
             }
         }
     }

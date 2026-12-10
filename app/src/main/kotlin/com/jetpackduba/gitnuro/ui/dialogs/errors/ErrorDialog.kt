@@ -181,6 +181,7 @@ fun TaskType.errorTitle(): String {
         TaskType.CherryPickCommit -> "Commit cherry-pick failed"
         TaskType.CheckoutCommit -> "Checkout commit failed"
         TaskType.ResetToCommit -> "Reset to commit failed"
+        TaskType.Undo -> "Undo failed"
         TaskType.CheckoutBranch -> "Branch checkout failed"
         TaskType.CheckoutRemoteBranch -> "Remote branch checkout failed"
         TaskType.CreateBranch -> "Could not create the new branch"
@@ -235,5 +236,6 @@ fun TaskType.errorTitle(): String {
         TaskType.RefreshTags -> "Refresh tags failed"
         TaskType.GetWorktree -> "Get worktree failed"
         TaskType.UpdateRemote -> "Update remote failed"
+        TaskType.CheckingBranchMerged -> "Checking branch merged failed"
     }
 }
