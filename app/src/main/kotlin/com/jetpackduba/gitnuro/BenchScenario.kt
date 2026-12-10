@@ -125,6 +125,11 @@ object BenchScenario {
             delay(1000) // and painted
             sample("start")
 
+            options["saves"]?.toIntOrNull()?.let { count ->
+                measureSaves(appViewModel, groups.first().first(), count)
+                return
+            }
+
             quick?.let { rounds ->
                 repeat(rounds) {
                     for (group in groups) {
@@ -196,6 +201,42 @@ object BenchScenario {
         }
         useCurrent(appViewModel, commitsPerRepo)
         sample("$group-${File(repo).name}")
+    }
+
+    /**
+     * How long a saved file takes to show in the changes: edits a tracked file in a subfolder and one at the root [count]
+     * times each, and waits for the status summary to count it as modified, then for the restored file to leave it.
+     */
+    private suspend fun measureSaves(appViewModel: AppViewModel, repo: String, count: Int) {
+        appViewModel.addNewTabFromPath(repo, selectTab = true)
+        val vm = currentViewModel(appViewModel) ?: return
+        delay(3000) // the watcher registers the folders after the first status
+        val tracked = ProcessBuilder("git", "-C", repo, "ls-files").start().inputStream.bufferedReader().readLines()
+        val files = listOfNotNull(
+            tracked.firstOrNull { it.count { c -> c == '/' } >= 2 }?.let { "save-deep" to it },
+            tracked.firstOrNull { '/' !in it }?.let { "save-root" to it },
+        )
+        fun modified() = vm.logState.value.statusSummary.modifiedCount
+
+        for ((kind, path) in files) {
+            val file = File(repo, path)
+            val original = file.readBytes()
+            repeat(count) {
+                val before = modified()
+                val start = System.nanoTime()
+                file.appendText("\n// bench\n")
+                if (withTimeoutOrNull(15_000) { while (modified() == before) delay(2) } == null) rows.append("TIMEOUT\t$kind\n")
+                else latency(kind, start)
+                delay(2000)
+                val restore = System.nanoTime()
+                file.writeBytes(original)
+                if (withTimeoutOrNull(15_000) { while (modified() != before) delay(2) } == null) rows.append("TIMEOUT\t$kind-restore\n")
+                else latency("$kind-restore", restore)
+                delay(2000)
+            }
+            file.writeBytes(original)
+        }
+        reportLatencies("saves")
     }
 
     /** Tabs with a repository: the app always keeps an empty one (sometimes with an unused RepositoryOpen view model). */

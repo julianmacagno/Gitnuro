@@ -1,170 +1,175 @@
-# Performance log
+# Registro de rendimiento
 
-What was changed to make GitIA faster or lighter, and how much it changed, measured with `--bench` (see
+Qué se cambió para que GitIA sea más rápido o más liviano, y cuánto cambió, medido con `--bench` (ver
 [DEVELOPMENT.md](DEVELOPMENT.md#memory)).
 
-## How it is measured
+## Cómo se mide
 
-Linux, the launcher's JVM flags (`Installer.jvmFlags`), 3 groups of 3 real repositories (300 to 3,000 commits, 170 to
-3,700 files). Each change is compared against the build just before it, alternating the two builds to spread the noise:
+Linux, con los flags de JVM del launcher (`Installer.jvmFlags`), 3 grupos de 3 repositorios reales (de 300 a 3.000
+commits, de 170 a 3.700 archivos). Cada cambio se compara contra el build inmediatamente anterior, alternando los dos
+builds para repartir el ruido:
 
-- **quick**: `--bench-quick=5`, 45 repository opens per run, 2 runs per build. The number is the median open time
-  (from opening the tab to the first commits of the log on screen).
-- **full**: `--bench --bench-limit=3`, 2 runs per build: open, commit and diff latency (median of the group medians),
-  scroll FPS, peak and final RSS, CPU seconds.
+- **rápido**: `--bench-quick=5`, 45 aperturas de repositorio por corrida, 2 corridas por build. El número es la mediana
+  del tiempo de apertura (desde que se abre la pestaña hasta que se ven los primeros commits del log).
+- **completo**: `--bench --bench-limit=3`, 2 corridas por build: latencia de apertura, commit y diff (mediana de las
+  medianas de cada grupo), FPS del scroll, RSS pico y final, segundos de CPU.
 
-Single runs vary a lot (the same build gave 262 and 325 ms for one group), so only differences that hold across runs are
-reported.
+Una corrida sola varía mucho (el mismo build dio 262 y 325 ms para un grupo), así que solo se informan las diferencias
+que se mantienen entre corridas.
 
-## 1. The log no longer waits for `git status`
+## 1. El log ya no espera a `git status`
 
-**Problem.** Building the log read the working tree status first, only to know whether there are uncommitted changes
-(then the current branch takes the first lane, under the "Uncommitted changes" row). The status walks every file of the
-working tree: up to 200 ms in a 3,700-file repository, while the graph of 2,000 commits takes under 30 ms. The changes
-panel was reading the same status at the same time, so every refresh read it twice.
+**Problema.** Para armar el log primero se leía el status del working tree, solo para saber si hay cambios sin
+commitear (en ese caso la branch actual ocupa el primer carril, debajo de la fila "Cambios sin commitear"). El status
+recorre todos los archivos del working tree: hasta 200 ms en un repositorio de 3.700 archivos, mientras que el grafo de
+2.000 commits tarda menos de 30 ms. El panel de cambios leía el mismo status al mismo tiempo, así que cada refresco lo
+leía dos veces.
 
-**Change.** The log uses the last status read (`RepositoryDataRepository.hasUncommittedChanges`) and remembers which one
-it used (`GraphCommits.hasUncommittedChanges`). When a newer status changes the answer, `RefreshDataUseCase` rebuilds the
-log. Reading the branches, tags, remotes and stashes in parallel was tried too and gave nothing measurable (they take
-0 to 27 ms together), so it was dropped.
+**Cambio.** El log usa el último status leído (`RepositoryDataRepository.hasUncommittedChanges`) y recuerda cuál usó (`GraphCommits.hasUncommittedChanges`). Cuando un status más nuevo cambia la respuesta, `RefreshDataUseCase` vuelve a
+armar el log. También se probó leer en paralelo las branches, tags, remotes y stashes, y no dio nada medible (entre
+todos tardan de 0 a 27 ms), así que se descartó.
 
-| | before | after |
-| --- | ---: | ---: |
-| open, quick (median of 2 × 45) | 182 ms | **143 ms** |
-| open, full (median of 6 group medians) | 160 ms | **109 ms** |
-| commit / diff | 2 / 3 ms | 2 / 4 ms |
-| FPS, peak RSS, CPU | 23.7, 812 MB, 72 s | 24.0, 810 MB, 73 s |
+|                                                     |              antes |            después |
+|-----------------------------------------------------|-------------------:|-------------------:|
+| apertura, rápido (mediana de 2 × 45)                |             182 ms |         **143 ms** |
+| apertura, completo (mediana de 6 medianas de grupo) |             160 ms |         **109 ms** |
+| commit / diff                                       |           2 / 3 ms |           2 / 4 ms |
+| FPS, RSS pico, CPU                                  | 23,7, 812 MB, 72 s | 24,0, 810 MB, 73 s |
 
-## 2. One update check for the whole app
+## 2. Un solo chequeo de actualizaciones para toda la app
 
-**Problem.** `UpdatesRepository.hasUpdatesFlow` was a cold flow, and two view models of every tab turned it into a
-`StateFlow`, so each tab ran its own loop: one HTTPS request (TLS handshake included, which showed up in the JFR CPU
-profile) per tab and view model every 5 minutes, plus one each time a tab opened. 20 open tabs meant ~40 requests every
-5 minutes. A failed request (offline) also threw inside the tab's view model.
+**Problema.** `UpdatesRepository.hasUpdatesFlow` era un flow frío, y dos view models de cada pestaña lo convertían en
+un `StateFlow`, así que cada pestaña corría su propio loop: un pedido HTTPS (con handshake TLS incluido, que aparecía en
+el perfil de CPU de JFR) por pestaña y view model cada 5 minutos, más uno cada vez que se abría una pestaña. Con 20
+pestañas abiertas eran ~40 pedidos cada 5 minutos. Además, un pedido fallido (sin conexión) tiraba una excepción dentro
+del view model de la pestaña.
 
-**Change.** The flow is shared once for the whole app (`stateIn(..., SharingStarted.Lazily, null)`) and a network error
-is logged instead of thrown.
+**Cambio.** El flow se comparte una sola vez para toda la app (`stateIn(..., SharingStarted.Lazily, null)`) y un error
+de red se registra en el log en vez de tirarse.
 
-| | before | after |
-| --- | ---: | ---: |
-| update checks, quick run (45 opens) | 91 | **1** |
-| update checks, full run (9 repositories) | 19 | **1** |
-| open, quick (median of 2 × 45) | 144 ms | 139 ms |
-| CPU, quick run | 30.4 s | 29.4 s |
+|                                                              |  antes | después |
+|--------------------------------------------------------------|-------:|--------:|
+| chequeos de actualización, corrida rápida (45 aperturas)     |     91 |   **1** |
+| chequeos de actualización, corrida completa (9 repositorios) |     19 |   **1** |
+| apertura, rápido (mediana de 2 × 45)                         | 144 ms |  139 ms |
+| CPU, corrida rápida                                          | 30,4 s |  29,4 s |
 
-## 3. The file watcher reuses the tab's status
+## 3. El watcher de archivos reusa el status de la pestaña
 
-**Problem.** When a tab opens, `ObserveRepositoryToRefreshUseCase` read a full `git status` of its own, only to know which
-folders are ignored and must not be watched. That is a third scan of the whole working tree on every open, next to the
-changes panel's.
+**Problema.** Al abrir una pestaña, `ObserveRepositoryToRefreshUseCase` leía su propio `git status` completo, solo para
+saber qué carpetas están ignoradas y no hay que vigilar. Era un tercer recorrido de todo el working tree en cada
+apertura, además del del panel de cambios.
 
-**Change.** It waits for the status the tab reads when it opens (`RepositoryDataRepository.status`), which already has
-the ignored files. New folders found later are still checked with a status limited to them.
+**Cambio.** Espera el status que la pestaña lee al abrirse (`RepositoryDataRepository.status`), que ya trae los
+archivos ignorados. Las carpetas nuevas que aparecen después se siguen chequeando con un status limitado a ellas.
 
-The open time does not change (that scan ran on another thread), the CPU does:
+El tiempo de apertura no cambia (ese recorrido corría en otro hilo), el CPU sí:
 
-| | before | after |
-| --- | ---: | ---: |
-| CPU, quick run (45 opens) | 28.7 s | **27.6 s** |
-| CPU, full run | 69.1 s | 68.5 s |
-| open, quick (median of 2 × 45) | 144 ms | 142 ms |
+|                                      |  antes |    después |
+|--------------------------------------|-------:|-----------:|
+| CPU, corrida rápida (45 aperturas)   | 28,7 s | **27,6 s** |
+| CPU, corrida completa                | 69,1 s |     68,5 s |
+| apertura, rápido (mediana de 2 × 45) | 144 ms |     142 ms |
 
-## 4. Saving a file no longer rebuilds the log
+## 4. Guardar un archivo ya no vuelve a armar el log
 
-**Problem.** Any change in the working tree (saving a file in the editor) refreshed the status, the repository state and
-the whole log: branches, tags, remotes, stashes and the graph of 2,000 commits, though no commit or ref changed. The log
-only depended on it to know whether there are uncommitted changes.
+**Problema.** Cualquier cambio en el working tree (guardar un archivo en el editor) refrescaba el status, el estado del
+repositorio y todo el log: branches, tags, remotes, stashes y el grafo de 2.000 commits, aunque no hubiera cambiado
+ningún commit ni ref. El log solo dependía de eso para saber si hay cambios sin commitear.
 
-**Change.** Working tree changes refresh the status and the repository state; since change 1, the log is rebuilt only
-when the new status changes whether there are uncommitted changes. Changes inside `.git` (commits, refs, the index) still
-refresh everything.
+**Cambio.** Los cambios en el working tree refrescan el status y el estado del repositorio; desde el cambio 1, el log se
+vuelve a armar solo cuando el status nuevo cambia si hay cambios sin commitear o no. Los cambios dentro de `.git`
+(commits, refs, el index) siguen refrescando todo.
 
-Measured by editing a tracked file of a 3,700-file repository 30 times, every 1.6 s, with the tab open (process CPU
-during the edits, 2 runs each):
+Medido editando 30 veces un archivo trackeado de un repositorio de 3.700 archivos, cada 1,6 s, con la pestaña abierta (CPU del proceso durante las ediciones, 2 corridas cada uno):
 
-| | before | after |
-| --- | ---: | ---: |
-| CPU for 30 edits | 5.51 / 5.59 s | **4.56 / 4.59 s** |
-| CPU per edit | ~185 ms | **~153 ms** |
+|                     |         antes |           después |
+|---------------------|--------------:|------------------:|
+| CPU en 30 ediciones | 5,51 / 5,59 s | **4,56 / 4,59 s** |
+| CPU por edición     |       ~185 ms |       **~153 ms** |
 
-## 5. A commit's diff is not reloaded when the working tree changes
+## 5. El diff de un commit no se recarga cuando cambia el working tree
 
-**Problem.** The open diff was reloaded on every status refresh (`RepositoryOpenViewModel.diffRefreshTrigger`), whatever
-it showed. A commit's diff never changes, but it was formatted again (submodules read included) into new objects, the
-diff pane recomposed and, with the software renderer, the whole window was repainted: in an async-profiler CPU profile of
-the edits below, 55 % of the CPU was Skia filling the window (`rect_memset32`, `blit_row_color32`), against 29 % for the
-status itself.
+**Problema.** El diff abierto se recargaba en cada refresco del status (`RepositoryOpenViewModel.diffRefreshTrigger`),
+mostrara lo que mostrara. El diff de un commit nunca cambia, pero se volvía a formatear (incluida la lectura de los
+submódulos) en objetos nuevos, el panel del diff se recomponía y, con el renderer por software, se repintaba toda la
+ventana: en un perfil de CPU de async-profiler de las ediciones de abajo, el 55 % del CPU era Skia rellenando la
+ventana (`rect_memset32`, `blit_row_color32`), contra un 29 % del status en sí.
 
-**Change.** The status refresh only reloads the diff of uncommitted changes.
+**Cambio.** El refresco del status solo recarga el diff de los cambios sin commitear.
 
-Same scenario as change 4 (30 edits of a tracked file, with a commit's diff open, as the benchmark leaves it):
+Mismo escenario que el cambio 4 (30 ediciones de un archivo trackeado, con el diff de un commit abierto, como lo deja el
+benchmark):
 
-| | before | after |
-| --- | ---: | ---: |
-| CPU for 30 edits | 4.55 / 4.56 s | **1.60 / 1.61 s** |
-| CPU per edit | ~152 ms | **~53 ms** |
+|                     |         antes |           después |
+|---------------------|--------------:|------------------:|
+| CPU en 30 ediciones | 4,55 / 4,56 s | **1,60 / 1,61 s** |
+| CPU por edición     |       ~152 ms |        **~53 ms** |
 
-## 6. Fewer full-window backgrounds painted on every frame
+## 6. Menos fondos de ventana completa pintados en cada frame
 
-**Problem.** On Linux the window is drawn by Skia's software renderer, which repaints the whole window on every frame,
-so every background is a memory fill of its whole area (the benchmark window is 5504 × 2166, 12 million pixels). An
-async-profiler CPU profile of the benchmark showed 58 % of the UI thread in drawing the frame, three quarters of it in
-`rect_memset32`, filling rectangles. The log area was filled five times with the same color: the window's clear, the
-app's root `Box`, the `AppTabs` column, the log's column, and every commit row (whose background also hid the graph
-lines that overflow their column).
+**Problema.** En Linux la ventana la dibuja el renderer por software de Skia, que repinta toda la ventana en cada
+frame, así que cada fondo es un relleno de memoria de toda su superficie (la ventana del benchmark mide 5504 × 2166, 12
+millones de píxeles). Un perfil de CPU del benchmark con async-profiler mostró el 58 % del hilo de UI dibujando el
+frame, y tres cuartos de eso en `rect_memset32`, rellenando rectángulos. La zona del log se rellenaba cinco veces con el
+mismo color: el clear de la ventana, el `Box` raíz de la app, la columna de `AppTabs`, la columna del log y cada fila de
+commit (cuyo fondo además tapaba las líneas del grafo que se salen de su columna).
 
-**Change.** The root `Box` and the `AppTabs` column no longer paint a background (the tab bar paints its own, 48 px
-high), and the commit rows don't either: the graph is clipped to its column instead. Checked with `--bench-shots`: the
-screenshots of both builds are identical except for the antialiasing of the graph's clipped edge (a clip instead of an
-opaque rectangle painted over it) and the hover of the real mouse pointer.
+**Cambio.** El `Box` raíz y la columna de `AppTabs` ya no pintan fondo (la barra de pestañas pinta el suyo, de 48 px de
+alto), y las filas de commit tampoco: en cambio, el grafo se recorta a su columna. Verificado con `--bench-shots`: las
+capturas de los dos builds son idénticas, salvo el antialiasing del borde recortado del grafo (un recorte en vez de un
+rectángulo opaco pintado encima) y el hover del puntero real del mouse.
 
-| | before | after |
-| --- | ---: | ---: |
-| scroll FPS (mean of 18 tabs, 2 full runs) | 24.1 | **29.6** |
-| CPU, full run | 68.8 s | 64.8 s |
-| open / commit / diff | 156 / 2 / 3 ms | 127 / 2 / 2 ms |
+|                                                                |          antes |        después |
+|----------------------------------------------------------------|---------------:|---------------:|
+| FPS del scroll (promedio de 18 pestañas, 2 corridas completas) |           24,1 |       **29,6** |
+| CPU, corrida completa                                          |         68,8 s |         64,8 s |
+| apertura / commit / diff                                       | 156 / 2 / 3 ms | 127 / 2 / 2 ms |
 
-## 7. A rewritten index refreshes only the status
+## 7. Un index reescrito solo refresca el status
 
-**Problem.** Any change inside `.git` refreshed everything: branches, tags, remotes, stashes, submodules and the log.
-The most frequent one doesn't touch commits or refs: other tools rewrite `.git/index` all the time (a `git status` in a
-terminal refreshes the files' stat data, IDEs do it to keep their own view current).
+**Problema.** Cualquier cambio dentro de `.git` refrescaba todo: branches, tags, remotes, stashes, submódulos y el log.
+El más frecuente no toca commits ni refs: otras herramientas reescriben `.git/index` todo el tiempo (un `git status` en
+una terminal actualiza los datos de stat de los archivos, y los IDE lo hacen para mantener su propia vista al día).
 
-**Change.** When the only changes in `.git` are `index` or `index.lock`, the watcher refreshes the status and the
-repository state, like for working tree changes. Anything else in `.git` (refs, `HEAD`, `MERGE_HEAD`...) still refreshes
-everything.
+**Cambio.** Cuando los únicos cambios en `.git` son `index` o `index.lock`, el watcher refresca el status y el estado
+del repositorio, igual que con los cambios en el working tree. Cualquier otra cosa en `.git` (refs, `HEAD`,
+`MERGE_HEAD`...) sigue refrescando todo.
 
-Measured by touching a tracked file and running `git status` in a terminal 30 times, every 1.6 s, with the tab open:
+Medido tocando un archivo trackeado y corriendo `git status` en una terminal 30 veces, cada 1,6 s, con la pestaña
+abierta:
 
-| | before | after |
-| --- | ---: | ---: |
-| CPU for 30 `git status` | 2.61 / 2.60 s | **1.54 / 1.53 s** |
-| CPU per `git status` | ~87 ms | **~51 ms** |
+|                        |         antes |           después |
+|------------------------|--------------:|------------------:|
+| CPU en 30 `git status` | 2,61 / 2,60 s | **1,54 / 1,53 s** |
+| CPU por `git status`   |        ~87 ms |        **~51 ms** |
 
-## 8. The tab no longer paints a background that AppTab covers
+## 8. La pestaña ya no pinta un fondo que AppTab tapa
 
-**Problem.** Re-profiling after section 6: each open tab's `TabContent` filled the whole tab with the background color,
-and `AppTab`, inside it, filled the same area again with the surface color, so the first fill never showed.
+**Problema.** Al volver a perfilar después de la sección 6: el `TabContent` de cada pestaña abierta rellenaba toda la
+pestaña con el color de fondo, y `AppTab`, adentro, volvía a rellenar la misma superficie con el color surface, así que
+el primer relleno nunca se veía.
 
-**Change.** `TabContent` doesn't paint a background. Checked with `--bench-shots`: the window is identical, except for
-the tab bar, which caught a different number of tabs already open when the screenshot was taken.
+**Cambio.** `TabContent` no pinta fondo. Verificado con `--bench-shots`: la ventana es idéntica, salvo la barra de
+pestañas, que agarró una cantidad distinta de pestañas ya abiertas al momento de la captura.
 
-What's left can't be removed from the app: skiko clears the whole window twice per frame (once in the picture it
-records, with the AWT component's background, which `ComposeWindow.background` doesn't reach, and once in the
-surface). Setting the color of the first clear to surface would make `AppTab`'s fill unnecessary too, but needs
-finding skiko's `SkiaLayer` in the AWT tree, so it was left out.
+Lo que queda no se puede sacar desde la app: skiko limpia toda la ventana dos veces por frame (una en la picture que
+graba, con el fondo del componente AWT, al que `ComposeWindow.background` no llega, y otra en la surface). Poner el
+color del primer clear en surface haría innecesario también el relleno de `AppTab`, pero requiere buscar el `SkiaLayer`
+de skiko dentro del árbol AWT, así que se dejó afuera.
 
-| | before | after |
-| --- | ---: | ---: |
-| scroll FPS (mean of 27 tabs, 3 full runs) | 29.5 | **31.9** |
-| CPU, full run | 65.7 s | 63.6 s |
-| open / commit / diff | 106 / 2 / 2 ms | 93 / 2 / 2 ms |
+|                                                                |          antes |       después |
+|----------------------------------------------------------------|---------------:|--------------:|
+| FPS del scroll (promedio de 27 pestañas, 3 corridas completas) |           29,5 |      **31,9** |
+| CPU, corrida completa                                          |         65,7 s |        63,6 s |
+| apertura / commit / diff                                       | 106 / 2 / 2 ms | 93 / 2 / 2 ms |
 
-## Discarded
+## Descartado
 
-- **Incremental status** (reading only the changed paths and merging them into the previous status, like Fork does):
-  after section 5 the status is 0.1 % of the CPU of a full benchmark run, and merging would have to handle events
-  dropped while an operation runs, renames split across events, `.gitignore` edits, submodules and concurrent refreshes.
-- **Reading the log in parallel**: the reads take 0–27 ms; no measurable difference.
-- **detekt** (Kotlin static analysis, as the PMD alternative), with its performance rules: 3 `SpreadOperator` on
-  cold paths and 1 `ExplicitGarbageCollectionCall` in the benchmark; nothing worth changing.
+- **Status incremental** (leer solo las rutas que cambiaron y mezclarlas con el status anterior, como hace Fork):
+  después de la sección 5 el status es el 0,1 % del CPU de una corrida completa del benchmark, y la mezcla tendría que
+  contemplar eventos perdidos mientras corre una operación, renames partidos en varios eventos, ediciones de
+  `.gitignore`, submódulos y refrescos simultáneos.
+- **Leer el log en paralelo**: las lecturas tardan 0–27 ms; ninguna diferencia medible.
+- **detekt** (análisis estático de Kotlin, como alternativa a PMD), con sus reglas de rendimiento: 3 `SpreadOperator`
+  en caminos que se ejecutan poco y 1 `ExplicitGarbageCollectionCall` en el benchmark; nada que valga la pena cambiar.
