@@ -46,11 +46,12 @@ for the current user (like `java -jar <jar> --install`).
 ## Memory
 
 The launchers written by `--install` (and `./gradlew run`) start the JVM with memory-saving flags, listed in
-`Installer.jvmFlags`: serial GC with a shrinking heap, C1 only, and on Linux Skia's software renderer and a periodic `malloc_trim`. Without them an
+`Installer.jvmFlags`: serial GC with a shrinking heap, C1 only, and on Linux a periodic `malloc_trim`. Without them an
 idle window takes ~330 MB and 20 open repositories ~1.1 GB. Set `GITIA_JAVA_OPTS` to override any of them, e.g.
 `GITIA_JAVA_OPTS="-XX:TieredStopAtLevel=4"` brings C2 back if big diffs feel slow. The Linux and macOS launchers append it;
 a Windows shortcut can't read variables, so there the app restarts itself once with it (`Installer.relaunchWithJavaOpts`). The flags are plain HotSpot options valid on every OS; only `MALLOC_ARENA_MAX` and `TrimNativeHeapInterval` (glibc)
-and Skia's software renderer are Linux-only, since macOS and Windows render through Metal/Direct3D.
+are Linux-only. Skia draws with OpenGL on Linux: its software renderer (`-Dskiko.renderApi=SOFTWARE_FAST`) saves no memory
+and halves the scroll frame rate.
 
 To measure, `java [jvm flags] -jar GitIA.jar --bench` drives the real UI with `BenchScenario` over the groups and
 repositories saved in your GitIA settings (`--bench=/a,/b;/c,/d` lists others: `;` separates groups, `,` repositories):

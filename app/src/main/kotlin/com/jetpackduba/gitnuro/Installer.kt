@@ -27,15 +27,14 @@ object Installer {
     /**
      * Memory-saving JVM flags for the launchers (measured with BenchScenario, see DEVELOPMENT.md):
      * a small serial GC instead of G1 (its structures are sized for the max heap), a heap that shrinks, C1 only (C2's
-     * compiler arenas cost ~50 MB) and, on Linux, Skia's software renderer (avoids loading Mesa/LLVM, ~55 MB) and a
-     * periodic glibc malloc_trim (freed native memory, mostly Skia's, is otherwise never returned to the OS, ~30 MB).
+     * compiler arenas cost ~50 MB) and, on Linux, a periodic glibc malloc_trim (freed native memory, mostly Skia's, is
+     * otherwise never returned to the OS, ~30 MB).
      * ponytail: C1 only is slower in hot loops (big diffs), use GITIA_JAVA_OPTS="-XX:TieredStopAtLevel=4" to undo it.
      */
     private val isLinux = !isWindows && !isMac
     private val jvmFlags = listOfNotNull(
         "-XX:+UseSerialGC", "-Xms16m", "-Xmx2g", "-XX:MinHeapFreeRatio=10", "-XX:MaxHeapFreeRatio=25",
         "-XX:TieredStopAtLevel=1", "-XX:ReservedCodeCacheSize=48m",
-        "-Dskiko.renderApi=SOFTWARE_FAST".takeIf { isLinux },
         "-XX:TrimNativeHeapInterval=30000".takeIf { isLinux },
     ).joinToString(" ")
 

@@ -164,6 +164,27 @@ de skiko dentro del árbol AWT, así que se dejó afuera.
 | CPU, corrida completa                                          |         65,7 s |        63,6 s |
 | apertura / commit / diff                                       | 106 / 2 / 2 ms | 93 / 2 / 2 ms |
 
+## 9. Linux dibuja con la GPU
+
+**Problema.** El instalador arrancaba la app en Linux con el renderer por software de Skia
+(`-Dskiko.renderApi=SOFTWARE_FAST`), para no cargar Mesa y LLVM. Con eso la CPU pinta cada frame píxel por píxel, y con
+el escalado fraccional de GNOME sobre Xwayland una ventana maximizada son 12 millones de píxeles: el scroll no pasaba de
+26–45 FPS.
+
+**Cambio.** El launcher ya no fuerza el renderer, así que Skia usa OpenGL. La memoria final es la misma: crecen las
+librerías compartidas de Mesa (+65 MB de RSS de archivo) y baja la memoria propia (−60 MB), y el pico baja porque ya no
+hay buffers de software del tamaño de la ventana. El scroll queda fijo en ~63 FPS en todas las pestañas, con 16 ms
+parejos por frame, aunque el monitor del benchmark va a 100 Hz: algo (probablemente el vsync de skiko sobre Xwayland)
+limita los frames, no la CPU.
+
+|                                                     | software (3 corridas) | OpenGL (1 corrida) |
+|-----------------------------------------------------|----------------------:|-------------------:|
+| FPS del scroll (promedio de las pestañas)           |                  31,4 |           **63,2** |
+| frame p95                                           |              23–66 ms |          **16 ms** |
+| CPU, corrida completa                               |                62,7 s |         **34,0 s** |
+| apertura de un repositorio (mediana)                |                112 ms |          **50 ms** |
+| RSS pico / final                                    |     818–834 / ~470 MB |   **705** / 472 MB |
+
 ## Descartado
 
 - **Status incremental** (leer solo las rutas que cambiaron y mezclarlas con el status anterior, como hace Fork):

@@ -436,6 +436,7 @@
         <item>Actualización más rápida de los datos del repositorio.</item>
         <item>Nuevo diseño del menú para abrir repositorios.</item>
         <item>Un 30% más rápido y un 70% más liviano.</item>
+        <item>El scroll es el doble de fluido en Linux.</item>
     </string-array>
     <string-array name="whats_new_fixed">
         <item>El diff ahora se cierra después de hacer commit del archivo.</item>
