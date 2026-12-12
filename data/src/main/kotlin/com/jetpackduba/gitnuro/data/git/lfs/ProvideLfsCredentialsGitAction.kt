@@ -1,46 +1,52 @@
 package com.jetpackduba.gitnuro.data.git.lfs
 
+import com.jetpackduba.gitnuro.data.git.credentials.Credential
+import com.jetpackduba.gitnuro.data.git.credentials.GitCredentials
 import com.jetpackduba.gitnuro.domain.credentials.CredentialsStateManager
 import com.jetpackduba.gitnuro.domain.errors.Either
 import com.jetpackduba.gitnuro.domain.errors.LfsError
 import com.jetpackduba.gitnuro.domain.interfaces.IProvideLfsCredentialsGitAction
-import com.jetpackduba.gitnuro.domain.repositories.CredentialsRepository
 import io.ktor.http.*
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 class ProvideLfsCredentialsGitAction @Inject constructor(
-    private val credentialsCacheRepository: CredentialsRepository,
+    private val gitCredentials: GitCredentials,
     private val credentialsStateManager: CredentialsStateManager,
 ) : IProvideLfsCredentialsGitAction {
     override suspend operator fun <T> invoke(
         url: String,
         callback: suspend (username: String?, password: String?) -> Either<T, LfsError>,
-    ): Either<T, LfsError> {
-        var res: Either<T, LfsError>
+    ): Either<T, LfsError> = withContext(Dispatchers.IO) {
+        val anonymous = callback(null, null)
 
-
-        res = callback(null, null)
-
-        if (!res.isUnauthorizedError()) {
-            return res
+        if (!anonymous.isUnauthorizedError()) {
+            return@withContext anonymous
         }
 
-        val credentialsCached = credentialsCacheRepository.getCachedHttpCredentials(url, isLfs = true)
-
-        if (credentialsCached != null) {
-            res = callback(credentialsCached.user, credentialsCached.password)
+        for (credential in gitCredentials.saved(url)) {
+            val res = callback(credential.username, credential.password)
 
             if (!res.isUnauthorizedError()) {
-                return res
+                if (res is Either.Ok) gitCredentials.approve(credential)
+                return@withContext res
             }
+
+            gitCredentials.reject(credential)
         }
 
+        var credential: Credential
+        var res: Either<T, LfsError>
+
         do {
-            val lfsCredentials = credentialsStateManager.requestLfsCredentials()
-            res = callback(lfsCredentials.user, lfsCredentials.password)
+            val typed = credentialsStateManager.requestLfsCredentials()
+            credential = gitCredentials.new(url, typed.user, typed.password)
+            res = callback(credential.username, credential.password)
         } while (res.isUnauthorizedError())
 
-        return res
+        if (res is Either.Ok) gitCredentials.approve(credential)
+        res
     }
 
     private fun <T> Either<T, LfsError>.isUnauthorizedError(): Boolean {

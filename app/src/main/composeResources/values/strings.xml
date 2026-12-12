@@ -362,7 +362,7 @@
     <string name="clone_accounts_token_hint_github">Create one in GitHub \u2192 Settings \u2192 Developer settings \u2192 Personal access tokens (classic) with the repo and workflow scopes.</string>
     <string name="clone_accounts_token_hint_gitlab">Create one in GitLab \u2192 Preferences \u2192 Access tokens with the read_api, read_repository and write_repository scopes.</string>
     <string name="clone_accounts_enter_code">Enter this code at %1$s:</string>
-    <string name="clone_accounts_not_persisted">No git credential helper is configured, so the token will be forgotten when GitIA closes. Configure one (credential.helper) to keep it.</string>
+    <string name="clone_accounts_not_persisted">Git is not installed, so the token will be forgotten when GitIA closes. Install git to keep it.</string>
     <string name="clone_accounts_prefer_token">Recommended: use a personal access token. Browser sign-in can expire.</string>
     <string name="clone_accounts_connect">Connect with token</string>
     <string name="clone_accounts_sign_in_browser">Sign in with browser</string>
