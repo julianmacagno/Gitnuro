@@ -21,6 +21,7 @@ import com.jetpackduba.gitnuro.app.generated.resources.bottom_info_bar_name_and_
 import com.jetpackduba.gitnuro.app.generated.resources.bottom_info_bar_name_not_set
 import com.jetpackduba.gitnuro.domain.models.Identity
 import com.jetpackduba.gitnuro.domain.models.PullType
+import com.jetpackduba.gitnuro.domain.services.GlobalSettingsService
 import com.jetpackduba.gitnuro.domain.models.RebaseInteractiveState
 import com.jetpackduba.gitnuro.domain.models.RepositoryState
 import com.jetpackduba.gitnuro.domain.models.ui.SelectedItem
@@ -106,7 +107,7 @@ fun RepositoryOpenPage(
                     }
 
                     it.matchesBinding(KeybindingOption.SETTINGS) -> {
-                        onNavigate(Screen.GlobalSettings)
+                        onNavigate(Screen.GlobalSettings())
                         true
                     }
 
@@ -138,7 +139,7 @@ fun RepositoryOpenPage(
                         repositoryOpenViewModel.openRepositoriesFromPicker(onOpenAnotherRepository)
                     },
                     onQuickActions = { onNavigate(Screen.QuickActions) },
-                    onShowSettingsDialog = { onNavigate(Screen.GlobalSettings) },
+                    onShowSettingsDialog = { onNavigate(Screen.GlobalSettings()) },
                     onNavigate = onNavigate,
                     showOpenPopup = showOpenPopup,
                     onShowOpenPopupChange = { showOpenPopup = it }
@@ -271,7 +272,7 @@ fun MainContentView(
     val statusListStates by viewModel.statusListStates.collectAsState()
 
     val showDiffWithLog by viewModel.showDiffWithLog.collectAsState(false)
-    val hideSidePanel by viewModel.hideSidePanel.collectAsState(false)
+    val hideSidePanel by viewModel.hideSidePanel.collectAsState(GlobalSettingsService.DEFAULT_HIDE_SIDE_PANEL)
 
     // We create 2 mutableStates here because using directly the flow makes compose lose some drag events for some reason
     var firstWidth by remember(viewModel) { mutableStateOf(viewModel.firstPaneWidth.value) }

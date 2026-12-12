@@ -39,6 +39,7 @@ import java.io.File
 fun CloneDialog(
     cloneViewModel: CloneViewModel,
     onClose: () -> Unit,
+    onManageAccounts: () -> Unit,
     onOpenRepository: (File) -> Unit,
 ) {
     val cloneStatus = cloneViewModel.cloneState.collectAsState()
@@ -81,6 +82,7 @@ fun CloneDialog(
                     onDirectoryChange = { directory = it },
                     onFolderChange = { folder = it },
                     onCloneSubmodulesChange = { cloneSubmodules = it },
+                    onManageAccounts = onManageAccounts,
                 )
             }
         }
@@ -99,6 +101,7 @@ private fun CloneDialogView(
     onDirectoryChange: (TextFieldValue) -> Unit,
     onFolderChange: (TextFieldValue) -> Unit,
     onCloneSubmodulesChange: (Boolean) -> Unit,
+    onManageAccounts: () -> Unit,
 ) {
     val error by cloneViewModel.error.collectAsState()
     val saveDirAsDefault by cloneViewModel.saveDirAsDefault.collectAsState()
@@ -152,6 +155,7 @@ private fun CloneDialogView(
                 onFolderChange(TextFieldValue(cloneViewModel.repoName(repo.cloneUrl)))
                 cloneViewModel.resetStateIfError()
             },
+            onManageAccounts = onManageAccounts,
         )
 
         TextInput(

@@ -72,11 +72,11 @@ class GlobalSettingsService @Inject constructor(
         const val DEFAULT_SHOW_CHANGES_AS_TREE = false
         const val DEFAULT_DIFF_DISPLAY_FULL_FILE = false
         const val DEFAULT_DIFF_CONTEXT_LINES = 3
-        val DEFAULT_DIFF_TEXT_VIEW_TYPE = DiffTextViewType.Unified
+        val DEFAULT_DIFF_TEXT_VIEW_TYPE = DiffTextViewType.Split
         const val DEFAULT_PULL_WITH_REBASE = false
         const val DEFAULT_PUSH_WITH_LEASE = true
-        const val DEFAULT_AUTO_FETCH_ALL = false
-        const val DEFAULT_FAST_FORWARD_MERGE = true
+        const val DEFAULT_AUTO_FETCH_ALL = true
+        const val DEFAULT_FAST_FORWARD_MERGE = false
         const val DEFAULT_AUTO_STASH_ON_MERGE = true
         const val DEFAULT_USE_PROXY = false
         const val DEFAULT_PROXY_USE_AUTH = false

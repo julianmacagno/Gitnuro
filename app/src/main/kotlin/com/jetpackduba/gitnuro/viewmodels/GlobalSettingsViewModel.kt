@@ -26,7 +26,13 @@ class GlobalSettingsViewModel @Inject constructor(
     private val globalSettingsService: GlobalSettingsService,
     private val logsRepository: LogsRepository,
     private val openUrlInBrowserUseCase: OpenUrlInBrowserUseCase,
+    val accounts: GitAccountsViewModel,
 ) : TabViewModel() {
+    override fun onClear() {
+        accounts.onClear()
+        super.onClear()
+    }
+
     val settingsViewState = settingsState()
         .stateIn(emptySettingsState())
 
@@ -175,8 +181,8 @@ class GlobalSettingsViewModel @Inject constructor(
             showDiffWithLog = false,
             pullWithRebase = false,
             pushWithLease = false,
-            autoFetchAll = false,
-            fastForwardMerge = false,
+            autoFetchAll = GlobalSettingsService.DEFAULT_AUTO_FETCH_ALL,
+            fastForwardMerge = GlobalSettingsService.DEFAULT_FAST_FORWARD_MERGE,
             autoStashOnMerge = false,
             requestDeleteBranch = RequestDeleteBranch.ALWAYS,
             cloneDefaultDirectory = "",
@@ -227,7 +233,7 @@ data class SettingsViewState(
     val verifySsl: Boolean,
     val cacheCredentialsInMemory: Boolean,
     val terminalPath: String?,
-    val autoFetchAll: Boolean = false,
+    val autoFetchAll: Boolean = GlobalSettingsService.DEFAULT_AUTO_FETCH_ALL,
     val diffContextLines: Int = GlobalSettingsService.DEFAULT_DIFF_CONTEXT_LINES,
     val hideSidePanel: Boolean = GlobalSettingsService.DEFAULT_HIDE_SIDE_PANEL,
 )
