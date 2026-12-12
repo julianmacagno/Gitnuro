@@ -1,7 +1,7 @@
 package com.jetpackduba.gitnuro.accounts
 
-import com.jetpackduba.gitnuro.common.printError
 import com.jetpackduba.gitnuro.data.DataStoreFilesProvider
+import com.jetpackduba.gitnuro.data.git.credentials.GitCredentials
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -11,15 +11,13 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.io.File
 import java.io.IOException
-import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
-
-private const val TAG = "GitAccountsRepository"
 
 @Singleton
 class GitAccountsRepository @Inject constructor(
     filesProvider: DataStoreFilesProvider,
+    private val gitCredentials: GitCredentials,
 ) {
     private val file = File(filesProvider.getGitAccountsPath())
     private val json = Json { ignoreUnknownKeys = true }
@@ -38,9 +36,8 @@ class GitAccountsRepository @Inject constructor(
         val account = GitAccount(provider, host, GitHostingApi.fetchUsername(provider, host, token))
 
         sessionTokens[account] = token
-        val persisted = hasCredentialHelper() &&
-                runGit(listOf("credential", "approve"), credentialInput(account, token)) != null
-        if (refreshToken != null) saveRefreshToken(account, refreshToken, persisted)
+        val persisted = gitCredentials.approve(gitCredentials.new(tokenUrl(account), tokenUser(account), token))
+        if (refreshToken != null) saveRefreshToken(account, refreshToken)
 
         _accounts.value = _accounts.value.filter { it.provider != provider || it.host != host || it.username != account.username } + account
         save()
@@ -80,27 +77,25 @@ class GitAccountsRepository @Inject constructor(
         val renewed = GitHostingApi.refreshToken(account.provider, account.host, refreshToken) ?: return null
 
         sessionTokens[account] = renewed.token
-        val persisted = hasCredentialHelper() &&
-                runGit(listOf("credential", "approve"), credentialInput(account, renewed.token)) != null
-        renewed.refreshToken?.let { saveRefreshToken(account, it, persisted) }
+        gitCredentials.approve(gitCredentials.new(tokenUrl(account), tokenUser(account), renewed.token))
+        renewed.refreshToken?.let { saveRefreshToken(account, it) }
         return renewed.token
     }
 
-    private fun saveRefreshToken(account: GitAccount, refreshToken: String, persist: Boolean) {
+    private fun saveRefreshToken(account: GitAccount, refreshToken: String) {
         sessionRefreshTokens[account] = refreshToken
-        if (persist) runGit(listOf("credential", "approve"), refreshInput(account, refreshToken))
+        gitCredentials.approve(gitCredentials.new(refreshUrl(account), account.username, refreshToken))
     }
 
     private fun refreshTokenFor(account: GitAccount): String? {
         sessionRefreshTokens[account]?.let { return it }
 
-        val output = runGit(listOf("credential", "fill"), refreshInput(account, null)) ?: return null
-        return output.lineSequence().firstOrNull { it.startsWith("password=") }?.removePrefix("password=")
+        return gitCredentials.saved(refreshUrl(account), account.username, interactive = false).firstOrNull()?.password
     }
 
     suspend fun remove(account: GitAccount) = withContext(Dispatchers.IO) {
-        tokenFor(account)?.let { runGit(listOf("credential", "reject"), credentialInput(account, it)) }
-        refreshTokenFor(account)?.let { runGit(listOf("credential", "reject"), refreshInput(account, it)) }
+        gitCredentials.saved(tokenUrl(account), tokenUser(account), interactive = false).forEach(gitCredentials::reject)
+        gitCredentials.saved(refreshUrl(account), account.username, interactive = false).forEach(gitCredentials::reject)
         sessionTokens.remove(account)
         sessionRefreshTokens.remove(account)
         _accounts.value -= account
@@ -110,44 +105,15 @@ class GitAccountsRepository @Inject constructor(
     private fun tokenFor(account: GitAccount): String? {
         sessionTokens[account]?.let { return it }
 
-        val output = runGit(listOf("credential", "fill"), credentialInput(account, null)) ?: return null
-        return output.lineSequence().firstOrNull { it.startsWith("password=") }?.removePrefix("password=")
+        return gitCredentials.saved(tokenUrl(account), tokenUser(account), interactive = false).firstOrNull()?.password
             ?.also { sessionTokens[account] = it }
     }
 
-    private fun credentialInput(account: GitAccount, token: String?) = buildString {
-        append("protocol=https\nhost=${account.host}\n")
-        append("username=${if (account.provider == GitProvider.GITLAB) "oauth2" else account.username}\n")
-        if (token != null) append("password=$token\n")
-        append("\n")
-    }
+    private fun tokenUrl(account: GitAccount) = "https://${account.host}"
 
-    private fun refreshInput(account: GitAccount, refreshToken: String?) = buildString {
-        append("protocol=https\nhost=gitia-refresh.${account.host}\nusername=${account.username}\n")
-        if (refreshToken != null) append("password=$refreshToken\n")
-        append("\n")
-    }
+    private fun tokenUser(account: GitAccount) = if (account.provider == GitProvider.GITLAB) "oauth2" else account.username
 
-    private fun hasCredentialHelper() =
-        runGit(listOf("config", "--get-all", "credential.helper"), null)?.isNotBlank() == true
-
-    private fun runGit(args: List<String>, stdin: String?): String? = try {
-        val process = ProcessBuilder(listOf("git") + args)
-            .apply {
-                environment()["GIT_TERMINAL_PROMPT"] = "0"
-                environment()["GCM_INTERACTIVE"] = "never"
-            }
-            .redirectError(ProcessBuilder.Redirect.DISCARD)
-            .start()
-
-        process.outputStream.use { if (stdin != null) it.write(stdin.toByteArray()) }
-        val output = process.inputStream.readBytes().decodeToString()
-
-        if (process.waitFor(15, TimeUnit.SECONDS) && process.exitValue() == 0) output else null.also { process.destroyForcibly() }
-    } catch (e: IOException) {
-        printError(TAG, "git is not available: ${e.message}", e)
-        null
-    }
+    private fun refreshUrl(account: GitAccount) = "https://gitia-refresh.${account.host}"
 
     private fun load(): List<GitAccount> = runCatching { json.decodeFromString<List<GitAccount>>(file.readText()) }
         .getOrDefault(emptyList())

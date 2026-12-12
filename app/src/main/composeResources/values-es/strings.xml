@@ -483,7 +483,7 @@
     <string name="clone_accounts_token_hint_github">Crea uno en GitHub → Settings → Developer settings → Personal access tokens (classic) con los permisos repo y workflow.</string>
     <string name="clone_accounts_token_hint_gitlab">Crea uno en GitLab → Preferences → Access tokens con los permisos read_api, read_repository y write_repository.</string>
     <string name="clone_accounts_enter_code">Escribe este código en %1$s:</string>
-    <string name="clone_accounts_not_persisted">No hay ningún credential helper de git configurado, así que el token se olvidará cuando se cierre GitIA. Configura uno (credential.helper) para conservarlo.</string>
+    <string name="clone_accounts_not_persisted">Git no está instalado, así que el token se olvidará cuando se cierre GitIA. Instala git para conservarlo.</string>
     <string name="clone_accounts_prefer_token">Recomendado: usa un token de acceso personal. El inicio de sesión con el navegador puede vencer.</string>
     <string name="clone_accounts_connect">Conectar con token</string>
     <string name="clone_accounts_sign_in_browser">Iniciar sesión con el navegador</string>

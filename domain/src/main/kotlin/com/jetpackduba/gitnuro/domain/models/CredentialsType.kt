@@ -5,11 +5,4 @@ sealed interface CredentialsType {
         val url: String,
         val password: String,
     ) : CredentialsType
-
-    data class HttpCredentials(
-        val url: String,
-        val user: String,
-        val password: String,
-        val isLfs: Boolean,
-    ) : CredentialsType
 }
