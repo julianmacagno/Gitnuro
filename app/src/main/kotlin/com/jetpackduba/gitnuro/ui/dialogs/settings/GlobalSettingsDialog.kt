@@ -60,90 +60,58 @@ sealed interface SettingsEntry {
         val icon: DrawableResource,
         val name: StringResource,
         val content: @Composable (SettingsViewState, onAction: (SettingsAction) -> Unit) -> Unit,
-    ) :
-        SettingsEntry
+    ) : SettingsEntry
+}
+
+private val accountsEntry = SettingsEntry.Entry(Res.drawable.person, Res.string.settings_entry_auth) { state, onAction ->
+    Accounts(state, onAction)
 }
 
 val settings = listOf(
     SettingsEntry.Section(Res.string.settings_section_user_interface),
-    SettingsEntry.Entry(
-        Res.drawable.palette,
-        Res.string.settings_entry_appearance
-    ) { state, onAction ->
+    SettingsEntry.Entry(Res.drawable.palette, Res.string.settings_entry_appearance) { state, onAction ->
         Appearance(state, onAction)
     },
     SettingsEntry.Entry(Res.drawable.layout, Res.string.settings_entry_layout) { state, onAction ->
         Layout(state, onAction)
+        Subsection(Res.string.settings_entry_commits_history)
+        CommitsHistory(state, onAction)
     },
     SettingsEntry.Entry(Res.drawable.schedule, Res.string.settings_entry_datetime) { state, onAction ->
-        DateTime(
-            state,
-            onAction
-        )
-    },
-    SettingsEntry.Entry(Res.drawable.list, Res.string.settings_entry_commits_history) { state, onAction ->
-        CommitsHistory(
-            state,
-            onAction
-        )
+        DateTime(state, onAction)
     },
 
     SettingsEntry.Section(Res.string.settings_section_git),
-    SettingsEntry.Entry(Res.drawable.folder, Res.string.settings_entry_environment) { state, onAction ->
-        Environment(
-            state,
-            onAction
-        )
-    },
     SettingsEntry.Entry(Res.drawable.branch, Res.string.settings_entry_branches) { state, onAction ->
-        Branches(
-            state,
-            onAction
-        )
+        Branches(state, onAction)
     },
-    SettingsEntry.Entry(
-        Res.drawable.cloud,
-        Res.string.settings_entry_remote_actions
-    ) { state, onAction -> RemoteActions(state, onAction) },
+    SettingsEntry.Entry(Res.drawable.cloud, Res.string.settings_entry_remote_actions) { state, onAction ->
+        RemoteActions(state, onAction)
+    },
+    SettingsEntry.Entry(Res.drawable.terminal, Res.string.settings_section_tools) { state, onAction ->
+        Environment(state, onAction)
+        Terminal(state, onAction)
+        Logs(onAction)
+    },
 
     SettingsEntry.Section(Res.string.settings_section_network),
+    accountsEntry,
     SettingsEntry.Entry(Res.drawable.network, Res.string.settings_entry_proxy) { state, onAction ->
-        Proxy(
-            state,
-            onAction
-        )
-    },
-    SettingsEntry.Entry(
-        Res.drawable.password,
-        Res.string.settings_entry_auth
-    ) { state, onAction -> Authentication(state, onAction) },
-    SettingsEntry.Entry(Res.drawable.security, Res.string.settings_entry_security) { state, onAction ->
-        Security(
-            state,
-            onAction
-        )
-    },
-
-    SettingsEntry.Section(Res.string.settings_section_tools),
-    SettingsEntry.Entry(Res.drawable.terminal, Res.string.settings_entry_terminal) { state, onAction ->
-        Terminal(
-            state,
-            onAction
-        )
-    },
-    SettingsEntry.Entry(Res.drawable.info, Res.string.settings_entry_logs) { state, onAction ->
-        Logs(onAction)
+        Proxy(state, onAction)
+        Subsection(Res.string.settings_entry_security)
+        Security(state, onAction)
     },
 )
 
 @Composable
 fun GlobalSettingsDialog(
     settingsViewModel: GlobalSettingsViewModel,
+    openAccounts: Boolean = false,
     onDismiss: () -> Unit,
 ) {
     var selectedCategory by remember {
         mutableStateOf(
-            settings.filterIsInstance<SettingsEntry.Entry>().first()
+            if (openAccounts) accountsEntry else settings.filterIsInstance<SettingsEntry.Entry>().first()
         )
     }
 
@@ -210,8 +178,12 @@ fun GlobalSettingsDialog(
                         .weight(1f, true)
                         .padding(start = 16.dp, top = 64.dp, end = 16.dp)
                 ) {
-                    selectedCategory.content(settingsViewState) { action ->
-                        settingsViewModel.onAction(action)
+                    CompositionLocalProvider(LocalGitAccounts provides settingsViewModel.accounts) {
+                        ScrollableColumn(modifier = Modifier.fillMaxSize()) {
+                            selectedCategory.content(settingsViewState) { action ->
+                                settingsViewModel.onAction(action)
+                            }
+                        }
                     }
                 }
 
@@ -355,6 +327,17 @@ private fun Section(name: String) {
 }
 
 @Composable
+private fun Subsection(name: StringResource) {
+    Text(
+        text = stringResource(name),
+        color = MaterialTheme.colors.onBackgroundSecondary,
+        style = MaterialTheme.typography.body2,
+        modifier = Modifier.padding(top = 24.dp, bottom = 4.dp),
+        fontWeight = FontWeight.SemiBold,
+    )
+}
+
+@Composable
 private fun RemoteActions(settingsViewState: SettingsViewState, onAction: (SettingsAction) -> Unit) {
     val pullRebase = settingsViewState.pullWithRebase
     val pushWithLease = settingsViewState.pushWithLease
@@ -388,20 +371,6 @@ private fun RemoteActions(settingsViewState: SettingsViewState, onAction: (Setti
     )
 }
 
-
-@Composable
-private fun Authentication(settingsViewState: SettingsViewState, onAction: (SettingsAction) -> Unit) {
-    val cacheCredentialsInMemory = settingsViewState.cacheCredentialsInMemory
-
-    SettingToggle(
-        title = stringResource(Res.string.settings_authentication_cache_http_title),
-        subtitle = stringResource(Res.string.settings_authentication_cache_http_description),
-        value = cacheCredentialsInMemory,
-        onValueChanged = { value ->
-            onAction(SettingsAction.SetConfig(GlobalConfig.CacheCredentialsInMemory(value)))
-        }
-    )
-}
 
 @Composable
 private fun Security(settingsViewState: SettingsViewState, onAction: (SettingsAction) -> Unit) {
@@ -1024,7 +993,7 @@ fun SettingTextInput(
 }
 
 @Composable
-private fun FieldTitles(
+internal fun FieldTitles(
     title: String,
     subtitle: String,
     enabled: Boolean = true,

@@ -16,6 +16,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -29,6 +30,7 @@ import androidx.compose.ui.window.PopupProperties
 import com.jetpackduba.gitnuro.app.generated.resources.*
 import com.jetpackduba.gitnuro.Screen
 import com.jetpackduba.gitnuro.domain.models.PullType
+import com.jetpackduba.gitnuro.domain.services.GlobalSettingsService
 import com.jetpackduba.gitnuro.domain.models.RebaseInteractiveState
 import com.jetpackduba.gitnuro.extensions.handMouseClickable
 import com.jetpackduba.gitnuro.extensions.handOnHover
@@ -69,7 +71,7 @@ fun Menu(
     val remotes by viewModel.remoteState.collectAsState()
     val hasRemotes = remotes.remotes.isNotEmpty()
     val (position, setPosition) = remember { mutableStateOf<LayoutCoordinates?>(null) }
-    val hideSidePanel by viewModel.hideSidePanel.collectAsState(false)
+    val hideSidePanel by viewModel.hideSidePanel.collectAsState(GlobalSettingsService.DEFAULT_HIDE_SIDE_PANEL)
     val showHistory by viewModel.showHistory.collectAsState()
     val rebaseInteractiveState by viewModel.rebaseInteractiveState.collectAsState()
     // The same cases in which the side panel is not shown
@@ -88,11 +90,8 @@ fun Menu(
         )
     }
 
-    // Three groups aligned to start, center and end, so the center one is in the middle of the window
-    // and not in the middle of the space left by the other two
-    Box(modifier = modifier) {
+    ToolbarLayout(modifier = modifier) {
         Row(
-            modifier = Modifier.align(Alignment.CenterStart),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (showSelectors) {
@@ -107,7 +106,6 @@ fun Menu(
         }
 
         Row(
-            modifier = Modifier.align(Alignment.Center),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             val pullTooltip = if (!hasRemotes) {
@@ -230,7 +228,6 @@ fun Menu(
         }
 
         Row(
-            modifier = Modifier.align(Alignment.CenterEnd),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (showSelectors) {
@@ -355,6 +352,30 @@ fun Menu(
             LaunchedEffect(Unit) {
                 searchFocusRequester.requestFocus()
             }
+        }
+    }
+}
+
+@Composable
+private fun ToolbarLayout(modifier: Modifier, content: @Composable () -> Unit) {
+    Layout(content = content, modifier = modifier) { measurables, constraints ->
+        val (startGroup, centerGroup, endGroup) = measurables
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val gap = 16.dp.roundToPx()
+        val width = constraints.maxWidth
+
+        val end = endGroup.measure(loose)
+        val center = centerGroup.measure(loose)
+        val start = startGroup.measure(loose.copy(maxWidth = (width - center.width - end.width - 2 * gap).coerceAtLeast(0)))
+        val height = constraints.constrainHeight(maxOf(start.height, center.height, end.height))
+
+        val minCenterX = start.width + gap
+        val centerX = ((width - center.width) / 2).coerceIn(minCenterX, maxOf(minCenterX, width - end.width - gap - center.width))
+
+        layout(width, height) {
+            start.place(0, (height - start.height) / 2)
+            center.place(centerX, (height - center.height) / 2)
+            end.place(width - end.width, (height - end.height) / 2)
         }
     }
 }

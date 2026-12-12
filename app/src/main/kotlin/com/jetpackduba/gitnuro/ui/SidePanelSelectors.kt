@@ -60,6 +60,7 @@ fun SidePanelSelectors(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Selector(
+            modifier = Modifier.weight(2f, fill = false),
             id = "branches",
             icon = Res.drawable.branch,
             label = stringResource(Res.string.side_pane_local_branches_title),
@@ -68,7 +69,7 @@ fun SidePanelSelectors(
             isHighlighted = selectedItem is SelectedItem.BranchItem,
             viewModel = viewModel,
             selectedItem = selectedItem,
-            width = 160.dp..240.dp,
+            width = 140.dp..200.dp,
         ) { close ->
             localBranches(
                 branchesState = branchesState,
@@ -81,6 +82,7 @@ fun SidePanelSelectors(
         }
 
         Selector(
+            modifier = Modifier.weight(1f, fill = false),
             id = "remotes",
             icon = Res.drawable.cloud,
             label = stringResource(Res.string.side_pane_remotes_title),
@@ -97,6 +99,7 @@ fun SidePanelSelectors(
         }
 
         Selector(
+            modifier = Modifier.weight(1f, fill = false),
             id = "tags",
             icon = Res.drawable.tag,
             label = stringResource(Res.string.side_pane_tags_title),
@@ -109,6 +112,7 @@ fun SidePanelSelectors(
         }
 
         Selector(
+            modifier = Modifier.weight(1f, fill = false),
             id = "stashes",
             icon = Res.drawable.stash,
             label = stringResource(Res.string.side_pane_stashes_title),
@@ -130,6 +134,7 @@ fun SidePanelSelectors(
         }
 
         Selector(
+            modifier = Modifier.weight(1f, fill = false),
             id = "submodules",
             icon = Res.drawable.topic,
             label = stringResource(Res.string.side_pane_submodules_title),
@@ -149,6 +154,7 @@ fun SidePanelSelectors(
 
 @Composable
 private fun Selector(
+    modifier: Modifier,
     id: String,
     icon: DrawableResource,
     label: String,
@@ -157,7 +163,7 @@ private fun Selector(
     selectedItem: SelectedItem,
     valueIsBold: Boolean = false,
     isHighlighted: Boolean = false,
-    width: ClosedRange<Dp> = 88.dp..160.dp,
+    width: ClosedRange<Dp> = 80.dp..120.dp,
     content: LazyListScope.(close: () -> Unit) -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
@@ -165,16 +171,17 @@ private fun Selector(
     val shape = RoundedCornerShape(4.dp)
 
     val minimizedIds by viewModel.minimizedSidePanelSelectors.collectAsState()
-    val isMinimized = id in minimizedIds
+    BoxWithConstraints(modifier) {
+        val isMinimizedByUser = id in minimizedIds
+        val isMinimized = isMinimizedByUser || maxWidth < width.start
 
-    Box {
         ContextMenu(
             items = {
                 listOf(
                     ContextMenuElement.ContextTextEntry(
                         composableLabel = {
                             stringResource(
-                                if (isMinimized) Res.string.side_pane_selector_expand else Res.string.side_pane_selector_minimize
+                                if (isMinimizedByUser) Res.string.side_pane_selector_expand else Res.string.side_pane_selector_minimize
                             )
                         },
                         icon = null,
