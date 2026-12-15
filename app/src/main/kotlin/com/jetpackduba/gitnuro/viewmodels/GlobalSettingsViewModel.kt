@@ -9,6 +9,7 @@ import com.jetpackduba.gitnuro.common.printError
 import com.jetpackduba.gitnuro.domain.models.AppLanguage
 import com.jetpackduba.gitnuro.domain.models.AvatarProviderType
 import com.jetpackduba.gitnuro.domain.models.GlobalConfig
+import com.jetpackduba.gitnuro.domain.models.LogStyle
 import com.jetpackduba.gitnuro.domain.models.ProxyType
 import com.jetpackduba.gitnuro.domain.models.RequestDeleteBranch
 import com.jetpackduba.gitnuro.domain.models.ui.LinesHeightType
@@ -161,8 +162,10 @@ class GlobalSettingsViewModel @Inject constructor(
             state.copy(hideSidePanel = hideSidePanel)
         }.combine(globalSettingsService.refsInGraphColumn) { state, value ->
             state.copy(refsInGraphColumn = value)
-        }.combine(globalSettingsService.flatStyle) { state, value ->
-            state.copy(flatStyle = value)
+        }.combine(globalSettingsService.tintLogRows) { state, value ->
+            state.copy(tintLogRows = value)
+        }.combine(globalSettingsService.logStyle) { state, value ->
+            state.copy(logStyle = value)
         }
     }
 
@@ -241,7 +244,8 @@ data class SettingsViewState(
     val diffContextLines: Int = GlobalSettingsService.DEFAULT_DIFF_CONTEXT_LINES,
     val hideSidePanel: Boolean = GlobalSettingsService.DEFAULT_HIDE_SIDE_PANEL,
     val refsInGraphColumn: Boolean = false,
-    val flatStyle: Boolean = false,
+    val tintLogRows: Boolean = false,
+    val logStyle: LogStyle = GlobalSettingsService.DEFAULT_LOG_STYLE,
 )
 
 sealed interface SettingsAction {

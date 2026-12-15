@@ -29,7 +29,8 @@ object PreferencesKeys {
     val showAuthorInLogPreference get() = booleanPreferencesKey("log_show_author")
     val showAuthorWithEmailInLogPreference get() = booleanPreferencesKey("log_show_author_with_email")
     val refsInGraphColumnPreference get() = booleanPreferencesKey("log_refs_in_graph_column")
-    val flatStylePreference get() = booleanPreferencesKey("log_flat_style")
+    val tintLogRowsPreference get() = booleanPreferencesKey("log_tint_rows")
+    val logStylePreference get() = stringPreferencesKey("log_style")
 
     val avatarProviderPreference get() = stringPreferencesKey("avatar_provider")
 
