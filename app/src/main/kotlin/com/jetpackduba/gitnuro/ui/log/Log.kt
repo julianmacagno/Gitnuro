@@ -80,7 +80,7 @@ import org.jetbrains.compose.resources.stringResource
 private val colors = listOf(
     Color(0xFF42a5f5),
     Color(0xFFef5350),
-    Color(0xFFe78909c),
+    Color(0xFF78909c),
     Color(0xFFff7043),
     Color(0xFF66bb6a),
     Color(0xFFec407a),
