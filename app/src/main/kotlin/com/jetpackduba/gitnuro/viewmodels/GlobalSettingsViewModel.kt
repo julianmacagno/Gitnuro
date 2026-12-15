@@ -159,6 +159,10 @@ class GlobalSettingsViewModel @Inject constructor(
             state.copy(diffContextLines = diffContextLines)
         }.combine(globalSettingsService.hideSidePanel) { state, hideSidePanel ->
             state.copy(hideSidePanel = hideSidePanel)
+        }.combine(globalSettingsService.refsInGraphColumn) { state, value ->
+            state.copy(refsInGraphColumn = value)
+        }.combine(globalSettingsService.flatStyle) { state, value ->
+            state.copy(flatStyle = value)
         }
     }
 
@@ -236,6 +240,8 @@ data class SettingsViewState(
     val autoFetchAll: Boolean = GlobalSettingsService.DEFAULT_AUTO_FETCH_ALL,
     val diffContextLines: Int = GlobalSettingsService.DEFAULT_DIFF_CONTEXT_LINES,
     val hideSidePanel: Boolean = GlobalSettingsService.DEFAULT_HIDE_SIDE_PANEL,
+    val refsInGraphColumn: Boolean = false,
+    val flatStyle: Boolean = false,
 )
 
 sealed interface SettingsAction {

@@ -616,6 +616,15 @@ private fun CommitsHistory(settingsViewState: SettingsViewState, onAction: (Sett
             onAction(SettingsAction.SetConfig(GlobalConfig.ShowAuthorInLogWithEmail(value)))
         }
     )
+
+    SettingToggle(
+        title = stringResource(Res.string.settings_commmits_history_refs_in_graph_title),
+        subtitle = stringResource(Res.string.settings_commmits_history_refs_in_graph_description),
+        value = settingsViewState.refsInGraphColumn,
+        onValueChanged = { value ->
+            onAction(SettingsAction.SetConfig(GlobalConfig.RefsInGraphColumn(value)))
+        }
+    )
 }
 
 @Composable
@@ -692,6 +701,15 @@ private fun Appearance(settingsViewState: SettingsViewState, onAction: (Settings
         currentOption = currentLinesHeightType,
         onOptionSelected = { dropDown ->
             onAction(SettingsAction.SetConfig(GlobalConfig.LinesHeight(dropDown.value)))
+        }
+    )
+
+    SettingToggle(
+        title = stringResource(Res.string.settings_appearence_flat_style_title),
+        subtitle = stringResource(Res.string.settings_appearence_flat_style_description),
+        value = settingsViewState.flatStyle,
+        onValueChanged = { value ->
+            onAction(SettingsAction.SetConfig(GlobalConfig.FlatStyle(value)))
         }
     )
 

@@ -243,6 +243,10 @@
     <string name="settings_commmits_history_show_author_description">Show the commit author</string>
     <string name="settings_commmits_history_show_author_with_email_title">Show author email</string>
     <string name="settings_commmits_history_show_author_with_email_description">Show the author's email too</string>
+    <string name="settings_commmits_history_refs_in_graph_title">Branches beside graph</string>
+    <string name="settings_commmits_history_refs_in_graph_description">Branches and tags left of the graph</string>
+    <string name="settings_appearence_flat_style_title">Flat style</string>
+    <string name="settings_appearence_flat_style_description">Labels and rows in their branch color</string>
     <string name="settings_appearence_language_title">Language</string>
     <string name="settings_appearence_language_description">App language</string>
     <string name="settings_appearence_language_option_system_default">System default</string>

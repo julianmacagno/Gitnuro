@@ -31,6 +31,8 @@ class GlobalSettingsService @Inject constructor(
     val dateFormatUseRelative: Flow<Boolean> get() = globalSettingsRepository.dateFormatUseRelative.defaultIfNull { DEFAULT_DATE_USE_RELATIVE }
     val showAuthorInLog: Flow<Boolean> get() = globalSettingsRepository.showAuthorInLog.defaultIfNull { DEFAULT_LOG_SHOW_AUTHOR }
     val showAuthorWithEmailInLog: Flow<Boolean> get() = globalSettingsRepository.showAuthorWithEmailInLog.defaultIfNull { DEFAULT_LOG_SHOW_AUTHOR_WITH_EMAIL }
+    val refsInGraphColumn: Flow<Boolean> get() = globalSettingsRepository.refsInGraphColumn.defaultIfNull { false }
+    val flatStyle: Flow<Boolean> get() = globalSettingsRepository.flatStyle.defaultIfNull { false }
     val avatarProvider: Flow<AvatarProviderType> get() = globalSettingsRepository.avatarProvider.defaultIfNull { DEFAULT_AVATAR_PROVIDER }
     val swapStatusPanes: Flow<Boolean> get() = globalSettingsRepository.swapStatusPanes.defaultIfNull { DEFAULT_SWAP_STATUS_PANES }
     val showChangesAsTree: Flow<Boolean> get() = globalSettingsRepository.showChangesAsTree.defaultIfNull { DEFAULT_SHOW_CHANGES_AS_TREE }
