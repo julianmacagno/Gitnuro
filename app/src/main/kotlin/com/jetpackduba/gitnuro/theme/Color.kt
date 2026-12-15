@@ -2,6 +2,15 @@ package com.jetpackduba.gitnuro.theme
 
 import androidx.compose.ui.graphics.Color
 
+val defaultGraphColors = listOf(
+    Color(0xFF42a5f5),
+    Color(0xFFef5350),
+    Color(0xFF78909c),
+    Color(0xFFff7043),
+    Color(0xFF66bb6a),
+    Color(0xFFec407a),
+)
+
 val lightTheme = ColorsScheme(
     primary = Color(0xFF0070D8),
     primaryVariant = Color(0xFF0070D8),
@@ -35,6 +44,15 @@ val lightTheme = ColorsScheme(
     diffNumber = Color(0xff8250df),
     diffType = Color(0xff1b7f8c),
     isLight = true,
+    // Darker shades of the default palette, which is too pale on white
+    graphColors = listOf(
+        Color(0xFF1976d2),
+        Color(0xFFd32f2f),
+        Color(0xFF546e7a),
+        Color(0xFFe64a19),
+        Color(0xFF388e3c),
+        Color(0xFFc2185b),
+    ),
 )
 
 

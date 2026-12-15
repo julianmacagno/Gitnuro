@@ -187,5 +187,9 @@ val Colors.diffType: Color
     @Composable
     get() = theme.diffType
 
+val Colors.graphColors: List<Color>
+    @Composable
+    get() = theme.graphColors
+
 val Colors.isDark: Boolean
     get() = !this.isLight

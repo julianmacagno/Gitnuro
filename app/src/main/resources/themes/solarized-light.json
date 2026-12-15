@@ -30,5 +30,15 @@
     "diffString": "FF2AA198",
     "diffNumber": "FFD33682",
     "diffType": "FFB58900",
-    "isLight": true
+    "isLight": true,
+    "graphColors": [
+        "FF268BD2",
+        "FFDC322F",
+        "FF6C71C4",
+        "FFCB4B16",
+        "FF6C7C00",
+        "FFD33682",
+        "FF1F7A73",
+        "FF8F6C00"
+    ]
 }
