@@ -434,7 +434,7 @@
         <item>Opción para mostrar las ramas y tags al lado del grafo, con el avatar del autor en cada commit.</item>
         <item>Elige un estilo para el grafo de commits en los ajustes: Normal, Plano, Curvo, Metro o Minimalista.</item>
         <item>Opción para teñir cada fila de commit con el color de su rama, aparte del estilo del grafo.</item>
-        <item>Nuevos temas de color: Nord, Dracula, Gruvbox, Solarized, Catppuccin, Tokyo Night y Monokai, en Ajustes &gt; Apariencia &gt; Tema. Personalizado ahora parte de los colores de tu tema actual, listos para editar.</item>
+        <item>Nuevos temas de color: Nord, Dracula, Gruvbox, Solarized, Catppuccin, Tokyo Night y Monokai, en Ajustes &gt; Apariencia &gt; Tema, cada uno con sus propios colores para el grafo de commits. Personalizado ahora parte de los colores de tu tema actual, listos para editar.</item>
         <item>Fetchea o pullea cualquier rama desde su menú contextual sin hacerle checkout, y mergea la rama actual en otra.</item>
         <item>Administra tus cuentas de GitHub y GitLab en Ajustes &gt; Cuentas. Se detectan las cuentas que ya tienes guardadas en git.</item>
     </string-array>

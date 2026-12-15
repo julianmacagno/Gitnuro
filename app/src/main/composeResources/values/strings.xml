@@ -450,7 +450,7 @@
         <item>Option to show branches and tags beside the graph, with the author's avatar in each commit.</item>
         <item>Choose a style for the commit graph in settings: Normal, Flat, Curved, Metro or Minimal.</item>
         <item>Option to tint each commit row with its branch color, separate from the graph style.</item>
-        <item>New color themes: Nord, Dracula, Gruvbox, Solarized, Catppuccin, Tokyo Night and Monokai, in Settings &gt; Appearance &gt; Theme. Custom now starts from the colors of your current theme, ready to edit.</item>
+        <item>New color themes: Nord, Dracula, Gruvbox, Solarized, Catppuccin, Tokyo Night and Monokai, in Settings &gt; Appearance &gt; Theme, each with its own colors for the commit graph. Custom now starts from the colors of your current theme, ready to edit.</item>
         <item>Fetch or pull any branch from its context menu without checking it out, and merge the current branch into another one.</item>
         <item>Manage your GitHub and GitLab accounts in Settings &gt; Accounts. Accounts already saved in git are detected.</item>
     </string-array>

@@ -79,15 +79,6 @@ import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
-private val colors = listOf(
-    Color(0xFF42a5f5),
-    Color(0xFFef5350),
-    Color(0xFF78909c),
-    Color(0xFFff7043),
-    Color(0xFF66bb6a),
-    Color(0xFFec407a),
-)
-
 private const val CANVAS_MIN_WIDTH = 100
 private const val MIN_GRAPH_LANES = 2
 
@@ -141,7 +132,7 @@ private val LocalLogStyle = staticCompositionLocalOf { LogStyle.NORMAL }
  * Colors of the graph lanes. Every lane color of the log comes from here.
  */
 @Composable
-private fun laneColors(): List<Color> = colors
+private fun laneColors(): List<Color> = MaterialTheme.colors.graphColors.ifEmpty { defaultGraphColors }
 
 private fun List<Color>.forLane(lane: Int) = this[lane % size]
 
