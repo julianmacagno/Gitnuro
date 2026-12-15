@@ -258,8 +258,6 @@
     <string name="settings_appearence_theme_option_custom">Custom</string>
     <string name="settings_appearence_custom_theme_title">Custom theme</string>
     <string name="settings_appearence_custom_theme_description">Theme colors as JSON. Each color is an AARRGGBB hex string</string>
-    <string name="settings_appearence_theme_preset_title">Preset</string>
-    <string name="settings_appearence_theme_preset_description">Fill the custom theme with a built-in palette</string>
     <string name="settings_appearence_line_spacing_title">List spacing</string>
     <string name="settings_appearence_line_spacing_description">Space around list items</string>
     <string name="settings_appearence_line_spacing_option_spaced">Spaced</string>
@@ -460,7 +458,6 @@
         <item>Confirm before deleting branches, configurable from settings.</item>
         <item>Undo the last commit, merge, pull or rebase with the Undo button.</item>
         <item>Option to hide the side panel and open branches, remotes, tags, stashes and submodules from the top bar. Right-click a selector to minimize it to just its icon.</item>
-        <item>Built-in color themes: Nord, Dracula, Gruvbox, Solarized, Catppuccin, Tokyo Night and Monokai. Choose Custom in Settings &gt; Appearance &gt; Theme and pick a preset, or edit the colors starting from your current theme.</item>
     </string-array>
     <string-array name="whats_new_improved">
         <item>Works with Java 17 or newer.</item>

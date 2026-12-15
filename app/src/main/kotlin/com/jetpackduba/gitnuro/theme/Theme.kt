@@ -8,9 +8,13 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.jetpackduba.gitnuro.common.printError
 import com.jetpackduba.gitnuro.domain.models.ui.LinesHeightType
 import com.jetpackduba.gitnuro.domain.models.ui.Theme
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.serialization.json.Json
+
+private const val TAG = "Theme"
 
 private val defaultAppTheme: ColorsScheme = darkTheme
 private var appTheme: MutableStateFlow<ColorsScheme> = MutableStateFlow(defaultAppTheme)
@@ -34,6 +38,27 @@ val compactLineHeight = LinesHeight(
     sidePanelItemHeight = 34.dp
 )
 
+// Presets are bundled as resources/themes/<enum name in kebab case>.json. Decoded on first use.
+private val presetThemes = mutableMapOf<Theme, ColorsScheme>()
+
+private fun presetTheme(theme: Theme): ColorsScheme = presetThemes.getOrPut(theme) {
+    val file = "/themes/${theme.name.lowercase().replace('_', '-')}.json"
+    try {
+        val json = ColorsScheme::class.java.getResourceAsStream(file)!!.bufferedReader().use { it.readText() }
+        Json.decodeFromString(ColorsScheme.serializer(), json)
+    } catch (e: Exception) {
+        printError(TAG, "Failed to load theme preset $file", e)
+        defaultAppTheme
+    }
+}
+
+fun colorsSchemeOf(theme: Theme, customTheme: ColorsScheme? = null): ColorsScheme = when (theme) {
+    Theme.LIGHT -> lightTheme
+    Theme.SYSTEM_DEFAULT, Theme.DARK -> darkTheme // TODO Add system default support
+    Theme.CUSTOM -> customTheme ?: defaultAppTheme
+    else -> presetTheme(theme)
+}
+
 @Composable
 fun AppTheme(
     selectedTheme: Theme = Theme.DARK,
@@ -41,11 +66,7 @@ fun AppTheme(
     customTheme: ColorsScheme? = null,
     content: @Composable () -> Unit,
 ) {
-    val theme = when (selectedTheme) {
-        Theme.LIGHT -> lightTheme
-        Theme.SYSTEM_DEFAULT, Theme.DARK -> darkTheme // TODO Add system default support
-        Theme.CUSTOM -> customTheme ?: defaultAppTheme
-    }
+    val theme = colorsSchemeOf(selectedTheme, customTheme)
 
     val lineHeight = when (linesHeightType) {
         LinesHeightType.SPACED -> spacedLineHeight

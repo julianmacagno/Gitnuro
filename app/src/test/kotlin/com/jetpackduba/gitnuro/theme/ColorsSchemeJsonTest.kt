@@ -1,7 +1,9 @@
 package com.jetpackduba.gitnuro.theme
 
+import com.jetpackduba.gitnuro.domain.models.ui.Theme
 import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Test
 import java.io.File
 
@@ -25,5 +27,16 @@ class ColorsSchemeJsonTest {
         for (preset in presets) {
             json.decodeFromString(ColorsScheme.serializer(), preset.readText())
         }
+    }
+
+    @Test
+    fun `every preset theme finds its own file`() {
+        val presets = Theme.entries - setOf(Theme.SYSTEM_DEFAULT, Theme.LIGHT, Theme.DARK, Theme.CUSTOM)
+        assertEquals(9, presets.size)
+        // A missing or misnamed file silently falls back to dark, so dark here means it wasn't found
+        for (theme in presets) {
+            assertNotEquals(darkTheme, colorsSchemeOf(theme), "$theme fell back to dark")
+        }
+        assertEquals(9, presets.map { colorsSchemeOf(it) }.toSet().size)
     }
 }

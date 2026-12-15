@@ -4,30 +4,26 @@ import com.jetpackduba.gitnuro.data.mappers.DataMapper
 import com.jetpackduba.gitnuro.domain.models.ui.Theme
 import javax.inject.Inject
 
-private const val SYSTEM_DEFAULT = "system_default"
-private const val DARK = "dark"
-private const val LIGHT = "light"
-private const val CUSTOM = "custom"
+// Persisted values: never rename one, or users lose their selection
+private val storedNames = mapOf(
+    Theme.SYSTEM_DEFAULT to "system_default",
+    Theme.LIGHT to "light",
+    Theme.DARK to "dark",
+    Theme.NORD to "nord",
+    Theme.DRACULA to "dracula",
+    Theme.GRUVBOX_DARK to "gruvbox_dark",
+    Theme.SOLARIZED_DARK to "solarized_dark",
+    Theme.SOLARIZED_LIGHT to "solarized_light",
+    Theme.CATPPUCCIN_MOCHA to "catppuccin_mocha",
+    Theme.CATPPUCCIN_LATTE to "catppuccin_latte",
+    Theme.TOKYO_NIGHT to "tokyo_night",
+    Theme.MONOKAI to "monokai",
+    Theme.CUSTOM to "custom",
+)
 
 class ThemeMapper @Inject constructor() : DataMapper<Theme?, String?> {
-    override fun toData(value: Theme?): String? {
-        return when (value) {
-            Theme.SYSTEM_DEFAULT -> SYSTEM_DEFAULT
-            Theme.LIGHT -> LIGHT
-            Theme.DARK -> DARK
-            Theme.CUSTOM -> CUSTOM
-            null -> null
-        }
-    }
+    override fun toData(value: Theme?): String? = value?.let { storedNames.getValue(it) }
 
-
-    override fun toDomain(value: String?): Theme? {
-        return when (value) {
-            SYSTEM_DEFAULT -> Theme.SYSTEM_DEFAULT
-            LIGHT -> Theme.LIGHT
-            DARK -> Theme.DARK
-            CUSTOM -> Theme.CUSTOM
-            else -> null
-        }
-    }
+    // Unknown values (e.g. from a newer version) map to null, which falls back to the default theme
+    override fun toDomain(value: String?): Theme? = storedNames.entries.firstOrNull { it.value == value }?.key
 }

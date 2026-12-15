@@ -26,8 +26,7 @@ import com.jetpackduba.gitnuro.domain.models.ui.Theme
 import com.jetpackduba.gitnuro.extensions.handMouseClickable
 import com.jetpackduba.gitnuro.extensions.toSmartSystemString
 import com.jetpackduba.gitnuro.theme.backgroundSelected
-import com.jetpackduba.gitnuro.theme.darkTheme
-import com.jetpackduba.gitnuro.theme.lightTheme
+import com.jetpackduba.gitnuro.theme.colorsSchemeOf
 import com.jetpackduba.gitnuro.theme.onBackgroundSecondary
 import com.jetpackduba.gitnuro.theme.outlinedTextFieldColors
 import com.jetpackduba.gitnuro.theme.toPrettyJson
@@ -630,21 +629,18 @@ private fun CommitsHistory(settingsViewState: SettingsViewState, onAction: (Sett
     )
 }
 
-// File name in resources/themes to display name. Names are the palettes' own, not translated.
-private val themePresets = listOf(
-    "nord" to "Nord",
-    "dracula" to "Dracula",
-    "gruvbox-dark" to "Gruvbox Dark",
-    "solarized-dark" to "Solarized Dark",
-    "solarized-light" to "Solarized Light",
-    "catppuccin-mocha" to "Catppuccin Mocha",
-    "catppuccin-latte" to "Catppuccin Latte",
-    "tokyo-night" to "Tokyo Night",
-    "monokai" to "Monokai",
+// The palettes' own names, not translated
+private val presetThemeNames = mapOf(
+    Theme.NORD to "Nord",
+    Theme.DRACULA to "Dracula",
+    Theme.GRUVBOX_DARK to "Gruvbox dark",
+    Theme.SOLARIZED_DARK to "Solarized dark",
+    Theme.SOLARIZED_LIGHT to "Solarized light",
+    Theme.CATPPUCCIN_MOCHA to "Catppuccin Mocha",
+    Theme.CATPPUCCIN_LATTE to "Catppuccin Latte",
+    Theme.TOKYO_NIGHT to "Tokyo Night",
+    Theme.MONOKAI to "Monokai",
 )
-
-private fun readThemePreset(file: String): String =
-    DropDownOption::class.java.getResourceAsStream("/themes/$file.json")!!.bufferedReader().use { it.readText() }
 
 @Composable
 private fun Appearance(settingsViewState: SettingsViewState, onAction: (SettingsAction) -> Unit) {
@@ -664,6 +660,7 @@ private fun Appearance(settingsViewState: SettingsViewState, onAction: (Settings
     val themeLists = listOf(
         DropDownOption(Theme.LIGHT, stringResource(Res.string.settings_appearence_theme_option_light)),
         DropDownOption(Theme.DARK, stringResource(Res.string.settings_appearence_theme_option_dark)),
+    ) + presetThemeNames.map { (theme, name) -> DropDownOption(theme, name) } + listOf(
         DropDownOption(Theme.CUSTOM, stringResource(Res.string.settings_appearence_theme_option_custom)),
     )
 
@@ -685,29 +682,14 @@ private fun Appearance(settingsViewState: SettingsViewState, onAction: (Settings
         val scope = rememberCoroutineScope()
         var themeJson by remember { mutableStateOf(customTheme.orEmpty()) }
         var themeJob: Job? = null
-        val presetsJson = remember { themePresets.associate { (file, _) -> file to readThemePreset(file) } }
 
         // Never show an empty field: start from the theme in use so the format is right there to edit
         LaunchedEffect(Unit) {
             if (themeJson.isBlank()) {
-                themeJson = (if (themeBeforeCustom == Theme.LIGHT) lightTheme else darkTheme).toPrettyJson()
+                themeJson = colorsSchemeOf(themeBeforeCustom).toPrettyJson()
                 onAction(SettingsAction.SetConfig(GlobalConfig.CustomTheme(themeJson)))
             }
         }
-
-        SettingDropDown(
-            title = stringResource(Res.string.settings_appearence_theme_preset_title),
-            subtitle = stringResource(Res.string.settings_appearence_theme_preset_description),
-            dropDownOptions = listOf(DropDownOption<String?>(null, stringResource(Res.string.settings_appearence_theme_option_custom))) +
-                    themePresets.map { (file, name) -> DropDownOption(file, name) },
-            currentOption = presetsJson.entries.firstOrNull { it.value == themeJson }?.key,
-            onOptionSelected = { option ->
-                val json = presetsJson[option.value] ?: return@SettingDropDown
-                themeJob?.cancel()
-                themeJson = json
-                onAction(SettingsAction.SetConfig(GlobalConfig.CustomTheme(json)))
-            }
-        )
 
         SettingTextInput(
             title = stringResource(Res.string.settings_appearence_custom_theme_title),
