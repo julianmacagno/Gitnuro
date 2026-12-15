@@ -245,8 +245,13 @@
     <string name="settings_commmits_history_show_author_with_email_description">Show the author's email too</string>
     <string name="settings_commmits_history_refs_in_graph_title">Branches beside graph</string>
     <string name="settings_commmits_history_refs_in_graph_description">Branches and tags left of the graph</string>
-    <string name="settings_appearence_flat_style_title">Flat style</string>
-    <string name="settings_appearence_flat_style_description">Labels and rows in their branch color</string>
+    <string name="settings_appearence_log_style_title">Graph style</string>
+    <string name="settings_appearence_log_style_description">How the commit graph looks</string>
+    <string name="settings_appearence_log_style_option_normal">Normal</string>
+    <string name="settings_appearence_log_style_option_flat">Flat</string>
+    <string name="settings_appearence_log_style_option_curved">Curved</string>
+    <string name="settings_appearence_log_style_option_metro">Metro</string>
+    <string name="settings_appearence_log_style_option_minimal">Minimal</string>
     <string name="settings_appearence_language_title">Language</string>
     <string name="settings_appearence_language_description">App language</string>
     <string name="settings_appearence_language_option_system_default">System default</string>
@@ -458,6 +463,7 @@
         <item>Confirm before deleting branches, configurable from settings.</item>
         <item>Undo the last commit, merge, pull or rebase with the Undo button.</item>
         <item>Option to hide the side panel and open branches, remotes, tags, stashes and submodules from the top bar. Right-click a selector to minimize it to just its icon.</item>
+        <item>Choose a style for the commit graph in settings: Normal, Flat, Curved, Metro or Minimal.</item>
     </string-array>
     <string-array name="whats_new_improved">
         <item>Works with Java 17 or newer.</item>

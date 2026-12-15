@@ -704,12 +704,21 @@ private fun Appearance(settingsViewState: SettingsViewState, onAction: (Settings
         }
     )
 
-    SettingToggle(
-        title = stringResource(Res.string.settings_appearence_flat_style_title),
-        subtitle = stringResource(Res.string.settings_appearence_flat_style_description),
-        value = settingsViewState.flatStyle,
-        onValueChanged = { value ->
-            onAction(SettingsAction.SetConfig(GlobalConfig.FlatStyle(value)))
+    val logStylesList = listOf(
+        DropDownOption(LogStyle.NORMAL, stringResource(Res.string.settings_appearence_log_style_option_normal)),
+        DropDownOption(LogStyle.FLAT, stringResource(Res.string.settings_appearence_log_style_option_flat)),
+        DropDownOption(LogStyle.CURVED, stringResource(Res.string.settings_appearence_log_style_option_curved)),
+        DropDownOption(LogStyle.METRO, stringResource(Res.string.settings_appearence_log_style_option_metro)),
+        DropDownOption(LogStyle.MINIMAL, stringResource(Res.string.settings_appearence_log_style_option_minimal)),
+    )
+
+    SettingDropDown(
+        title = stringResource(Res.string.settings_appearence_log_style_title),
+        subtitle = stringResource(Res.string.settings_appearence_log_style_description),
+        dropDownOptions = logStylesList,
+        currentOption = settingsViewState.logStyle,
+        onOptionSelected = { dropDown ->
+            onAction(SettingsAction.SetConfig(GlobalConfig.LogStyle(dropDown.value)))
         }
     )
 

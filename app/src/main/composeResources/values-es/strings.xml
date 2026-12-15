@@ -239,8 +239,13 @@
     <string name="settings_commmits_history_show_author_with_email_description">Añade el correo junto al autor</string>
     <string name="settings_commmits_history_refs_in_graph_title">Ramas junto al gráfico</string>
     <string name="settings_commmits_history_refs_in_graph_description">Ramas y etiquetas a la izquierda del gráfico</string>
-    <string name="settings_appearence_flat_style_title">Estilo plano</string>
-    <string name="settings_appearence_flat_style_description">Etiquetas y filas con el color de su rama</string>
+    <string name="settings_appearence_log_style_title">Estilo del grafo</string>
+    <string name="settings_appearence_log_style_description">Aspecto del grafo de commits</string>
+    <string name="settings_appearence_log_style_option_normal">Normal</string>
+    <string name="settings_appearence_log_style_option_flat">Plano</string>
+    <string name="settings_appearence_log_style_option_curved">Curvo</string>
+    <string name="settings_appearence_log_style_option_metro">Metro</string>
+    <string name="settings_appearence_log_style_option_minimal">Minimalista</string>
     <string name="settings_appearence_language_title">Idioma</string>
     <string name="settings_appearence_language_description">Idioma de la app</string>
     <string name="settings_appearence_theme_title">Tema</string>
@@ -442,6 +447,7 @@
         <item>Confirmación antes de eliminar ramas, configurable.</item>
         <item>Deshaz el último commit, merge, pull o rebase con el botón Deshacer.</item>
         <item>Opción para ocultar el panel lateral y abrir ramas, remotes, tags, stashes y submódulos desde la barra superior. Clic derecho en un selector para minimizarlo a solo su ícono.</item>
+        <item>Elige un estilo para el grafo de commits en los ajustes: Normal, Plano, Curvo, Metro o Minimalista.</item>
     </string-array>
     <string-array name="whats_new_improved">
         <item>Funciona con Java 17 o posterior.</item>
