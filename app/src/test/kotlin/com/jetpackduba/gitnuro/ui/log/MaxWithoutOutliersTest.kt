@@ -18,3 +18,18 @@ class MaxWithoutOutliersTest {
         assertEquals(null, emptyList<Float>().maxWithoutOutliers(40f))
     }
 }
+
+class FittingRefsCountTest {
+    @Test
+    fun `shows the labels that fit, with room for the counter of the rest`() {
+        // Everything fits: no counter needed
+        assertEquals(3, fittingRefsCount(listOf(100f, 100f, 100f), 300f, hiddenAfter = 0))
+        // The third doesn't fit with the counter for it
+        assertEquals(2, fittingRefsCount(listOf(100f, 100f, 100f), 290f, hiddenAfter = 0))
+        // Hidden tags need the counter even after the last branch
+        assertEquals(1, fittingRefsCount(listOf(100f, 100f), 200f, hiddenAfter = 1))
+        // The first one is always shown
+        assertEquals(1, fittingRefsCount(listOf(500f, 100f), 100f, hiddenAfter = 0))
+        assertEquals(0, fittingRefsCount(emptyList(), 100f, hiddenAfter = 0))
+    }
+}
