@@ -421,8 +421,28 @@
     <string name="whats_new_section_new">Nuevo</string>
     <string name="whats_new_section_improved">Mejoras</string>
     <string name="whats_new_section_fixed">Correcciones</string>
-    <string-array name="whats_new_new">
+    <string-array name="whats_new_2_4_new">
         <item>Ponle a los repositorios un nombre propio, desde la lista de recientes o con clic derecho en su pestaña.</item>
+        <item>Opción para ocultar el panel lateral y abrir ramas, remotes, tags, stashes y submódulos desde la barra superior. Clic derecho en un selector para minimizarlo a solo su ícono.</item>
+        <item>Opción para mostrar las ramas y tags al lado del grafo, con el avatar del autor en cada commit.</item>
+        <item>Elige un estilo para el grafo de commits en los ajustes: Normal, Plano, Curvo, Metro o Minimalista.</item>
+        <item>Nuevos temas de color: Nord, Dracula, Gruvbox, Solarized, Catppuccin, Tokyo Night y Monokai, en Ajustes &gt; Apariencia &gt; Tema. Personalizado ahora parte de los colores de tu tema actual, listos para editar.</item>
+        <item>Fetchea o pullea cualquier rama desde su menú contextual sin hacerle checkout, y mergea la rama actual en otra.</item>
+        <item>Administra tus cuentas de GitHub y GitLab en Ajustes &gt; Cuentas. Se detectan las cuentas que ya tienes guardadas en git.</item>
+    </string-array>
+    <string-array name="whats_new_2_4_improved">
+        <item>Las credenciales se guardan y se leen con los credential helpers de git, igual que en la línea de comandos.</item>
+        <item>La columna del grafo ajusta su ancho a las líneas y nombres de ramas que muestra. Arrastra el divisor de su encabezado para cambiar el ancho de las ramas a su lado.</item>
+        <item>Al ensanchar las ramas al lado del grafo se ven más, y al pasar el mouse por una rama o tag se ve su nombre completo.</item>
+        <item>Ajustes más simples, con menos pestañas.</item>
+        <item>Nuevos valores por defecto: diff lado a lado, 5 líneas de contexto, fetch automático de todos los remotos, merges sin fast-forward y panel lateral oculto.</item>
+        <item>Las acciones de git se nombran con verbos: Mergear, Pullear, Hacer rebase…</item>
+    </string-array>
+    <string-array name="whats_new_2_4_fixed">
+        <item>Los credential helpers configurados por GitHub CLI (gh auth setup-git) ya no fallan en Linux.</item>
+        <item>Los botones de la barra superior ya no se superponen, y los centrales quedan centrados en la ventana.</item>
+    </string-array>
+    <string-array name="whats_new_2_3_new">
         <item>Organiza tus pestañas en grupos de repositorios.</item>
         <item>Abre varios repositorios a la vez.</item>
         <item>Stagea, unstagea o descarta solo el texto que seleccionas en el diff.</item>
@@ -441,9 +461,8 @@
         <item>Elige el idioma de la app: inglés o español.</item>
         <item>Confirmación antes de eliminar ramas, configurable.</item>
         <item>Deshaz el último commit, merge, pull o rebase con el botón Deshacer.</item>
-        <item>Opción para ocultar el panel lateral y abrir ramas, remotes, tags, stashes y submódulos desde la barra superior. Clic derecho en un selector para minimizarlo a solo su ícono.</item>
     </string-array>
-    <string-array name="whats_new_improved">
+    <string-array name="whats_new_2_3_improved">
         <item>Funciona con Java 17 o posterior.</item>
         <item>Mejor resaltado de sintaxis.</item>
         <item>Los cambios unstaged se muestran primero.</item>
@@ -452,9 +471,8 @@
         <item>Nuevo diseño del menú para abrir repositorios.</item>
         <item>Un 30% más rápido y un 70% más liviano.</item>
         <item>El scroll es el doble de fluido en Linux.</item>
-        <item>La columna del grafo ajusta su ancho a las líneas y nombres de ramas que muestra. Arrastra el divisor de su encabezado para cambiar el ancho de las ramas a su lado.</item>
     </string-array>
-    <string-array name="whats_new_fixed">
+    <string-array name="whats_new_2_3_fixed">
         <item>El diff ahora se cierra después de commitear el archivo.</item>
         <item>El rebase interactivo ahora se abre aunque haya un diff abierto.</item>
         <item>Al cambiar de diff, ahora empieza desde arriba.</item>
@@ -463,7 +481,6 @@
         <item>El rebase ya no falla cuando un submódulo tiene conflictos.</item>
         <item>Las ramas y tags se actualizan después de fetchear todos los remotos.</item>
         <item>Un hook que falla vuelve a mostrar su nombre.</item>
-        <item>Los credential helpers configurados por GitHub CLI (gh auth setup-git) ya no fallan en Linux.</item>
     </string-array>
     <string name="bottom_info_bar_update_installing">Instalando la actualización…</string>
     <string name="bottom_info_bar_update_done">Actualizado, reinicia GitIA</string>

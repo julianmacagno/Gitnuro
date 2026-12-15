@@ -39,10 +39,26 @@ object WhatsNew {
 
 class WhatsNewSection(val title: StringResource, val items: StringArrayResource)
 
-val whatsNewSections = listOf(
-    WhatsNewSection(Res.string.whats_new_section_new, Res.array.whats_new_new),
-    WhatsNewSection(Res.string.whats_new_section_improved, Res.array.whats_new_improved),
-    WhatsNewSection(Res.string.whats_new_section_fixed, Res.array.whats_new_fixed),
+class WhatsNewVersion(val version: String, val sections: List<WhatsNewSection>)
+
+// Newest first. On a release, add its version on top with its own string arrays
+val whatsNewVersions = listOf(
+    WhatsNewVersion(
+        AppConstants.APP_VERSION,
+        listOf(
+            WhatsNewSection(Res.string.whats_new_section_new, Res.array.whats_new_2_4_new),
+            WhatsNewSection(Res.string.whats_new_section_improved, Res.array.whats_new_2_4_improved),
+            WhatsNewSection(Res.string.whats_new_section_fixed, Res.array.whats_new_2_4_fixed),
+        ),
+    ),
+    WhatsNewVersion(
+        "2.3",
+        listOf(
+            WhatsNewSection(Res.string.whats_new_section_new, Res.array.whats_new_2_3_new),
+            WhatsNewSection(Res.string.whats_new_section_improved, Res.array.whats_new_2_3_improved),
+            WhatsNewSection(Res.string.whats_new_section_fixed, Res.array.whats_new_2_3_fixed),
+        ),
+    ),
 )
 
 @Composable
@@ -67,17 +83,19 @@ fun WhatsNewDialog(
                     )
                 }
 
-                item {
-                    Text(
-                        stringResource(Res.string.whats_new_version, AppConstants.APP_VERSION),
-                        style = MaterialTheme.typography.h4,
-                        fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.padding(horizontal = 16.dp),
-                    )
-                }
+                for (version in whatsNewVersions) {
+                    item {
+                        Text(
+                            stringResource(Res.string.whats_new_version, version.version),
+                            style = MaterialTheme.typography.h4,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = if (version == whatsNewVersions.first()) 0.dp else 24.dp),
+                        )
+                    }
 
-                items(whatsNewSections) { section ->
-                    Section(section)
+                    items(version.sections) { section ->
+                        Section(section)
+                    }
                 }
             }
 
