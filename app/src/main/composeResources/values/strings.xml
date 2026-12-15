@@ -468,7 +468,7 @@
         <item>New look for the open repository menu.</item>
         <item>30% faster and 70% lighter.</item>
         <item>Twice as smooth scrolling on Linux.</item>
-        <item>The graph column fits its width to the lanes and branch names it shows.</item>
+        <item>The graph column fits its width to the lanes and branch names it shows. Drag the divider in its header to resize the branches beside it.</item>
     </string-array>
     <string-array name="whats_new_fixed">
         <item>The diff now closes after you commit the file.</item>
