@@ -42,6 +42,7 @@ import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -70,6 +71,7 @@ import com.jetpackduba.gitnuro.ui.context_menu.*
 import com.jetpackduba.gitnuro.ui.resizePointerIconEast
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
+import kotlin.math.max
 import org.eclipse.jgit.lib.Constants
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
@@ -84,7 +86,6 @@ private val colors = listOf(
 )
 
 private const val CANVAS_MIN_WIDTH = 100
-private const val CANVAS_DEFAULT_WIDTH = 120
 private const val MIN_GRAPH_LANES = 2
 
 private const val HORIZONTAL_SCROLL_PIXELS_MULTIPLIER = 10
@@ -100,9 +101,30 @@ private const val LANE_WIDTH = 30f
 private const val DIVIDER_WIDTH = 8
 
 /**
- * Width of the branches/tags area at the start of the graph column, when refs are shown in the graph column.
+ * The graph column fits the lanes of every commit but the outliers, which scroll horizontally. It ends half a lane
+ * after the last lane it fits, between its nodes and those of the next lane, so it never cuts a node in half.
  */
-private const val REFS_WIDTH = 160
+private const val CANVAS_MAX_WIDTH = 300
+
+/**
+ * Only the most recent commits, the ones usually looked at, set the widths of the graph and refs areas.
+ */
+private const val RECENT_COMMITS_FOR_WIDTH = 200
+private const val GRAPH_LANES_MIN_SLACK = 1f
+
+/**
+ * Width of the branches/tags area at the start of the graph column, when refs are shown in the graph column.
+ * It fits the labels of every commit but the outliers, which are ellipsized.
+ */
+private const val REFS_MIN_WIDTH = 80
+private const val REFS_MAX_WIDTH = 360
+private const val REFS_MIN_SLACK = 40f
+
+// Space around the label text: chip padding, ref icon, text padding and the line that joins it with the node
+private const val REFS_CHIP_EXTRA_WIDTH = 60
+private const val REFS_REMOTE_ICON_WIDTH = 26
+private const val REFS_CURRENT_BRANCH_ICON_WIDTH = 18
+private const val REFS_COUNTER_WIDTH = 32
 
 private const val LOG_BOTTOM_PADDING = 80
 
@@ -250,8 +272,14 @@ private fun LogView(
             .background(MaterialTheme.colors.background)
             .fillMaxSize()
     ) {
-        val refsWidth = if (logState.refsInGraphColumn) REFS_WIDTH else 0
-        var graphWidth = (CANVAS_DEFAULT_WIDTH + refsWidth + graphPadding).dp
+        val refsWidth = rememberRefsWidth(logState)
+        val lanesWidth = remember(commitList) {
+            val lanes = commitList.values.take(RECENT_COMMITS_FOR_WIDTH).map { (it.passingLanes + it.mergingLanes + it.forkingOffLanes + it.lane).max().toFloat() }
+            // Lane n is centered at (n + 1) lanes
+            ((lanes.maxWithoutOutliers(GRAPH_LANES_MIN_SLACK) ?: MIN_GRAPH_LANES.toFloat()) + 1.5f) * LANE_WIDTH
+        }.coerceIn(CANVAS_MIN_WIDTH.toFloat(), CANVAS_MAX_WIDTH.toFloat())
+
+        var graphWidth = (lanesWidth + refsWidth + graphPadding).dp
 
         if (graphWidth.value < CANVAS_MIN_WIDTH + refsWidth) graphWidth = (CANVAS_MIN_WIDTH + refsWidth).dp
 
@@ -313,6 +341,7 @@ private fun LogView(
                 tags = logState.tags,
                 stashes = logState.stashes,
                 graphWidth = graphWidth,
+                refsWidth = refsWidth.dp,
                 onCreateBranch = onCreateBranch,
                 onResetBranch = onResetBranch,
                 onCreateTag = onCreateTag,
@@ -459,6 +488,7 @@ fun CommitsList(
     onChangeUpstreamBranch: (Branch) -> Unit,
     onRenameBranch: (Branch) -> Unit,
     graphWidth: Dp,
+    refsWidth: Dp,
     horizontalScrollState: ScrollState,
 ) {
     val scope = rememberCoroutineScope()
@@ -496,7 +526,7 @@ fun CommitsList(
                 ) {
                     Box(
                         modifier = Modifier
-                            .padding(start = if (logState.refsInGraphColumn) REFS_WIDTH.dp else 0.dp)
+                            .padding(start = refsWidth)
                             .clipToBounds()
                     ) {
                         UncommittedChangesGraphNode(
@@ -530,6 +560,7 @@ fun CommitsList(
             val isStash = stashes.contains(graphNode.hash)
             CommitLine(
                 graphWidth = graphWidth,
+                refsWidth = refsWidth,
                 graphNode = graphNode,
                 isSelected = selectedCommit?.hash == graphNode.hash,
                 showInAmend = logState.currentBranch?.hash == graphNode.hash && !hasUncommittedChanges,
@@ -790,6 +821,7 @@ fun SummaryEntry(
 @Composable
 private fun CommitLine(
     graphWidth: Dp,
+    refsWidth: Dp,
     graphNode: GraphCommit,
     isSelected: Boolean,
     currentBranch: Branch?,
@@ -908,7 +940,7 @@ private fun CommitLine(
                 if (refsInGraphColumn) {
                     Box(
                         modifier = Modifier
-                            .width(REFS_WIDTH.dp)
+                            .width(refsWidth)
                             .fillMaxHeight()
                             .backgroundIf(isSelected, MaterialTheme.colors.backgroundSelected),
                         contentAlignment = Alignment.CenterStart,
@@ -1154,6 +1186,56 @@ fun CommitRefs(
             }
         }
     }
+}
+
+/**
+ * Width of the refs area beside the graph, in dp: fits the label [CommitRefs] shows in compact mode for most commits.
+ * Only the refs of the last [RECENT_COMMITS_FOR_WIDTH] commits count, and only branch labels when there are any:
+ * tags are usually many short versions, which would make every branch name look like an outlier.
+ */
+@Composable
+private fun rememberRefsWidth(logState: LogState): Float {
+    if (!logState.refsInGraphColumn) return 0f
+
+    val textMeasurer = rememberTextMeasurer()
+    val style = MaterialTheme.typography.body2
+    val density = LocalDensity.current.density
+
+    return remember(logState.commitList, logState.branches, logState.tags, logState.currentBranch, logState.groupBranchesWithRemotes, style, density) {
+        val recentHashes = logState.commitList.keys.take(RECENT_COMMITS_FOR_WIDTH)
+        val (branchWidths, tagWidths) = recentHashes.mapNotNull { hash ->
+            val tags = logState.tags[hash].orEmpty()
+            val branches = getBranchesGrouped(logState.groupBranchesWithRemotes, logState.branches[hash].orEmpty())
+            val shownBranch = branches.firstOrNull { it.first.isSameBranch(logState.currentBranch) } ?: branches.firstOrNull()
+            val label = shownBranch?.first?.logName ?: tags.firstOrNull()?.simpleName ?: return@mapNotNull null
+
+            val width = textMeasurer.measure(label, style, maxLines = 1).size.width / density +
+                    REFS_CHIP_EXTRA_WIDTH +
+                    (if (shownBranch?.second != null) REFS_REMOTE_ICON_WIDTH else 0) +
+                    (if (shownBranch?.first?.isSameBranch(logState.currentBranch) == true) REFS_CURRENT_BRANCH_ICON_WIDTH else 0) +
+                    (if (branches.size + tags.size > 1) REFS_COUNTER_WIDTH else 0)
+
+            (shownBranch != null) to width
+        }.partition { it.first }
+
+        (branchWidths.ifEmpty { tagWidths }.map { it.second }.maxWithoutOutliers(REFS_MIN_SLACK) ?: 0f).coerceIn(REFS_MIN_WIDTH.toFloat(), REFS_MAX_WIDTH.toFloat())
+    }
+}
+
+/**
+ * Largest value that isn't an outlier, so a few extreme rows don't set the size of everything else, while values
+ * only a bit above the rest still fit. Outliers are above Q3 + 1.5 × IQR (Tukey's fence), and at least [minSlack]
+ * above Q3, for when most values are equal and the IQR is 0.
+ */
+internal fun List<Float>.maxWithoutOutliers(minSlack: Float): Float? {
+    if (isEmpty()) return null
+
+    val sorted = sorted()
+    val q1 = sorted[(sorted.size - 1) / 4]
+    val q3 = sorted[(sorted.size * 3 - 1) / 4]
+    val fence = q3 + max(1.5f * (q3 - q1), minSlack)
+
+    return sorted.last { it <= fence }
 }
 
 fun getBranchesGrouped(groupBranches: Boolean, branches: List<Branch>): List<Pair<Branch, Branch?>> {
