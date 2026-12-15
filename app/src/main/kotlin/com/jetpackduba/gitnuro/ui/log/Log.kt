@@ -75,6 +75,7 @@ import kotlin.math.max
 import org.eclipse.jgit.lib.Constants
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 private val colors = listOf(
     Color(0xFF42a5f5),
@@ -149,6 +150,7 @@ fun Log(
     val logStatus = logStatusState.value
     val verticalScrollState by viewModel.verticalListState.collectAsState()
     var graphPadding by remember(viewModel) { mutableStateOf(viewModel.graphPadding) }
+    var refsPadding by remember(viewModel) { mutableStateOf(viewModel.refsPadding) }
     var searchFocusRequestKey by remember { mutableStateOf(0) }
 
     LaunchedEffect(viewModel) {
@@ -192,6 +194,7 @@ fun Log(
             selectedItem = selectedItem,
             repositoryState = repositoryState,
             graphPadding = graphPadding,
+            refsPadding = refsPadding,
             onRequestMoreLogItems = { firstVisibleItemIndex -> viewModel.loadMoreLogItems(firstVisibleItemIndex) },
             onCreateBranch = onCreateBranch,
             onResetBranch = onResetBranch,
@@ -201,6 +204,10 @@ fun Log(
             onGraphPaddingChange = { newGraphPadding ->
                 graphPadding += newGraphPadding
                 viewModel.graphPadding = graphPadding
+            },
+            onRefsPaddingChange = { delta, minRefsPadding ->
+                refsPadding = (refsPadding + delta).coerceAtLeast(minRefsPadding)
+                viewModel.refsPadding = refsPadding
             },
             onAction = { viewModel.onAction(it) },
             searchView = {
@@ -226,6 +233,7 @@ private fun LogView(
     selectedItem: SelectedItem,
     repositoryState: RepositoryState,
     graphPadding: Float,
+    refsPadding: Float,
     onRequestMoreLogItems: (Int) -> Unit,
     onCreateBranch: (Commit) -> Unit,
     onResetBranch: (Commit) -> Unit,
@@ -233,6 +241,7 @@ private fun LogView(
     onChangeUpstreamBranch: (Branch) -> Unit,
     onRenameBranch: (Branch) -> Unit,
     onGraphPaddingChange: (Float) -> Unit,
+    onRefsPaddingChange: (delta: Float, min: Float) -> Unit,
     onAction: (LogAction) -> Unit,
     searchView: @Composable (LogSearch.SearchResults) -> Unit,
 ) {
@@ -272,7 +281,10 @@ private fun LogView(
             .background(MaterialTheme.colors.background)
             .fillMaxSize()
     ) {
-        val refsWidth = rememberRefsWidth(logState)
+        val fittedRefsWidth = rememberRefsWidth(logState)
+        val refsWidth = if (fittedRefsWidth > 0f) max(fittedRefsWidth + refsPadding, REFS_MIN_WIDTH.toFloat()) else 0f
+        // Dragging the refs divider offsets the fitted width, never below the minimum so dragging back responds at once
+        val onRefsDrag: (Float) -> Unit = { delta -> onRefsPaddingChange(delta, REFS_MIN_WIDTH - fittedRefsWidth) }
         val lanesWidth = remember(commitList) {
             val lanes = commitList.values.take(RECENT_COMMITS_FOR_WIDTH).map { (it.passingLanes + it.mergingLanes + it.forkingOffLanes + it.lane).max().toFloat() }
             // Lane n is centered at (n + 1) lanes
@@ -302,6 +314,8 @@ private fun LogView(
 
         GraphHeader(
             graphWidth = graphWidth,
+            refsWidth = refsWidth.dp,
+            onRefsWidthChange = onRefsDrag,
             onPaddingChange = {
                 onGraphPaddingChange(it)
             },
@@ -658,6 +672,8 @@ private fun scrollOnNewCommitAdded(
 @Composable
 fun GraphHeader(
     graphWidth: Dp,
+    refsWidth: Dp,
+    onRefsWidthChange: (Float) -> Unit,
     onPaddingChange: (Float) -> Unit,
     onShowSearch: () -> Unit,
 ) {
@@ -671,17 +687,38 @@ fun GraphHeader(
                 .background(MaterialTheme.colors.tertiarySurface),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            val density = LocalDensity.current.density
+
+            // Branches beside the graph get their own header, whose divider sets their width
+            if (refsWidth > 0.dp) {
+                Text(
+                    modifier = Modifier
+                        .width(refsWidth - (DIVIDER_WIDTH / 2).dp)
+                        .padding(start = 16.dp),
+                    text = stringResource(Res.string.settings_entry_branches),
+                    color = MaterialTheme.colors.onBackground,
+                    style = MaterialTheme.typography.body2,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+
+                SimpleDividerLog(
+                    modifier = Modifier.draggable(
+                        rememberDraggableState { onRefsWidthChange(it / density) },
+                        Orientation.Horizontal,
+                    ),
+                )
+            }
+
             Text(
                 modifier = Modifier
-                    .width(graphWidth)
+                    .width(if (refsWidth > 0.dp) graphWidth - refsWidth - (DIVIDER_WIDTH / 2).dp else graphWidth)
                     .padding(start = 16.dp),
                 text = "Graph",
                 color = MaterialTheme.colors.onBackground,
                 style = MaterialTheme.typography.body2,
                 maxLines = 1,
             )
-
-            val density = LocalDensity.current.density
 
             SimpleDividerLog(
                 modifier = Modifier.draggable(
