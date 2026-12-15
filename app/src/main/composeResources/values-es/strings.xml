@@ -257,7 +257,7 @@
     <string name="settings_appearence_theme_option_dark">Oscuro</string>
     <string name="settings_appearence_theme_option_custom">Personalizado</string>
     <string name="settings_appearence_custom_theme_title">Tema personalizado</string>
-    <string name="settings_appearence_custom_theme_description">Archivo JSON del tema</string>
+    <string name="settings_appearence_custom_theme_description">Colores del tema en JSON. Cada color es un hex AARRGGBB</string>
     <string name="settings_appearence_line_spacing_title">Espaciado de listas</string>
     <string name="settings_appearence_line_spacing_description">Espacio entre elementos de lista</string>
     <string name="settings_appearence_line_spacing_option_spaced">Espaciado</string>

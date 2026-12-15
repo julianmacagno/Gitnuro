@@ -26,8 +26,10 @@ import com.jetpackduba.gitnuro.domain.models.ui.Theme
 import com.jetpackduba.gitnuro.extensions.handMouseClickable
 import com.jetpackduba.gitnuro.extensions.toSmartSystemString
 import com.jetpackduba.gitnuro.theme.backgroundSelected
+import com.jetpackduba.gitnuro.theme.colorsSchemeOf
 import com.jetpackduba.gitnuro.theme.onBackgroundSecondary
 import com.jetpackduba.gitnuro.theme.outlinedTextFieldColors
+import com.jetpackduba.gitnuro.theme.toPrettyJson
 import com.jetpackduba.gitnuro.ui.components.AdjustableOutlinedTextField
 import com.jetpackduba.gitnuro.ui.components.AppSwitch
 import com.jetpackduba.gitnuro.ui.components.PrimaryButton
@@ -627,6 +629,19 @@ private fun CommitsHistory(settingsViewState: SettingsViewState, onAction: (Sett
     )
 }
 
+// The palettes' own names, not translated
+private val presetThemeNames = mapOf(
+    Theme.NORD to "Nord",
+    Theme.DRACULA to "Dracula",
+    Theme.GRUVBOX_DARK to "Gruvbox dark",
+    Theme.SOLARIZED_DARK to "Solarized dark",
+    Theme.SOLARIZED_LIGHT to "Solarized light",
+    Theme.CATPPUCCIN_MOCHA to "Catppuccin Mocha",
+    Theme.CATPPUCCIN_LATTE to "Catppuccin Latte",
+    Theme.TOKYO_NIGHT to "Tokyo Night",
+    Theme.MONOKAI to "Monokai",
+)
+
 @Composable
 private fun Appearance(settingsViewState: SettingsViewState, onAction: (SettingsAction) -> Unit) {
     val appLanguage = settingsViewState.appLanguage
@@ -645,8 +660,12 @@ private fun Appearance(settingsViewState: SettingsViewState, onAction: (Settings
     val themeLists = listOf(
         DropDownOption(Theme.LIGHT, stringResource(Res.string.settings_appearence_theme_option_light)),
         DropDownOption(Theme.DARK, stringResource(Res.string.settings_appearence_theme_option_dark)),
+    ) + presetThemeNames.map { (theme, name) -> DropDownOption(theme, name) } + listOf(
         DropDownOption(Theme.CUSTOM, stringResource(Res.string.settings_appearence_theme_option_custom)),
     )
+
+    // Seeds an empty custom theme. Dark when the dialog opens already on Custom.
+    var themeBeforeCustom by remember { mutableStateOf(Theme.DARK) }
 
     SettingDropDown(
         title = stringResource(Res.string.settings_appearence_theme_title),
@@ -654,6 +673,7 @@ private fun Appearance(settingsViewState: SettingsViewState, onAction: (Settings
         dropDownOptions = themeLists,
         currentOption = currentTheme,
         onOptionSelected = { themeDropDown ->
+            if (currentTheme != Theme.CUSTOM) themeBeforeCustom = currentTheme
             onAction(SettingsAction.SetConfig(GlobalConfig.Theme(themeDropDown.value)))
         }
     )
@@ -662,6 +682,14 @@ private fun Appearance(settingsViewState: SettingsViewState, onAction: (Settings
         val scope = rememberCoroutineScope()
         var themeJson by remember { mutableStateOf(customTheme.orEmpty()) }
         var themeJob: Job? = null
+
+        // Never show an empty field: start from the theme in use so the format is right there to edit
+        LaunchedEffect(Unit) {
+            if (themeJson.isBlank()) {
+                themeJson = colorsSchemeOf(themeBeforeCustom).toPrettyJson()
+                onAction(SettingsAction.SetConfig(GlobalConfig.CustomTheme(themeJson)))
+            }
+        }
 
         SettingTextInput(
             title = stringResource(Res.string.settings_appearence_custom_theme_title),
