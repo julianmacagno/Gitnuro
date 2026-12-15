@@ -1508,8 +1508,12 @@ private fun DrawScope.graphArc(
         moveTo(x1, y1)
 
         when (style) {
-            // Leaves the node horizontally and reaches the edge vertically, as the lines it joins
-            LogStyle.CURVED -> cubicTo(x3, y1, x3, y1, x3, y3)
+            // An S that leaves the node and reaches the edge vertically, bending over the whole half row
+            LogStyle.CURVED -> {
+                val yMid = (y1 + y3) / 2
+                cubicTo(x1, yMid, x3, yMid, x3, y3)
+            }
+
             LogStyle.METRO -> {
                 lineTo(x2, y1)
                 lineTo(x3, y2)
