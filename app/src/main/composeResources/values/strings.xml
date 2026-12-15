@@ -444,8 +444,28 @@
     <string name="whats_new_section_new">New</string>
     <string name="whats_new_section_improved">Improved</string>
     <string name="whats_new_section_fixed">Fixed</string>
-    <string-array name="whats_new_new">
+    <string-array name="whats_new_2_4_new">
         <item>Give repositories your own name, from the recent list or by right clicking their tab.</item>
+        <item>Option to hide the side panel and open branches, remotes, tags, stashes and submodules from the top bar. Right-click a selector to minimize it to just its icon.</item>
+        <item>Option to show branches and tags beside the graph, with the author's avatar in each commit.</item>
+        <item>Choose a style for the commit graph in settings: Normal, Flat, Curved, Metro or Minimal.</item>
+        <item>Option to tint each commit row with its branch color, separate from the graph style.</item>
+        <item>New color themes: Nord, Dracula, Gruvbox, Solarized, Catppuccin, Tokyo Night and Monokai, in Settings &gt; Appearance &gt; Theme. Custom now starts from the colors of your current theme, ready to edit.</item>
+        <item>Fetch or pull any branch from its context menu without checking it out, and merge the current branch into another one.</item>
+        <item>Manage your GitHub and GitLab accounts in Settings &gt; Accounts. Accounts already saved in git are detected.</item>
+    </string-array>
+    <string-array name="whats_new_2_4_improved">
+        <item>Credentials are saved and read with git's own credential helpers, the same as on the command line.</item>
+        <item>The graph column fits its width to the lanes and branch names it shows. Drag the divider in its header to resize the branches beside it.</item>
+        <item>Widening the branches beside the graph shows more of them, and hovering a branch or tag shows its full name.</item>
+        <item>Simpler settings, with fewer tabs.</item>
+        <item>New defaults: side by side diff, 5 lines of context, automatic fetch of all remotes, merges without fast-forward and hidden side panel.</item>
+    </string-array>
+    <string-array name="whats_new_2_4_fixed">
+        <item>Credential helpers set up by the GitHub CLI (gh auth setup-git) no longer fail on Linux.</item>
+        <item>The top bar buttons no longer overlap, and the central ones are centered in the window.</item>
+    </string-array>
+    <string-array name="whats_new_2_3_new">
         <item>Organize your tabs in repository groups.</item>
         <item>Open several repositories at once.</item>
         <item>Stage, unstage or discard just the text you select in the diff.</item>
@@ -464,10 +484,8 @@
         <item>Choose the app language: English or Spanish.</item>
         <item>Confirm before deleting branches, configurable from settings.</item>
         <item>Undo the last commit, merge, pull or rebase with the Undo button.</item>
-        <item>Option to hide the side panel and open branches, remotes, tags, stashes and submodules from the top bar. Right-click a selector to minimize it to just its icon.</item>
-        <item>Choose a style for the commit graph in settings: Normal, Flat, Curved, Metro or Minimal.</item>
     </string-array>
-    <string-array name="whats_new_improved">
+    <string-array name="whats_new_2_3_improved">
         <item>Works with Java 17 or newer.</item>
         <item>Better syntax highlighting.</item>
         <item>Unstaged changes are shown first.</item>
@@ -476,9 +494,8 @@
         <item>New look for the open repository menu.</item>
         <item>30% faster and 70% lighter.</item>
         <item>Twice as smooth scrolling on Linux.</item>
-        <item>The graph column fits its width to the lanes and branch names it shows. Drag the divider in its header to resize the branches beside it.</item>
     </string-array>
-    <string-array name="whats_new_fixed">
+    <string-array name="whats_new_2_3_fixed">
         <item>The diff now closes after you commit the file.</item>
         <item>Interactive rebase now opens even with a diff open.</item>
         <item>Switching to another diff now starts at the top.</item>
@@ -487,7 +504,6 @@
         <item>Rebasing no longer crashes when a submodule has conflicts.</item>
         <item>Branches and tags refresh after fetching all remotes.</item>
         <item>A failed hook shows its name again.</item>
-        <item>Credential helpers set up by the GitHub CLI (gh auth setup-git) no longer fail on Linux.</item>
     </string-array>
 
     <!-- Delete branch confirmation dialog -->
