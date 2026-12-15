@@ -8,7 +8,6 @@ import javax.inject.Inject
 private const val SYSTEM_DEFAULT = "system_default"
 private const val ENGLISH = "english"
 private const val SPANISH = "spanish"
-private const val CATALAN = "catalan"
 
 class AppLanguageMapper @Inject constructor() : DataMapper<AppLanguage?, String?> {
     override fun toData(value: AppLanguage?): String? {
@@ -16,7 +15,6 @@ class AppLanguageMapper @Inject constructor() : DataMapper<AppLanguage?, String?
             AppLanguage.SYSTEM_DEFAULT -> SYSTEM_DEFAULT
             AppLanguage.ENGLISH -> ENGLISH
             AppLanguage.SPANISH -> SPANISH
-            AppLanguage.CATALAN -> CATALAN
             null -> null
         }
     }
@@ -27,7 +25,6 @@ class AppLanguageMapper @Inject constructor() : DataMapper<AppLanguage?, String?
             SYSTEM_DEFAULT -> AppLanguage.SYSTEM_DEFAULT
             ENGLISH -> AppLanguage.ENGLISH
             SPANISH -> AppLanguage.SPANISH
-            CATALAN -> AppLanguage.CATALAN
             else -> null
         }
     }

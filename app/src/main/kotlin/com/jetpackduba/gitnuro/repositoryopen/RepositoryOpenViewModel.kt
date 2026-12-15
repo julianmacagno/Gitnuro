@@ -94,6 +94,7 @@ class RepositoryOpenViewModel @Inject constructor(
     private val blameFileUseCase: BlameFileUseCase,
     updatesRepository: UpdatesRepository,
     private val fetchRemotesUseCase: FetchRemotesUseCase,
+    private val fetchBranchUseCase: FetchBranchUseCase,
     private val deleteRemoteInfoUseCase: DeleteRemoteInfoUseCase,
     private val checkoutCommitUseCase: CheckoutCommitUseCase,
     private val deleteBranchUseCase: DeleteBranchUseCase,
@@ -599,6 +600,34 @@ class RepositoryOpenViewModel @Inject constructor(
         }
     }
 
+    /** Merges the current branch into [target] (checking [target] out). */
+    fun mergeCurrentInto(target: Branch) {
+        val current = currentBranch.value.data ?: return
+
+        viewModelScope.launch {
+            mergeBranchUseCase(
+                current,
+                automaticStashDescription = getString(
+                    Res.string.merge_automatic_stash_description,
+                    current.simpleName,
+                    target.simpleName,
+                ),
+                into = target,
+            )
+        }
+    }
+
+    fun fetchBranch(branch: Branch) = fetchBranchUseCase(branch, fastForwardLocal = false)
+
+    /** Pulls the current branch as usual; any other local branch is fast-forwarded to its upstream. */
+    fun pullBranch(branch: Branch) {
+        if (branch.isSameBranch(currentBranch.value.data)) {
+            pull(PullType.DEFAULT)
+        } else {
+            fetchBranchUseCase(branch, fastForwardLocal = true)
+        }
+    }
+
     fun deleteLocalBranch(branch: Branch) {
         deleteBranch(branch) { deleteBranchUseCase(branch) }
     }
@@ -854,6 +883,9 @@ class RepositoryOpenViewModel @Inject constructor(
             is LogAction.DeleteStash -> deleteStash(action.commit)
             is LogAction.DeleteTag -> deleteTag(action.tag)
             is LogAction.Merge -> mergeBranch(action.branch)
+            is LogAction.MergeCurrentInto -> mergeCurrentInto(action.branch)
+            is LogAction.FetchBranch -> fetchBranch(action.branch)
+            is LogAction.PullBranch -> pullBranch(action.branch)
             is LogAction.PopStash -> popStash(action.commit)
             is LogAction.PullFromRemoteBranch -> pullFromRemoteBranch(action.branch)
             is LogAction.PushToRemoteBranch -> pushToRemoteBranch(action.branch)

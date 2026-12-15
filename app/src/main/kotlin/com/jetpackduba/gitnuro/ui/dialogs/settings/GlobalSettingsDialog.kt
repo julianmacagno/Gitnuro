@@ -773,7 +773,6 @@ private fun Appearance(settingsViewState: SettingsViewState, onAction: (Settings
 
 private val languagesLabels by lazy {
     mapOf(
-        AppLanguage.CATALAN to "Català",
         AppLanguage.ENGLISH to "English",
         AppLanguage.SPANISH to "Español",
     )

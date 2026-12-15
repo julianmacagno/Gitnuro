@@ -132,7 +132,9 @@
 
     <!-- Branch context menu -->
     <string name="branch_context_menu_checkout_branch">Checkout branch</string>
-    <string name="branch_context_menu_merge_branch">Merge branch</string>
+    <string name="branch_context_menu_merge_into">Merge "%1$s" into "%2$s"</string>
+    <string name="branch_context_menu_fetch_branch">Fetch</string>
+    <string name="branch_context_menu_pull_branch">Pull</string>
     <string name="branch_context_menu_rebase_branch">Rebase branch</string>
     <string name="branch_context_menu_push_current_to_target">Push "%1$s" to "%2$s"</string>
     <string name="branch_context_menu_pull_target_to_current">Pull "%1$s" to "%2$s"</string>
@@ -448,7 +450,7 @@
         <item>Renamed files are detected.</item>
         <item>Choose how many lines of context the diff shows.</item>
         <item>Delete several files at once.</item>
-        <item>Choose the app language: English, Spanish or Catalan.</item>
+        <item>Choose the app language: English or Spanish.</item>
         <item>Confirm before deleting branches, configurable from settings.</item>
         <item>Undo the last commit, merge, pull or rebase with the Undo button.</item>
         <item>Option to hide the side panel and open branches, remotes, tags, stashes and submodules from the top bar. Right-click a selector to minimize it to just its icon.</item>

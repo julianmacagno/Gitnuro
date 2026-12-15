@@ -10,6 +10,5 @@ fun AppLanguage.toLocaleValue(): String? {
         AppLanguage.SYSTEM_DEFAULT -> null
         AppLanguage.ENGLISH -> "en"
         AppLanguage.SPANISH -> "es"
-        AppLanguage.CATALAN -> "ca"
     }
 }

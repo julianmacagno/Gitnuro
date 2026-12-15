@@ -4,6 +4,7 @@ import com.jetpackduba.gitnuro.domain.UseCaseExecutor
 import com.jetpackduba.gitnuro.domain.errors.Either
 import com.jetpackduba.gitnuro.domain.errors.bind
 import com.jetpackduba.gitnuro.domain.interfaces.ICheckHasUncommittedChangesGitAction
+import com.jetpackduba.gitnuro.domain.interfaces.ICheckoutBranchGitAction
 import com.jetpackduba.gitnuro.domain.interfaces.ICreateSnapshotStashGitAction
 import com.jetpackduba.gitnuro.domain.interfaces.IDeleteStashGitAction
 import com.jetpackduba.gitnuro.domain.interfaces.IMergeBranchGitAction
@@ -21,9 +22,14 @@ class MergeBranchUseCase @Inject constructor(
     private val useCaseExecutor: UseCaseExecutor,
     private val deleteStashGitAction: IDeleteStashGitAction,
     private val createSnapshotStashGitAction: ICreateSnapshotStashGitAction,
+    private val checkoutBranchGitAction: ICheckoutBranchGitAction,
 ) {
 
-    operator fun invoke(branch: Branch, automaticStashDescription: String) {
+    /**
+     * Merges [branch] into the current branch or, when [into] is set, checks out [into] first and merges [branch]
+     * there.
+     */
+    operator fun invoke(branch: Branch, automaticStashDescription: String, into: Branch? = null) {
         useCaseExecutor.executeLaunch(
             TaskType.MergeBranch,
             refreshEvenIfFailed = true,
@@ -42,6 +48,10 @@ class MergeBranchUseCase @Inject constructor(
                         includeUntracked = true
                     ).bind()
                 }
+            }
+
+            if (into != null) {
+                checkoutBranchGitAction(repositoryPath, into).bind()
             }
 
             val result = mergeBranchGitAction(repositoryPath, branch, fastForwardMerge)

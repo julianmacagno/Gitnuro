@@ -208,6 +208,9 @@ fun LazyListScope.localBranches(
                 onBranchDoubleClicked = { viewModel.checkoutBranch(branch) },
                 onCheckoutBranch = { viewModel.checkoutBranch(it) },
                 onMergeBranch = { viewModel.mergeBranch(it) },
+                onMergeCurrentInto = { viewModel.mergeCurrentInto(it) },
+                onFetchBranch = { viewModel.fetchBranch(it) },
+                onPullBranch = { viewModel.pullBranch(it) },
                 onRebaseBranch = { viewModel.rebaseBranch(it) },
                 onDeleteBranch = { viewModel.deleteLocalBranch(it) },
                 onChangeDefaultUpstreamBranch = { onChangeDefaultUpstreamBranch(it) },
@@ -296,6 +299,7 @@ fun LazyListScope.remotes(
                         onPullRemoteBranch = { viewModel.pullFromRemoteBranch(it) },
                         onRebaseRemoteBranch = { viewModel.rebaseBranch(it) },
                         onMergeRemoteBranch = { viewModel.mergeBranch(it) },
+                        onFetchBranch = { viewModel.fetchBranch(it) },
                         onCopyBranchNameToClipboard = {
                             scope.launch {
                                 clipboard.setClipboardText(it.simpleName)
@@ -461,6 +465,9 @@ private fun Branch(
     onBranchDoubleClicked: () -> Unit,
     onCheckoutBranch: (Branch) -> Unit,
     onMergeBranch: (Branch) -> Unit,
+    onMergeCurrentInto: (Branch) -> Unit,
+    onFetchBranch: (Branch) -> Unit,
+    onPullBranch: (Branch) -> Unit,
     onRebaseBranch: (Branch) -> Unit,
     onDeleteBranch: (Branch) -> Unit,
     onChangeDefaultUpstreamBranch: (Branch) -> Unit,
@@ -478,6 +485,9 @@ private fun Branch(
                 isLocal = true,
                 onCheckoutBranch = onCheckoutBranch,
                 onMergeBranch = onMergeBranch,
+                onMergeCurrentInto = onMergeCurrentInto,
+                onFetchBranch = onFetchBranch,
+                onPullBranch = onPullBranch,
                 onDeleteBranch = onDeleteBranch,
                 onRebaseBranch = onRebaseBranch,
                 onPushToRemoteBranch = {},
@@ -560,6 +570,7 @@ private fun RemoteBranches(
     onPullRemoteBranch: (Branch) -> Unit,
     onRebaseRemoteBranch: (Branch) -> Unit,
     onMergeRemoteBranch: (Branch) -> Unit,
+    onFetchBranch: (Branch) -> Unit,
     onCopyBranchNameToClipboard: (Branch) -> Unit,
 ) {
     ContextMenu(
@@ -571,6 +582,9 @@ private fun RemoteBranches(
                 isLocal = false,
                 onCheckoutBranch = onCheckoutBranch,
                 onMergeBranch = onMergeRemoteBranch,
+                onMergeCurrentInto = {},
+                onFetchBranch = onFetchBranch,
+                onPullBranch = {},
                 onDeleteBranch = {},
                 onDeleteRemoteBranch = onDeleteBranch,
                 onRebaseBranch = onRebaseRemoteBranch,
