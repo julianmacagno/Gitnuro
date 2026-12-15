@@ -42,6 +42,8 @@ import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -1119,8 +1121,8 @@ fun CommitMessage(
 }
 
 /**
- * Tags and branches of a commit. [compact] shows only one ref (the current branch first) plus a "+N" counter,
- * to fit the fixed width refs area of the graph column. [flat] uses colored labels instead of bordered chips.
+ * Tags and branches of a commit. [compact] shows the refs that fit the refs area of the graph column (the current
+ * branch first, tags only when there are no branches) plus a "+N" counter for the rest. [flat] uses colored labels instead of bordered chips.
  */
 @Composable
 fun CommitRefs(
@@ -1151,75 +1153,94 @@ fun CommitRefs(
         getBranchesGrouped(groupBranchesWithRemotes, branches)
     }
 
-    // Compact: a single ref, preferring the current branch, then any branch, then a tag
-    val shownBranches = if (compact) {
-        branchesGrouped.sortedByDescending { it.first.isSameBranch(currentBranch) }.take(1)
-    } else {
-        branchesGrouped
-    }
-    val shownTags = when {
-        !compact -> tags
-        shownBranches.isEmpty() -> tags.take(1)
-        else -> emptyList()
-    }
-    val hiddenRefs = tags.filterNot { it in shownTags }.map { it.simpleName } +
-            branchesGrouped.filterNot { it in shownBranches }.map { it.first.logName }
+    val textMeasurer = rememberTextMeasurer()
+    val style = MaterialTheme.typography.body2
+    val density = LocalDensity.current.density
 
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        for (tag in shownTags) {
-            Box(modifier = Modifier.weight(1f, fill = false)) {
-                TagChip(
-                    tag = tag,
-                    flat = flat,
-                    color = color,
-                    onCheckoutTag = { onCheckoutTag(tag) },
-                    onDeleteTag = { onDeleteTag(tag) },
-                )
-            }
+    BoxWithConstraints {
+        val sortedBranches = remember(branchesGrouped, currentBranch) {
+            branchesGrouped.sortedByDescending { it.first.isSameBranch(currentBranch) }
         }
-
-        for ((branch, trackingRemoteBranch) in shownBranches) {
-            Box(modifier = Modifier.weight(1f, fill = false)) {
-                BranchChip(
-                    branch = branch,
-                    trackingRemoteBranch = trackingRemoteBranch,
-                    flat = flat,
-                    color = color,
-                    currentBranch = currentBranch,
-                    isCurrentBranch = branch.isSameBranch(currentBranch),
-                    onCheckoutBranch = { onCheckoutBranch(it) },
-                    onMergeBranch = { onMergeBranch(it) },
-                    onMergeCurrentInto = { onMergeCurrentInto(it) },
-                    onFetchBranch = { onFetchBranch(it) },
-                    onPullBranch = { onPullBranch(it) },
-                    onDeleteBranch = { onDeleteBranch(it) },
-                    onDeleteRemoteBranch = { onDeleteRemoteBranch(it) },
-                    onRebaseBranch = { onRebaseBranch(it) },
-                    onPullRemoteBranch = { onPullRemoteBranch(it) },
-                    onPushRemoteBranch = { onPushRemoteBranch(it) },
-                    onChangeDefaultUpstreamBranch = { onChangeDefaultUpstreamBranch(it) },
-                    onRenameBranch = { onRenameBranch(it) },
-                    onCopyBranchNameToClipboard = { onCopyBranchNameToClipboard(it) },
-                )
+        // Compact: the refs that fit, so widening the column shows more of them
+        val fittingRefs = if (compact) {
+            val widths = remember(sortedBranches, tags, currentBranch, style, density) {
+                if (sortedBranches.isNotEmpty()) {
+                    sortedBranches.map { (branch, trackingRemoteBranch) ->
+                        textMeasurer.refLabelWidth(branch.logName, style, density, trackingRemoteBranch != null, branch.isSameBranch(currentBranch))
+                    }
+                } else {
+                    tags.map { textMeasurer.refLabelWidth(it.simpleName, style, density) }
+                }
             }
+            fittingRefsCount(widths, maxWidth.value, hiddenAfter = if (sortedBranches.isNotEmpty()) tags.size else 0)
+        } else {
+            Int.MAX_VALUE
         }
+        val shownBranches = if (compact) sortedBranches.take(fittingRefs) else branchesGrouped
+        val shownTags = when {
+            !compact -> tags
+            shownBranches.isEmpty() -> tags.take(fittingRefs)
+            else -> emptyList()
+        }
+        val hiddenRefs = tags.filterNot { it in shownTags }.map { it.simpleName } +
+                branchesGrouped.filterNot { it in shownBranches }.map { it.first.logName }
 
-        if (hiddenRefs.isNotEmpty()) {
-            InstantTooltip(
-                text = hiddenRefs.joinToString("\n"),
-                position = InstantTooltipPosition.RIGHT,
-            ) {
-                Text(
-                    text = "+${hiddenRefs.size}",
-                    style = MaterialTheme.typography.caption,
-                    color = if (flat) MaterialTheme.colors.onBackground else MaterialTheme.colors.background,
-                    maxLines = 1,
-                    modifier = Modifier
-                        .padding(end = 4.dp)
-                        .clip(RoundedCornerShape(if (flat) 3.dp else 16.dp))
-                        .background(if (flat) flatChipBackground(color) else color)
-                        .padding(horizontal = 6.dp, vertical = 3.dp),
-                )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            for (tag in shownTags) {
+                Box(modifier = Modifier.weight(1f, fill = false)) {
+                    TagChip(
+                        tag = tag,
+                        flat = flat,
+                        color = color,
+                        onCheckoutTag = { onCheckoutTag(tag) },
+                        onDeleteTag = { onDeleteTag(tag) },
+                    )
+                }
+            }
+
+            for ((branch, trackingRemoteBranch) in shownBranches) {
+                Box(modifier = Modifier.weight(1f, fill = false)) {
+                    BranchChip(
+                        branch = branch,
+                        trackingRemoteBranch = trackingRemoteBranch,
+                        flat = flat,
+                        color = color,
+                        currentBranch = currentBranch,
+                        isCurrentBranch = branch.isSameBranch(currentBranch),
+                        onCheckoutBranch = { onCheckoutBranch(it) },
+                        onMergeBranch = { onMergeBranch(it) },
+                        onMergeCurrentInto = { onMergeCurrentInto(it) },
+                        onFetchBranch = { onFetchBranch(it) },
+                        onPullBranch = { onPullBranch(it) },
+                        onDeleteBranch = { onDeleteBranch(it) },
+                        onDeleteRemoteBranch = { onDeleteRemoteBranch(it) },
+                        onRebaseBranch = { onRebaseBranch(it) },
+                        onPullRemoteBranch = { onPullRemoteBranch(it) },
+                        onPushRemoteBranch = { onPushRemoteBranch(it) },
+                        onChangeDefaultUpstreamBranch = { onChangeDefaultUpstreamBranch(it) },
+                        onRenameBranch = { onRenameBranch(it) },
+                        onCopyBranchNameToClipboard = { onCopyBranchNameToClipboard(it) },
+                    )
+                }
+            }
+
+            if (hiddenRefs.isNotEmpty()) {
+                InstantTooltip(
+                    text = hiddenRefs.joinToString("\n"),
+                    position = InstantTooltipPosition.RIGHT,
+                ) {
+                    Text(
+                        text = "+${hiddenRefs.size}",
+                        style = MaterialTheme.typography.caption,
+                        color = if (flat) MaterialTheme.colors.onBackground else MaterialTheme.colors.background,
+                        maxLines = 1,
+                        modifier = Modifier
+                            .padding(end = 4.dp)
+                            .clip(RoundedCornerShape(if (flat) 3.dp else 16.dp))
+                            .background(if (flat) flatChipBackground(color) else color)
+                            .padding(horizontal = 6.dp, vertical = 3.dp),
+                    )
+                }
             }
         }
     }
@@ -1246,17 +1267,47 @@ private fun rememberRefsWidth(logState: LogState): Float {
             val shownBranch = branches.firstOrNull { it.first.isSameBranch(logState.currentBranch) } ?: branches.firstOrNull()
             val label = shownBranch?.first?.logName ?: tags.firstOrNull()?.simpleName ?: return@mapNotNull null
 
-            val width = textMeasurer.measure(label, style, maxLines = 1).size.width / density +
-                    REFS_CHIP_EXTRA_WIDTH +
-                    (if (shownBranch?.second != null) REFS_REMOTE_ICON_WIDTH else 0) +
-                    (if (shownBranch?.first?.isSameBranch(logState.currentBranch) == true) REFS_CURRENT_BRANCH_ICON_WIDTH else 0) +
-                    (if (branches.size + tags.size > 1) REFS_COUNTER_WIDTH else 0)
+            val width = textMeasurer.refLabelWidth(
+                label = label,
+                style = style,
+                density = density,
+                trackingRemote = shownBranch?.second != null,
+                isCurrentBranch = shownBranch?.first?.isSameBranch(logState.currentBranch) == true,
+            ) + (if (branches.size + tags.size > 1) REFS_COUNTER_WIDTH else 0)
 
             (shownBranch != null) to width
         }.partition { it.first }
 
         (branchWidths.ifEmpty { tagWidths }.map { it.second }.maxWithoutOutliers(REFS_MIN_SLACK) ?: 0f).coerceIn(REFS_MIN_WIDTH.toFloat(), REFS_MAX_WIDTH.toFloat())
     }
+}
+
+/**
+ * Width in dp of a ref label of [CommitRefs] in compact mode, with its icons and the line that joins it with the node.
+ */
+private fun TextMeasurer.refLabelWidth(
+    label: String,
+    style: TextStyle,
+    density: Float,
+    trackingRemote: Boolean = false,
+    isCurrentBranch: Boolean = false,
+): Float = measure(label, style, maxLines = 1).size.width / density +
+        REFS_CHIP_EXTRA_WIDTH +
+        (if (trackingRemote) REFS_REMOTE_ICON_WIDTH else 0) +
+        (if (isCurrentBranch) REFS_CURRENT_BRANCH_ICON_WIDTH else 0)
+
+/**
+ * How many labels of [widths] fit one after another in [available] dp, leaving room for the "+N" counter when some
+ * are left out, [hiddenAfter] being refs that are never shown. The first one is always shown, ellipsized if needed.
+ */
+internal fun fittingRefsCount(widths: List<Float>, available: Float, hiddenAfter: Int): Int {
+    var used = 0f
+    for (i in widths.indices) {
+        used += widths[i]
+        val hidden = widths.size - i - 1 + hiddenAfter
+        if (i > 0 && used + (if (hidden > 0) REFS_COUNTER_WIDTH else 0) > available) return i
+    }
+    return widths.size
 }
 
 /**
@@ -1853,16 +1904,16 @@ fun Chip(
                         )
                     }
                 }
-                Text(
-                    text = text,
-                    style = MaterialTheme.typography.body2,
-                    color = MaterialTheme.colors.onBackground,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier
-                        .weight(1f, fill = false)
-                        .padding(horizontal = 6.dp, vertical = if (flat) 3.dp else 0.dp)
-                )
+                InstantTooltip(text = text, modifier = Modifier.weight(1f, fill = false)) {
+                    Text(
+                        text = text,
+                        style = MaterialTheme.typography.body2,
+                        color = MaterialTheme.colors.onBackground,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(horizontal = 6.dp, vertical = if (flat) 3.dp else 0.dp)
+                    )
+                }
 
                 endingContent()
             }
