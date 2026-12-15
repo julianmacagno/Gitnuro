@@ -250,7 +250,9 @@
     <string name="settings_appearence_theme_option_dark">Oscuro</string>
     <string name="settings_appearence_theme_option_custom">Personalizado</string>
     <string name="settings_appearence_custom_theme_title">Tema personalizado</string>
-    <string name="settings_appearence_custom_theme_description">Archivo JSON del tema</string>
+    <string name="settings_appearence_custom_theme_description">Colores del tema en JSON. Cada color es un hex AARRGGBB</string>
+    <string name="settings_appearence_theme_preset_title">Tema predefinido</string>
+    <string name="settings_appearence_theme_preset_description">Rellena el tema personalizado con una paleta incluida</string>
     <string name="settings_appearence_line_spacing_title">Espaciado de listas</string>
     <string name="settings_appearence_line_spacing_description">Espacio entre elementos de lista</string>
     <string name="settings_appearence_line_spacing_option_spaced">Espaciado</string>
@@ -442,6 +444,7 @@
         <item>Confirmación antes de eliminar ramas, configurable.</item>
         <item>Deshaz el último commit, merge, pull o rebase con el botón Deshacer.</item>
         <item>Opción para ocultar el panel lateral y abrir ramas, remotes, tags, stashes y submódulos desde la barra superior. Clic derecho en un selector para minimizarlo a solo su ícono.</item>
+        <item>Temas de color incluidos: Nord, Dracula, Gruvbox, Solarized, Catppuccin, Tokyo Night y Monokai. Elige Personalizado en Ajustes &gt; Apariencia &gt; Tema y luego un tema predefinido, o edita los colores partiendo de tu tema actual.</item>
     </string-array>
     <string-array name="whats_new_improved">
         <item>Funciona con Java 17 o posterior.</item>
