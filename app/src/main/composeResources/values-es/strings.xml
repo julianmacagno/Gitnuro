@@ -237,6 +237,10 @@
     <string name="settings_commmits_history_show_author_description">Autor de cada commit</string>
     <string name="settings_commmits_history_show_author_with_email_title">Mostrar correo del autor</string>
     <string name="settings_commmits_history_show_author_with_email_description">Añade el correo junto al autor</string>
+    <string name="settings_commmits_history_refs_in_graph_title">Ramas junto al gráfico</string>
+    <string name="settings_commmits_history_refs_in_graph_description">Ramas y etiquetas a la izquierda del gráfico</string>
+    <string name="settings_appearence_flat_style_title">Estilo plano</string>
+    <string name="settings_appearence_flat_style_description">Etiquetas y filas con el color de su rama</string>
     <string name="settings_appearence_language_title">Idioma</string>
     <string name="settings_appearence_language_description">Idioma de la app</string>
     <string name="settings_appearence_theme_title">Tema</string>
@@ -448,6 +452,7 @@
         <item>Nuevo diseño del menú para abrir repositorios.</item>
         <item>Un 30% más rápido y un 70% más liviano.</item>
         <item>El scroll es el doble de fluido en Linux.</item>
+        <item>La columna del grafo ajusta su ancho a las líneas y nombres de ramas que muestra.</item>
     </string-array>
     <string-array name="whats_new_fixed">
         <item>El diff ahora se cierra después de commitear el archivo.</item>

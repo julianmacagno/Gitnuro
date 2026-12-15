@@ -24,6 +24,8 @@ interface GlobalSettingsRepository {
     val dateFormatUseRelative: Flow<Boolean?>
     val showAuthorInLog: Flow<Boolean?>
     val showAuthorWithEmailInLog: Flow<Boolean?>
+    val refsInGraphColumn: Flow<Boolean?>
+    val flatStyle: Flow<Boolean?>
     val avatarProvider: Flow<AvatarProviderType?>
     val swapStatusPanes: Flow<Boolean?>
     val showChangesAsTree: Flow<Boolean?>

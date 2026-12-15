@@ -422,6 +422,8 @@ class RepositoryOpenViewModel @Inject constructor(
         showAuthor = appSettings.showAuthorInLog,
         showAuthorWithEmail = appSettings.showAuthorWithEmailInLog,
     )
+        .combine(appSettings.refsInGraphColumn) { state, value -> state.copy(refsInGraphColumn = value) }
+        .combine(appSettings.flatStyle) { state, value -> state.copy(flatStyle = value) }
         .stateIn(LogState(true))
 
 

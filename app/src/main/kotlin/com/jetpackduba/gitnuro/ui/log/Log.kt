@@ -28,6 +28,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -41,6 +42,7 @@ import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -69,6 +71,7 @@ import com.jetpackduba.gitnuro.ui.context_menu.*
 import com.jetpackduba.gitnuro.ui.resizePointerIconEast
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
+import kotlin.math.max
 import org.eclipse.jgit.lib.Constants
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
@@ -83,7 +86,6 @@ private val colors = listOf(
 )
 
 private const val CANVAS_MIN_WIDTH = 100
-private const val CANVAS_DEFAULT_WIDTH = 120
 private const val MIN_GRAPH_LANES = 2
 
 private const val HORIZONTAL_SCROLL_PIXELS_MULTIPLIER = 10
@@ -97,6 +99,32 @@ private const val ARC_DIRECTION_RIGHT = 1
 private const val MARGIN_GRAPH_LANES = 2
 private const val LANE_WIDTH = 30f
 private const val DIVIDER_WIDTH = 8
+
+/**
+ * The graph column fits the lanes of every commit but the outliers, which scroll horizontally. It ends half a lane
+ * after the last lane it fits, between its nodes and those of the next lane, so it never cuts a node in half.
+ */
+private const val CANVAS_MAX_WIDTH = 300
+
+/**
+ * Only the most recent commits, the ones usually looked at, set the widths of the graph and refs areas.
+ */
+private const val RECENT_COMMITS_FOR_WIDTH = 200
+private const val GRAPH_LANES_MIN_SLACK = 1f
+
+/**
+ * Width of the branches/tags area at the start of the graph column, when refs are shown in the graph column.
+ * It fits the labels of every commit but the outliers, which are ellipsized.
+ */
+private const val REFS_MIN_WIDTH = 80
+private const val REFS_MAX_WIDTH = 360
+private const val REFS_MIN_SLACK = 40f
+
+// Space around the label text: chip padding, ref icon, text padding and the line that joins it with the node
+private const val REFS_CHIP_EXTRA_WIDTH = 60
+private const val REFS_REMOTE_ICON_WIDTH = 26
+private const val REFS_CURRENT_BRANCH_ICON_WIDTH = 18
+private const val REFS_COUNTER_WIDTH = 32
 
 private const val LOG_BOTTOM_PADDING = 80
 
@@ -244,16 +272,23 @@ private fun LogView(
             .background(MaterialTheme.colors.background)
             .fillMaxSize()
     ) {
-        var graphWidth = (CANVAS_DEFAULT_WIDTH + graphPadding).dp
+        val refsWidth = rememberRefsWidth(logState)
+        val lanesWidth = remember(commitList) {
+            val lanes = commitList.values.take(RECENT_COMMITS_FOR_WIDTH).map { (it.passingLanes + it.mergingLanes + it.forkingOffLanes + it.lane).max().toFloat() }
+            // Lane n is centered at (n + 1) lanes
+            ((lanes.maxWithoutOutliers(GRAPH_LANES_MIN_SLACK) ?: MIN_GRAPH_LANES.toFloat()) + 1.5f) * LANE_WIDTH
+        }.coerceIn(CANVAS_MIN_WIDTH.toFloat(), CANVAS_MAX_WIDTH.toFloat())
 
-        if (graphWidth.value < CANVAS_MIN_WIDTH) graphWidth = CANVAS_MIN_WIDTH.dp
+        var graphWidth = (lanesWidth + refsWidth + graphPadding).dp
+
+        if (graphWidth.value < CANVAS_MIN_WIDTH + refsWidth) graphWidth = (CANVAS_MIN_WIDTH + refsWidth).dp
 
         val maxLinePosition = if (commitList.isNotEmpty())
             commitList.maxLane
         else
             MIN_GRAPH_LANES
 
-        var graphRealWidth = ((maxLinePosition + MARGIN_GRAPH_LANES) * LANE_WIDTH).dp
+        var graphRealWidth = ((maxLinePosition + MARGIN_GRAPH_LANES) * LANE_WIDTH + refsWidth).dp
 
         // Using remember(graphRealWidth, graphWidth) makes the selected background color glitch when changing tabs
         if (graphRealWidth < graphWidth) {
@@ -306,6 +341,7 @@ private fun LogView(
                 tags = logState.tags,
                 stashes = logState.stashes,
                 graphWidth = graphWidth,
+                refsWidth = refsWidth.dp,
                 onCreateBranch = onCreateBranch,
                 onResetBranch = onResetBranch,
                 onCreateTag = onCreateTag,
@@ -452,6 +488,7 @@ fun CommitsList(
     onChangeUpstreamBranch: (Branch) -> Unit,
     onRenameBranch: (Branch) -> Unit,
     graphWidth: Dp,
+    refsWidth: Dp,
     horizontalScrollState: ScrollState,
 ) {
     val scope = rememberCoroutineScope()
@@ -487,11 +524,17 @@ fun CommitsList(
                         .fillMaxWidth()
                         .handMouseClickable { onAction(LogAction.UncommittedChangesSelected) }
                 ) {
-                    UncommittedChangesGraphNode(
-                        hasPreviousCommits = commitList.commits.isNotEmpty(),
-                        isSelected = selectedItem is SelectedItem.UncommittedChanges,
-                        modifier = Modifier.offset(-horizontalScrollState.value.dp)
-                    )
+                    Box(
+                        modifier = Modifier
+                            .padding(start = refsWidth)
+                            .clipToBounds()
+                    ) {
+                        UncommittedChangesGraphNode(
+                            hasPreviousCommits = commitList.commits.isNotEmpty(),
+                            isSelected = selectedItem is SelectedItem.UncommittedChanges,
+                            modifier = Modifier.offset(-horizontalScrollState.value.dp)
+                        )
+                    }
 
                     UncommittedChangesLine(
                         graphWidth = graphWidth,
@@ -517,6 +560,7 @@ fun CommitsList(
             val isStash = stashes.contains(graphNode.hash)
             CommitLine(
                 graphWidth = graphWidth,
+                refsWidth = refsWidth,
                 graphNode = graphNode,
                 isSelected = selectedCommit?.hash == graphNode.hash,
                 showInAmend = logState.currentBranch?.hash == graphNode.hash && !hasUncommittedChanges,
@@ -525,6 +569,8 @@ fun CommitsList(
                 isStash = isStash,
                 branches = branches[graphNode.hash].orEmpty(),
                 tags = tags[graphNode.hash].orEmpty(),
+                refsInGraphColumn = logState.refsInGraphColumn,
+                flatStyle = logState.flatStyle,
                 currentBranch = logState.currentBranch,
                 matchesSearchFilter = searchFilter?.contains(graphNode),
                 horizontalScrollState = horizontalScrollState,
@@ -775,6 +821,7 @@ fun SummaryEntry(
 @Composable
 private fun CommitLine(
     graphWidth: Dp,
+    refsWidth: Dp,
     graphNode: GraphCommit,
     isSelected: Boolean,
     currentBranch: Branch?,
@@ -815,6 +862,8 @@ private fun CommitLine(
     horizontalScrollState: ScrollState,
     branches: List<Branch>,
     tags: List<Tag>,
+    refsInGraphColumn: Boolean,
+    flatStyle: Boolean,
 ) {
     val isLastCommitOfCurrentBranch = currentBranch?.hash == graphNode.hash
 
@@ -849,59 +898,18 @@ private fun CommitLine(
         ) {
             val nodeColor = colors[graphNode.lane % colors.size]
 
-            // Clipped to its column, so the row doesn't need a background to hide what overflows
-            Box(modifier = Modifier.width(graphWidth)) {
-                Row(
-                    modifier = Modifier
-                        .clipToBounds()
-                        .fillMaxHeight()
-                        .fillMaxWidth()
-                        .offset(-horizontalScrollState.value.dp)
-                ) {
-                    CommitsGraph(
-                        modifier = Modifier
-                            .fillMaxHeight(),
-                        plotCommit = graphNode,
-                        isStash = isStash,
-                        nodeColor = nodeColor,
-                        isSelected = isSelected,
-                    )
-                }
-            }
+            val hasRefs = !isStash && (tags.isNotEmpty() || branches.isNotEmpty())
 
-            Box(
-                modifier = Modifier
-                    .padding(start = graphWidth)
-                    .fillMaxHeight()
-                    .backgroundIf(isSelected, MaterialTheme.colors.backgroundSelected)
-            ) {
-
-                if (matchesSearchFilter == true) {
-                    Box(
-                        modifier = Modifier
-                            .padding(start = DIVIDER_WIDTH.dp)
-                            .background(MaterialTheme.colors.secondary)
-                            .fillMaxHeight()
-                            .width(4.dp)
-                    )
-                }
-
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(end = 4.dp),
-                ) {
-                    CommitMessage(
-                        graphCommit = graphNode,
-                        nodeColor = nodeColor,
-                        matchesSearchFilter = matchesSearchFilter,
+            val refs: @Composable () -> Unit = {
+                if (!isStash) {
+                    CommitRefs(
+                        compact = refsInGraphColumn,
+                        flat = flatStyle,
                         currentBranch = currentBranch,
-                        isStash = isStash,
-                        branches = branches,
                         tags = tags,
+                        branches = branches,
+                        color = nodeColor,
                         groupBranchesWithRemotes = groupBranchesWithRemotes,
-                        showAuthor = showAuthor,
-                        showAuthorWithEmail = showAuthorWithEmail,
                         onCheckoutBranch = { ref ->
                             if (ref.isRemote) {
                                 onCheckoutRemoteBranch(ref)
@@ -926,6 +934,81 @@ private fun CommitLine(
                     )
                 }
             }
+
+            // Clipped to its column, so the row doesn't need a background to hide what overflows
+            Row(modifier = Modifier.width(graphWidth).fillMaxHeight()) {
+                if (refsInGraphColumn) {
+                    Box(
+                        modifier = Modifier
+                            .width(refsWidth)
+                            .fillMaxHeight()
+                            .backgroundIf(isSelected, MaterialTheme.colors.backgroundSelected),
+                        contentAlignment = Alignment.CenterStart,
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            refs()
+
+                            // Connects the label with the node, continued by CommitsGraph
+                            if (hasRefs) {
+                                Box(modifier = Modifier.weight(1f).height(2.dp).background(nodeColor))
+                            }
+                        }
+                    }
+                }
+
+                Row(
+                    modifier = Modifier
+                        .clipToBounds()
+                        .fillMaxHeight()
+                        .fillMaxWidth()
+                        .offset(-horizontalScrollState.value.dp)
+                ) {
+                    CommitsGraph(
+                        modifier = Modifier
+                            .fillMaxHeight(),
+                        plotCommit = graphNode,
+                        isStash = isStash,
+                        nodeColor = nodeColor,
+                        isSelected = isSelected,
+                        smallNode = refsInGraphColumn,
+                        drawRefLine = refsInGraphColumn && hasRefs,
+                    )
+                }
+            }
+
+            Box(
+                modifier = Modifier
+                    .padding(start = graphWidth)
+                    .fillMaxHeight()
+                    .backgroundIf(isSelected, MaterialTheme.colors.backgroundSelected)
+                    .backgroundIf(flatStyle && !isSelected, nodeColor.copy(alpha = 0.08f))
+            ) {
+
+                if (matchesSearchFilter == true) {
+                    Box(
+                        modifier = Modifier
+                            .padding(start = DIVIDER_WIDTH.dp)
+                            .background(MaterialTheme.colors.secondary)
+                            .fillMaxHeight()
+                            .width(4.dp)
+                    )
+                }
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(end = 4.dp),
+                ) {
+                    CommitMessage(
+                        graphCommit = graphNode,
+                        nodeColor = nodeColor,
+                        matchesSearchFilter = matchesSearchFilter,
+                        showAuthor = showAuthor,
+                        showAuthorWithEmail = showAuthorWithEmail,
+                        refs = if (refsInGraphColumn) null else refs,
+                    )
+                }
+            }
         }
     }
 }
@@ -933,30 +1016,11 @@ private fun CommitLine(
 @Composable
 fun CommitMessage(
     graphCommit: GraphCommit,
-    currentBranch: Branch?,
-    isStash: Boolean,
-    tags: List<Tag>,
-    branches: List<Branch>,
     nodeColor: Color,
     matchesSearchFilter: Boolean?,
-    groupBranchesWithRemotes: Boolean,
     showAuthor: Boolean,
     showAuthorWithEmail: Boolean,
-    onCheckoutBranch: (ref: Branch) -> Unit,
-    onMergeBranch: (ref: Branch) -> Unit,
-    onMergeCurrentInto: (ref: Branch) -> Unit,
-    onFetchBranch: (ref: Branch) -> Unit,
-    onPullBranch: (ref: Branch) -> Unit,
-    onDeleteBranch: (ref: Branch) -> Unit,
-    onDeleteRemoteBranch: (ref: Branch) -> Unit,
-    onRebaseBranch: (ref: Branch) -> Unit,
-    onCheckoutTag: (tag: Tag) -> Unit,
-    onDeleteTag: (tag: Tag) -> Unit,
-    onPushRemoteBranch: (ref: Branch) -> Unit,
-    onPullRemoteBranch: (ref: Branch) -> Unit,
-    onChangeDefaultUpstreamBranch: (ref: Branch) -> Unit,
-    onRenameBranch: (ref: Branch) -> Unit,
-    onCopyBranchNameToClipboard: (ref: Branch) -> Unit,
+    refs: (@Composable () -> Unit)?,
 ) {
     Row(
         modifier = Modifier.fillMaxSize()
@@ -966,47 +1030,8 @@ fun CommitMessage(
             ),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(
-            modifier = Modifier.padding(start = 16.dp)
-        ) {
-            if (!isStash) {
-                for (tag in tags) {
-                    TagChip(
-                        tag = tag,
-                        color = nodeColor,
-                        onCheckoutTag = { onCheckoutTag(tag) },
-                        onDeleteTag = { onDeleteTag(tag) },
-                    )
-                }
-
-                val branchesGrouped = remember(groupBranchesWithRemotes) {
-                    getBranchesGrouped(groupBranchesWithRemotes, branches)
-                }
-
-
-                for ((branch, trackingRemoteBranch) in branchesGrouped) {
-                    BranchChip(
-                        branch = branch,
-                        trackingRemoteBranch = trackingRemoteBranch,
-                        color = nodeColor,
-                        currentBranch = currentBranch,
-                        isCurrentBranch = branch.isSameBranch(currentBranch),
-                        onCheckoutBranch = { onCheckoutBranch(it) },
-                        onMergeBranch = { onMergeBranch(it) },
-                        onMergeCurrentInto = { onMergeCurrentInto(it) },
-                        onFetchBranch = { onFetchBranch(it) },
-                        onPullBranch = { onPullBranch(it) },
-                        onDeleteBranch = { onDeleteBranch(it) },
-                        onDeleteRemoteBranch = { onDeleteRemoteBranch(it) },
-                        onRebaseBranch = { onRebaseBranch(it) },
-                        onPullRemoteBranch = { onPullRemoteBranch(it) },
-                        onPushRemoteBranch = { onPushRemoteBranch(it) },
-                        onChangeDefaultUpstreamBranch = { onChangeDefaultUpstreamBranch(it) },
-                        onRenameBranch = { onRenameBranch(it) },
-                        onCopyBranchNameToClipboard = { onCopyBranchNameToClipboard(it) },
-                    )
-                }
-            }
+        if (refs != null) {
+            Row(modifier = Modifier.padding(start = 16.dp)) { refs() }
         }
 
         val message = remember(graphCommit.hash) {
@@ -1054,6 +1079,163 @@ fun CommitMessage(
             }
         }
     }
+}
+
+/**
+ * Tags and branches of a commit. [compact] shows only one ref (the current branch first) plus a "+N" counter,
+ * to fit the fixed width refs area of the graph column. [flat] uses colored labels instead of bordered chips.
+ */
+@Composable
+fun CommitRefs(
+    compact: Boolean,
+    flat: Boolean,
+    currentBranch: Branch?,
+    tags: List<Tag>,
+    branches: List<Branch>,
+    color: Color,
+    groupBranchesWithRemotes: Boolean,
+    onCheckoutBranch: (ref: Branch) -> Unit,
+    onMergeBranch: (ref: Branch) -> Unit,
+    onMergeCurrentInto: (ref: Branch) -> Unit,
+    onFetchBranch: (ref: Branch) -> Unit,
+    onPullBranch: (ref: Branch) -> Unit,
+    onDeleteBranch: (ref: Branch) -> Unit,
+    onDeleteRemoteBranch: (ref: Branch) -> Unit,
+    onRebaseBranch: (ref: Branch) -> Unit,
+    onCheckoutTag: (tag: Tag) -> Unit,
+    onDeleteTag: (tag: Tag) -> Unit,
+    onPushRemoteBranch: (ref: Branch) -> Unit,
+    onPullRemoteBranch: (ref: Branch) -> Unit,
+    onChangeDefaultUpstreamBranch: (ref: Branch) -> Unit,
+    onRenameBranch: (ref: Branch) -> Unit,
+    onCopyBranchNameToClipboard: (ref: Branch) -> Unit,
+) {
+    val branchesGrouped = remember(groupBranchesWithRemotes) {
+        getBranchesGrouped(groupBranchesWithRemotes, branches)
+    }
+
+    // Compact: a single ref, preferring the current branch, then any branch, then a tag
+    val shownBranches = if (compact) {
+        branchesGrouped.sortedByDescending { it.first.isSameBranch(currentBranch) }.take(1)
+    } else {
+        branchesGrouped
+    }
+    val shownTags = when {
+        !compact -> tags
+        shownBranches.isEmpty() -> tags.take(1)
+        else -> emptyList()
+    }
+    val hiddenRefs = tags.filterNot { it in shownTags }.map { it.simpleName } +
+            branchesGrouped.filterNot { it in shownBranches }.map { it.first.logName }
+
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        for (tag in shownTags) {
+            Box(modifier = Modifier.weight(1f, fill = false)) {
+                TagChip(
+                    tag = tag,
+                    flat = flat,
+                    color = color,
+                    onCheckoutTag = { onCheckoutTag(tag) },
+                    onDeleteTag = { onDeleteTag(tag) },
+                )
+            }
+        }
+
+        for ((branch, trackingRemoteBranch) in shownBranches) {
+            Box(modifier = Modifier.weight(1f, fill = false)) {
+                BranchChip(
+                    branch = branch,
+                    trackingRemoteBranch = trackingRemoteBranch,
+                    flat = flat,
+                    color = color,
+                    currentBranch = currentBranch,
+                    isCurrentBranch = branch.isSameBranch(currentBranch),
+                    onCheckoutBranch = { onCheckoutBranch(it) },
+                    onMergeBranch = { onMergeBranch(it) },
+                    onMergeCurrentInto = { onMergeCurrentInto(it) },
+                    onFetchBranch = { onFetchBranch(it) },
+                    onPullBranch = { onPullBranch(it) },
+                    onDeleteBranch = { onDeleteBranch(it) },
+                    onDeleteRemoteBranch = { onDeleteRemoteBranch(it) },
+                    onRebaseBranch = { onRebaseBranch(it) },
+                    onPullRemoteBranch = { onPullRemoteBranch(it) },
+                    onPushRemoteBranch = { onPushRemoteBranch(it) },
+                    onChangeDefaultUpstreamBranch = { onChangeDefaultUpstreamBranch(it) },
+                    onRenameBranch = { onRenameBranch(it) },
+                    onCopyBranchNameToClipboard = { onCopyBranchNameToClipboard(it) },
+                )
+            }
+        }
+
+        if (hiddenRefs.isNotEmpty()) {
+            InstantTooltip(
+                text = hiddenRefs.joinToString("\n"),
+                position = InstantTooltipPosition.RIGHT,
+            ) {
+                Text(
+                    text = "+${hiddenRefs.size}",
+                    style = MaterialTheme.typography.caption,
+                    color = if (flat) MaterialTheme.colors.onBackground else MaterialTheme.colors.background,
+                    maxLines = 1,
+                    modifier = Modifier
+                        .padding(end = 4.dp)
+                        .clip(RoundedCornerShape(if (flat) 3.dp else 16.dp))
+                        .background(if (flat) flatChipBackground(color) else color)
+                        .padding(horizontal = 6.dp, vertical = 3.dp),
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Width of the refs area beside the graph, in dp: fits the label [CommitRefs] shows in compact mode for most commits.
+ * Only the refs of the last [RECENT_COMMITS_FOR_WIDTH] commits count, and only branch labels when there are any:
+ * tags are usually many short versions, which would make every branch name look like an outlier.
+ */
+@Composable
+private fun rememberRefsWidth(logState: LogState): Float {
+    if (!logState.refsInGraphColumn) return 0f
+
+    val textMeasurer = rememberTextMeasurer()
+    val style = MaterialTheme.typography.body2
+    val density = LocalDensity.current.density
+
+    return remember(logState.commitList, logState.branches, logState.tags, logState.currentBranch, logState.groupBranchesWithRemotes, style, density) {
+        val recentHashes = logState.commitList.keys.take(RECENT_COMMITS_FOR_WIDTH)
+        val (branchWidths, tagWidths) = recentHashes.mapNotNull { hash ->
+            val tags = logState.tags[hash].orEmpty()
+            val branches = getBranchesGrouped(logState.groupBranchesWithRemotes, logState.branches[hash].orEmpty())
+            val shownBranch = branches.firstOrNull { it.first.isSameBranch(logState.currentBranch) } ?: branches.firstOrNull()
+            val label = shownBranch?.first?.logName ?: tags.firstOrNull()?.simpleName ?: return@mapNotNull null
+
+            val width = textMeasurer.measure(label, style, maxLines = 1).size.width / density +
+                    REFS_CHIP_EXTRA_WIDTH +
+                    (if (shownBranch?.second != null) REFS_REMOTE_ICON_WIDTH else 0) +
+                    (if (shownBranch?.first?.isSameBranch(logState.currentBranch) == true) REFS_CURRENT_BRANCH_ICON_WIDTH else 0) +
+                    (if (branches.size + tags.size > 1) REFS_COUNTER_WIDTH else 0)
+
+            (shownBranch != null) to width
+        }.partition { it.first }
+
+        (branchWidths.ifEmpty { tagWidths }.map { it.second }.maxWithoutOutliers(REFS_MIN_SLACK) ?: 0f).coerceIn(REFS_MIN_WIDTH.toFloat(), REFS_MAX_WIDTH.toFloat())
+    }
+}
+
+/**
+ * Largest value that isn't an outlier, so a few extreme rows don't set the size of everything else, while values
+ * only a bit above the rest still fit. Outliers are above Q3 + 1.5 × IQR (Tukey's fence), and at least [minSlack]
+ * above Q3, for when most values are equal and the IQR is 0.
+ */
+internal fun List<Float>.maxWithoutOutliers(minSlack: Float): Float? {
+    if (isEmpty()) return null
+
+    val sorted = sorted()
+    val q1 = sorted[(sorted.size - 1) / 4]
+    val q3 = sorted[(sorted.size * 3 - 1) / 4]
+    val fence = q3 + max(1.5f * (q3 - q1), minSlack)
+
+    return sorted.last { it <= fence }
 }
 
 fun getBranchesGrouped(groupBranches: Boolean, branches: List<Branch>): List<Pair<Branch, Branch?>> {
@@ -1121,6 +1303,8 @@ fun CommitsGraph(
     isStash: Boolean,
     nodeColor: Color,
     isSelected: Boolean,
+    smallNode: Boolean,
+    drawRefLine: Boolean,
 ) {
     val passingLanes = plotCommit.passingLanes
     val forkingOffLanes = plotCommit.forkingOffLanes
@@ -1152,6 +1336,15 @@ fun CommitsGraph(
             modifier = Modifier.fillMaxSize()
         ) {
             clipRect {
+                if (drawRefLine) {
+                    drawLine(
+                        color = nodeColor,
+                        start = Offset(0f, this.center.y),
+                        end = Offset(laneWidthWithDensity * (itemPosition + 1), this.center.y),
+                        strokeWidth = 2f * density,
+                    )
+                }
+
                 if (plotCommit.childCount > 0) {
                     drawLine(
                         color = colors[itemPosition % colors.size],
@@ -1223,14 +1416,24 @@ fun CommitsGraph(
             }
         }
 
+        // Small nodes: smaller avatars and merges as plain dots, like GitKraken
+        val isMerge = plotCommit.commit.parentCount > 1
+        val nodeSize = when {
+            !smallNode || isStash -> 30
+            isMerge -> 12
+            else -> 24
+        }
+
         CommitNode(
             modifier = Modifier
                 .align(Alignment.CenterStart)
-                .padding(start = ((itemPosition + 1) * 30 - 15).dp),
+                .padding(start = ((itemPosition + 1) * LANE_WIDTH.toInt() - nodeSize / 2).dp),
             author = plotCommit.author,
-            isMerge = plotCommit.commit.parentCount > 1,
+            isMerge = isMerge,
             isStash = isStash,
             color = nodeColor,
+            size = nodeSize.dp,
+            showAvatar = !(smallNode && isMerge),
         )
     }
 }
@@ -1273,6 +1476,8 @@ fun CommitNode(
     isMerge: Boolean,
     isStash: Boolean,
     color: Color,
+    size: Dp,
+    showAvatar: Boolean,
 ) {
     if (isStash) {
         Box(
@@ -1297,13 +1502,18 @@ fun CommitNode(
             CircleShape
         }
 
+        if (!showAvatar) {
+            Box(modifier = modifier.size(size).clip(shape).background(color))
+            return
+        }
+
         InstantTooltip(
             author.toString(),
             position = InstantTooltipPosition.RIGHT,
         ) {
             Box(
                 modifier = modifier
-                    .size(30.dp)
+                    .size(size)
                     .border(2.dp, color, shape = shape)
                     .clip(shape)
             ) {
@@ -1375,6 +1585,7 @@ fun BranchChip(
     onCopyBranchNameToClipboard: (Branch) -> Unit,
     onRenameBranch: (Branch) -> Unit,
     color: Color,
+    flat: Boolean = false,
 ) {
     val remoteBranchIconColor = Color(0xFFbd9b46)
     val contextMenuItemsList = {
@@ -1462,15 +1673,26 @@ fun BranchChip(
                 ContextMenu(
                     items = remoteContextMenuItemsList,
                 ) {
-                    Box(modifier = Modifier.background(color = remoteBranchIconColor)) {
+                    if (flat) {
                         Icon(
                             modifier = Modifier
-                                .padding((6 * sizeMultiplierTrackingRemoteBranch).dp)
-                                .size((14 * sizeMultiplierTrackingRemoteBranch).dp),
+                                .padding(end = 6.dp)
+                                .size((12 * sizeMultiplierTrackingRemoteBranch).dp),
                             painter = painterResource(Res.drawable.cloud),
                             contentDescription = null,
-                            tint = MaterialTheme.colors.background,
+                            tint = remoteBranchIconColor,
                         )
+                    } else {
+                        Box(modifier = Modifier.background(color = remoteBranchIconColor)) {
+                            Icon(
+                                modifier = Modifier
+                                    .padding((6 * sizeMultiplierTrackingRemoteBranch).dp)
+                                    .size((14 * sizeMultiplierTrackingRemoteBranch).dp),
+                                painter = painterResource(Res.drawable.cloud),
+                                contentDescription = null,
+                                tint = MaterialTheme.colors.background,
+                            )
+                        }
                     }
                 }
             }
@@ -1491,6 +1713,7 @@ fun BranchChip(
         onCheckoutRef = { onCheckoutBranch(branch) },
         contextMenuItemsList = contextMenuItemsList,
         endingContent = endingContent,
+        flat = flat,
     )
 }
 
@@ -1518,6 +1741,7 @@ fun TagChip(
     onCheckoutTag: () -> Unit,
     onDeleteTag: () -> Unit,
     color: Color,
+    flat: Boolean = false,
 ) {
     val contextMenuItemsList = {
         tagContextMenuItems(
@@ -1533,6 +1757,7 @@ fun TagChip(
         onCheckoutRef = onCheckoutTag,
         contextMenuItemsList = contextMenuItemsList,
         color = color,
+        flat = flat,
     )
 }
 
@@ -1547,12 +1772,19 @@ fun Chip(
     onCheckoutRef: () -> Unit,
     contextMenuItemsList: () -> List<ContextMenuElement>,
     endingContent: @Composable RowScope.() -> Unit = {},
+    flat: Boolean = false,
 ) {
+    val shape = RoundedCornerShape(if (flat) 3.dp else 16.dp)
+    val background = flatChipBackground(color)
+
     Box(
         modifier = Modifier
             .padding(horizontal = 4.dp)
-            .clip(RoundedCornerShape(16.dp))
-            .border(width = 2.dp, color = color, shape = RoundedCornerShape(16.dp))
+            .clip(shape)
+            .then(
+                if (flat) Modifier.background(background)
+                else Modifier.border(width = 2.dp, color = color, shape = shape)
+            )
             .combinedClickable(onDoubleClick = onCheckoutRef, onClick = {})
             .handOnHover()
     ) {
@@ -1563,22 +1795,36 @@ fun Chip(
                 modifier = modifier,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(modifier = Modifier.background(color = iconBackgroundColor)) {
+                if (flat) {
                     Icon(
                         modifier = Modifier
-                            .padding(6.dp)
-                            .size(14.dp),
+                            .padding(start = 6.dp)
+                            .size(12.dp),
                         painter = painterResource(icon),
                         contentDescription = null,
-                        tint = MaterialTheme.colors.background,
+                        tint = MaterialTheme.colors.onBackground,
                     )
+                } else {
+                    Box(modifier = Modifier.background(color = iconBackgroundColor)) {
+                        Icon(
+                            modifier = Modifier
+                                .padding(6.dp)
+                                .size(14.dp),
+                            painter = painterResource(icon),
+                            contentDescription = null,
+                            tint = MaterialTheme.colors.background,
+                        )
+                    }
                 }
                 Text(
                     text = text,
                     style = MaterialTheme.typography.body2,
                     color = MaterialTheme.colors.onBackground,
                     maxLines = 1,
-                    modifier = Modifier.padding(horizontal = 6.dp)
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier
+                        .weight(1f, fill = false)
+                        .padding(horizontal = 6.dp, vertical = if (flat) 3.dp else 0.dp)
                 )
 
                 endingContent()
@@ -1586,3 +1832,9 @@ fun Chip(
         }
     }
 }
+
+/**
+ * Lane color muted over the background, as used by the flat ref labels of the graph column.
+ */
+@Composable
+private fun flatChipBackground(color: Color) = color.copy(alpha = 0.35f).compositeOver(MaterialTheme.colors.background)

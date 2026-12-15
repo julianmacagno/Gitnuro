@@ -26,6 +26,8 @@ data class LogState(
     val groupBranchesWithRemotes: Boolean = true,
     val showAuthor: Boolean = false,
     val showAuthorWithEmail: Boolean = false,
+    val refsInGraphColumn: Boolean = false,
+    val flatStyle: Boolean = false,
 )
 
 fun combineLogState(
