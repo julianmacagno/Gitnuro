@@ -33,6 +33,7 @@ class GlobalSettingsService @Inject constructor(
     val showAuthorInLog: Flow<Boolean> get() = globalSettingsRepository.showAuthorInLog.defaultIfNull { DEFAULT_LOG_SHOW_AUTHOR }
     val showAuthorWithEmailInLog: Flow<Boolean> get() = globalSettingsRepository.showAuthorWithEmailInLog.defaultIfNull { DEFAULT_LOG_SHOW_AUTHOR_WITH_EMAIL }
     val refsInGraphColumn: Flow<Boolean> get() = globalSettingsRepository.refsInGraphColumn.defaultIfNull { false }
+    val tintLogRows: Flow<Boolean> get() = globalSettingsRepository.tintLogRows.defaultIfNull { false }
     val logStyle: Flow<LogStyle> get() = globalSettingsRepository.logStyle.defaultIfNull { DEFAULT_LOG_STYLE }
     val avatarProvider: Flow<AvatarProviderType> get() = globalSettingsRepository.avatarProvider.defaultIfNull { DEFAULT_AVATAR_PROVIDER }
     val swapStatusPanes: Flow<Boolean> get() = globalSettingsRepository.swapStatusPanes.defaultIfNull { DEFAULT_SWAP_STATUS_PANES }

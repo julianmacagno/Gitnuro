@@ -32,6 +32,7 @@ import com.jetpackduba.gitnuro.data.repositories.configuration.PreferencesKeys.r
 import com.jetpackduba.gitnuro.data.repositories.configuration.PreferencesKeys.scaleUiPreference
 import com.jetpackduba.gitnuro.data.repositories.configuration.PreferencesKeys.showAuthorInLogPreference
 import com.jetpackduba.gitnuro.data.repositories.configuration.PreferencesKeys.refsInGraphColumnPreference
+import com.jetpackduba.gitnuro.data.repositories.configuration.PreferencesKeys.tintLogRowsPreference
 import com.jetpackduba.gitnuro.data.repositories.configuration.PreferencesKeys.logStylePreference
 import com.jetpackduba.gitnuro.data.repositories.configuration.PreferencesKeys.showAuthorWithEmailInLogPreference
 import com.jetpackduba.gitnuro.data.repositories.configuration.PreferencesKeys.showChangesAsTreePreference
@@ -81,6 +82,7 @@ class DataStoreGlobalSettingsRepository @Inject constructor(
     override val showAuthorInLog get() = dataStore[showAuthorInLogPreference]
     override val showAuthorWithEmailInLog get() = dataStore[showAuthorWithEmailInLogPreference]
     override val refsInGraphColumn get() = dataStore[refsInGraphColumnPreference]
+    override val tintLogRows get() = dataStore[tintLogRowsPreference]
     override val logStyle get() = dataStore[logStylePreference].map { logStyleMapper.toDomain(it) }
     override val showDiffWithLog = dataStore[showDiffWithLogPreference]
     override val hideSidePanel = dataStore[hideSidePanelPreference]
@@ -140,6 +142,7 @@ class DataStoreGlobalSettingsRepository @Inject constructor(
                 is GlobalConfig.ShowAuthorInLog -> setValue(showAuthorInLogPreference, globalConfig.value)
                 is GlobalConfig.ShowAuthorInLogWithEmail -> setValue(showAuthorWithEmailInLogPreference, globalConfig.value)
                 is GlobalConfig.RefsInGraphColumn -> setValue(refsInGraphColumnPreference, globalConfig.value)
+                is GlobalConfig.TintLogRows -> setValue(tintLogRowsPreference, globalConfig.value)
                 is GlobalConfig.LogStyle -> setValue(logStylePreference, logStyleMapper.toData(globalConfig.value))
                 is GlobalConfig.FastForwardMerge -> setValue(fastForwardMergePreference, globalConfig.value)
                 is GlobalConfig.LinesHeight -> setValue(

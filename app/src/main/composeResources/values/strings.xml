@@ -252,6 +252,8 @@
     <string name="settings_appearence_log_style_option_curved">Curved</string>
     <string name="settings_appearence_log_style_option_metro">Metro</string>
     <string name="settings_appearence_log_style_option_minimal">Minimal</string>
+    <string name="settings_appearence_tint_rows_title">Tint rows with branch color</string>
+    <string name="settings_appearence_tint_rows_description">A faint branch color behind each commit</string>
     <string name="settings_appearence_language_title">Language</string>
     <string name="settings_appearence_language_description">App language</string>
     <string name="settings_appearence_language_option_system_default">System default</string>

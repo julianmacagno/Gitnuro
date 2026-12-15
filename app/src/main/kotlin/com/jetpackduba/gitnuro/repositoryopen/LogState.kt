@@ -28,6 +28,7 @@ data class LogState(
     val showAuthor: Boolean = false,
     val showAuthorWithEmail: Boolean = false,
     val refsInGraphColumn: Boolean = false,
+    val tintRows: Boolean = false,
     val logStyle: LogStyle = LogStyle.NORMAL,
 )
 

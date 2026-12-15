@@ -722,6 +722,15 @@ private fun Appearance(settingsViewState: SettingsViewState, onAction: (Settings
         }
     )
 
+    SettingToggle(
+        title = stringResource(Res.string.settings_appearence_tint_rows_title),
+        subtitle = stringResource(Res.string.settings_appearence_tint_rows_description),
+        value = settingsViewState.tintLogRows,
+        onValueChanged = { value ->
+            onAction(SettingsAction.SetConfig(GlobalConfig.TintLogRows(value)))
+        }
+    )
+
     val density = LocalDensity.current.density
     var options by remember {
         mutableStateOf(

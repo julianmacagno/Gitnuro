@@ -26,6 +26,7 @@ interface GlobalSettingsRepository {
     val showAuthorInLog: Flow<Boolean?>
     val showAuthorWithEmailInLog: Flow<Boolean?>
     val refsInGraphColumn: Flow<Boolean?>
+    val tintLogRows: Flow<Boolean?>
     val logStyle: Flow<LogStyle?>
     val avatarProvider: Flow<AvatarProviderType?>
     val swapStatusPanes: Flow<Boolean?>

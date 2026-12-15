@@ -24,6 +24,7 @@ sealed interface GlobalConfig {
     data class ShowAuthorInLog(val value: Boolean) : GlobalConfig
     data class ShowAuthorInLogWithEmail(val value: Boolean) : GlobalConfig
     data class RefsInGraphColumn(val value: Boolean) : GlobalConfig
+    data class TintLogRows(val value: Boolean) : GlobalConfig
     data class LogStyle(val value: com.jetpackduba.gitnuro.domain.models.LogStyle) : GlobalConfig
     data class CloneDefaultDirectory(val value: String) : GlobalConfig
     data class CacheCredentialsInMemory(val value: Boolean) : GlobalConfig

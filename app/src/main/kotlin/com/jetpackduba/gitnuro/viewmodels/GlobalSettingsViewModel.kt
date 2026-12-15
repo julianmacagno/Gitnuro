@@ -162,6 +162,8 @@ class GlobalSettingsViewModel @Inject constructor(
             state.copy(hideSidePanel = hideSidePanel)
         }.combine(globalSettingsService.refsInGraphColumn) { state, value ->
             state.copy(refsInGraphColumn = value)
+        }.combine(globalSettingsService.tintLogRows) { state, value ->
+            state.copy(tintLogRows = value)
         }.combine(globalSettingsService.logStyle) { state, value ->
             state.copy(logStyle = value)
         }
@@ -242,6 +244,7 @@ data class SettingsViewState(
     val diffContextLines: Int = GlobalSettingsService.DEFAULT_DIFF_CONTEXT_LINES,
     val hideSidePanel: Boolean = GlobalSettingsService.DEFAULT_HIDE_SIDE_PANEL,
     val refsInGraphColumn: Boolean = false,
+    val tintLogRows: Boolean = false,
     val logStyle: LogStyle = GlobalSettingsService.DEFAULT_LOG_STYLE,
 )
 

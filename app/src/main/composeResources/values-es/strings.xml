@@ -246,6 +246,8 @@
     <string name="settings_appearence_log_style_option_curved">Curvo</string>
     <string name="settings_appearence_log_style_option_metro">Metro</string>
     <string name="settings_appearence_log_style_option_minimal">Minimalista</string>
+    <string name="settings_appearence_tint_rows_title">Teñir filas con el color de su rama</string>
+    <string name="settings_appearence_tint_rows_description">Un fondo suave con el color de la rama de cada commit</string>
     <string name="settings_appearence_language_title">Idioma</string>
     <string name="settings_appearence_language_description">Idioma de la app</string>
     <string name="settings_appearence_theme_title">Tema</string>

@@ -136,6 +136,14 @@ private const val TAG = "LogView"
 private val LocalLogStyle = staticCompositionLocalOf { LogStyle.NORMAL }
 
 /**
+ * Colors of the graph lanes. Every lane color of the log comes from here.
+ */
+@Composable
+private fun laneColors(): List<Color> = colors
+
+private fun List<Color>.forLane(lane: Int) = this[lane % size]
+
+/**
  * Width of the graph lines, in dp.
  */
 private val LogStyle.lineWidth get() = if (this == LogStyle.MINIMAL) 1.5f else 2f
@@ -594,6 +602,7 @@ fun CommitsList(
                 branches = branches[graphNode.hash].orEmpty(),
                 tags = tags[graphNode.hash].orEmpty(),
                 refsInGraphColumn = logState.refsInGraphColumn,
+                tintRow = logState.tintRows,
                 currentBranch = logState.currentBranch,
                 matchesSearchFilter = searchFilter?.contains(graphNode),
                 horizontalScrollState = horizontalScrollState,
@@ -909,6 +918,7 @@ private fun CommitLine(
     branches: List<Branch>,
     tags: List<Tag>,
     refsInGraphColumn: Boolean,
+    tintRow: Boolean,
 ) {
     val logStyle = LocalLogStyle.current
     val isLastCommitOfCurrentBranch = currentBranch?.hash == graphNode.hash
@@ -942,7 +952,7 @@ private fun CommitLine(
                 .height(MaterialTheme.linesHeight.logCommitHeight)
                 .handMouseClickable { onRevCommitSelected() }
         ) {
-            val nodeColor = colors[graphNode.lane % colors.size]
+            val nodeColor = laneColors().forLane(graphNode.lane)
 
             val hasRefs = !isStash && (tags.isNotEmpty() || branches.isNotEmpty())
 
@@ -1026,7 +1036,7 @@ private fun CommitLine(
                     .padding(start = graphWidth)
                     .fillMaxHeight()
                     .backgroundIf(isSelected, MaterialTheme.colors.backgroundSelected)
-                    .backgroundIf(logStyle == LogStyle.FLAT && !isSelected, nodeColor.copy(alpha = 0.08f))
+                    .backgroundIf(tintRow && !isSelected, nodeColor.copy(alpha = 0.08f))
             ) {
 
                 if (matchesSearchFilter == true) {
@@ -1358,6 +1368,7 @@ fun CommitsGraph(
     }
     val logStyle = LocalLogStyle.current
     val lineWidth = logStyle.lineWidth * density
+    val laneColors = laneColors()
 
     Box(
         modifier = modifier
@@ -1392,7 +1403,7 @@ fun CommitsGraph(
 
                 if (plotCommit.childCount > 0) {
                     drawLine(
-                        color = colors[itemPosition % colors.size],
+                        color = laneColors.forLane(itemPosition),
                         start = Offset(laneWidthWithDensity * (itemPosition + 1), this.center.y),
                         end = Offset(laneWidthWithDensity * (itemPosition + 1), 0f),
                         strokeWidth = lineWidth,
@@ -1412,7 +1423,7 @@ fun CommitsGraph(
 
                     val arcRect = Rect(x2, y2, x3, y1)
 
-                    graphArc(logStyle, x1, y1, x2, y2, arcRect, startAngle, sweepAngleDegrees, x3, y3, plotLane, lineWidth)
+                    graphArc(logStyle, x1, y1, x2, y2, arcRect, startAngle, sweepAngleDegrees, x3, y3, laneColors.forLane(plotLane), lineWidth)
                 }
 
                 mergingLanes.forEach { plotLane ->
@@ -1438,12 +1449,12 @@ fun CommitsGraph(
                         Rect(x2, y1, x3, y2)
                     }
 
-                    graphArc(logStyle, x1, y1, x2, y2, arcRect, startAngle, sweepAngleDegrees, x3, y3, plotLane, lineWidth)
+                    graphArc(logStyle, x1, y1, x2, y2, arcRect, startAngle, sweepAngleDegrees, x3, y3, laneColors.forLane(plotLane), lineWidth)
                 }
 
                 if (plotCommit.commit.parentCount > 0) {
                     drawLine(
-                        color = colors[itemPosition % colors.size],
+                        color = laneColors.forLane(itemPosition),
                         start = Offset(laneWidthWithDensity * (itemPosition + 1), this.center.y),
                         end = Offset(laneWidthWithDensity * (itemPosition + 1), this.size.height),
                         strokeWidth = lineWidth,
@@ -1452,7 +1463,7 @@ fun CommitsGraph(
 
                 passingLanes.forEach { plotLane ->
                     drawLine(
-                        color = colors[plotLane % colors.size],
+                        color = laneColors.forLane(plotLane),
                         start = Offset(laneWidthWithDensity * (plotLane + 1), 0f),
                         end = Offset(laneWidthWithDensity * (plotLane + 1), this.size.height),
                         strokeWidth = lineWidth,
@@ -1487,7 +1498,7 @@ fun CommitsGraph(
 }
 
 /**
- * Joins the node at ([x1], [y1]) with [plotLane] at [x3]. Rows are drawn one by one, so the join ends going vertically
+ * Joins the node at ([x1], [y1]) with the lane at [x3]. Rows are drawn one by one, so the join ends going vertically
  * at the row edge [y3], where the lane goes on in the next row. The corner turns from ([x2], [y1]) to ([x3], [y2]).
  */
 private fun DrawScope.graphArc(
@@ -1501,7 +1512,7 @@ private fun DrawScope.graphArc(
     sweepAngleDegrees: Float,
     x3: Float,
     y3: Float,
-    plotLane: Int,
+    color: Color,
     strokeWidth: Float,
 ) {
     val path = Path().apply {
@@ -1535,7 +1546,7 @@ private fun DrawScope.graphArc(
 
     drawPath(
         path = path,
-        color = colors[plotLane % colors.size],
+        color = color,
         style = Stroke(width = strokeWidth)
     )
 }
@@ -1614,6 +1625,7 @@ fun UncommittedChangesGraphNode(
     val logStyle = LocalLogStyle.current
     val lineWidth = logStyle.lineWidth * density
     val nodeRadius = if (logStyle == LogStyle.MINIMAL) MINIMAL_NODE_SIZE / 2f else 15f
+    val color = laneColors().forLane(0)
 
     Box(
         modifier = modifier
@@ -1624,14 +1636,14 @@ fun UncommittedChangesGraphNode(
         ) {
             clipRect {
                 if (hasPreviousCommits) drawLine(
-                    color = colors[0],
+                    color = color,
                     start = Offset(laneWidthWithDensity, this.center.y),
                     end = Offset(laneWidthWithDensity, this.size.height),
                     strokeWidth = lineWidth,
                 )
 
                 drawCircle(
-                    color = colors[0],
+                    color = color,
                     radius = nodeRadius * density,
                     center = Offset(laneWidthWithDensity, this.center.y),
                 )
