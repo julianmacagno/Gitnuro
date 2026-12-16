@@ -444,6 +444,13 @@
     <string name="whats_new_section_new">New</string>
     <string name="whats_new_section_improved">Improved</string>
     <string name="whats_new_section_fixed">Fixed</string>
+    <string-array name="whats_new_2_4_1_improved">
+        <item>The update notice shows up once the release is published, and the update downloads in the background so it installs right away. Click the notice to restart when it's installed.</item>
+    </string-array>
+    <string-array name="whats_new_2_4_1_fixed">
+        <item>Branches beside the graph use all the room of their column, instead of cutting a long name beside a short one, and tags show too when they fit.</item>
+        <item>Updates on Windows wait for the app to close before installing, and reopen it when you restart.</item>
+    </string-array>
     <string-array name="whats_new_2_4_new">
         <item>Give repositories your own name, from the recent list or by right clicking their tab.</item>
         <item>Option to hide the side panel and open branches, remotes, tags, stashes and submodules from the top bar. Right-click a selector to minimize it to just its icon.</item>
@@ -464,7 +471,6 @@
     <string-array name="whats_new_2_4_fixed">
         <item>Credential helpers set up by the GitHub CLI (gh auth setup-git) no longer fail on Linux.</item>
         <item>The top bar buttons no longer overlap, and the central ones are centered in the window.</item>
-        <item>Branches beside the graph use all the room of their column, instead of cutting a long name beside a short one, and tags show too when they fit.</item>
     </string-array>
     <string-array name="whats_new_2_3_new">
         <item>Organize your tabs in repository groups.</item>

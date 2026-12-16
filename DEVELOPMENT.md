@@ -78,14 +78,19 @@ never released.
 ## Releasing
 
 The app asks the GitHub API for the latest published release (`AppConstants.LATEST_RELEASE_API_URL`; drafts and
-prereleases don't count) and shows an update notice when its tag (e.g. `v2.5`) is a higher version than
-`AppConstants.APP_VERSION`. Nothing needs to be published besides the release itself. To release:
+prereleases don't count) and shows an update notice when its tag (e.g. `2.5.0`) is a higher version than
+`AppConstants.APP_VERSION`.
+
+Versions up to 2.4.0 instead read `latest.json` from `main` (`raw.githubusercontent.com`) and show the notice when its
+`appCode` is higher than their `APP_VERSION_CODE`. Keep that file up to date on every release, or they never see an
+update. Since they show the notice as soon as `main` has it, push `main` only after the release is published. To release:
 
 1. Bump `AppConstants.APP_VERSION` and `AppConstants.APP_VERSION_CODE` (always increase the code), and `projectVersion` in
-   `app/build.gradle.kts`.
+   `app/build.gradle.kts`. Set the same version and code in `latest.json`.
 2. Update the What's new of the release (see below).
-3. Merge to `main`, push the tag (`git tag v<version> && git push --tags`) and publish the draft release created by the
-   workflow. Users get the notice only once the release is published.
+3. Merge to `main` and tag it without a `v` (`git tag <version>`, e.g. `2.5.0`). Push only the tag
+   (`git push origin <version>`), which runs the workflow that creates the draft release, and publish it.
+4. Push `main` and `develop`. Only now do versions up to 2.4.0 see the update.
 
 ### What's new
 

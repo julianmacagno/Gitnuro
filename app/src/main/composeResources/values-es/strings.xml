@@ -428,6 +428,13 @@
     <string name="whats_new_section_new">Nuevo</string>
     <string name="whats_new_section_improved">Mejoras</string>
     <string name="whats_new_section_fixed">Correcciones</string>
+    <string-array name="whats_new_2_4_1_improved">
+        <item>El aviso de actualización aparece cuando la versión está publicada, y la actualización se descarga en segundo plano para instalarse al instante. Haz clic en el aviso para reiniciar cuando esté instalada.</item>
+    </string-array>
+    <string-array name="whats_new_2_4_1_fixed">
+        <item>Las ramas al lado del grafo usan todo el ancho de su columna, en vez de cortar un nombre largo al lado de uno corto, y los tags también se muestran si entran.</item>
+        <item>En Windows, las actualizaciones esperan a que la app se cierre para instalarse y la vuelven a abrir al reiniciar.</item>
+    </string-array>
     <string-array name="whats_new_2_4_new">
         <item>Ponle a los repositorios un nombre propio, desde la lista de recientes o con clic derecho en su pestaña.</item>
         <item>Opción para ocultar el panel lateral y abrir ramas, remotes, tags, stashes y submódulos desde la barra superior. Clic derecho en un selector para minimizarlo a solo su ícono.</item>
@@ -449,7 +456,6 @@
     <string-array name="whats_new_2_4_fixed">
         <item>Los credential helpers configurados por GitHub CLI (gh auth setup-git) ya no fallan en Linux.</item>
         <item>Los botones de la barra superior ya no se superponen, y los centrales quedan centrados en la ventana.</item>
-        <item>Las ramas al lado del grafo usan todo el ancho de su columna, en vez de cortar un nombre largo al lado de uno corto, y los tags también se muestran si entran.</item>
     </string-array>
     <string-array name="whats_new_2_3_new">
         <item>Organiza tus pestañas en grupos de repositorios.</item>

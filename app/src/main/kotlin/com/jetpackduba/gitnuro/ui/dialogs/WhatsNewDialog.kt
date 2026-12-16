@@ -46,6 +46,13 @@ val whatsNewVersions = listOf(
     WhatsNewVersion(
         AppConstants.APP_VERSION,
         listOf(
+            WhatsNewSection(Res.string.whats_new_section_improved, Res.array.whats_new_2_4_1_improved),
+            WhatsNewSection(Res.string.whats_new_section_fixed, Res.array.whats_new_2_4_1_fixed),
+        ),
+    ),
+    WhatsNewVersion(
+        "2.4",
+        listOf(
             WhatsNewSection(Res.string.whats_new_section_new, Res.array.whats_new_2_4_new),
             WhatsNewSection(Res.string.whats_new_section_improved, Res.array.whats_new_2_4_improved),
             WhatsNewSection(Res.string.whats_new_section_fixed, Res.array.whats_new_2_4_fixed),
