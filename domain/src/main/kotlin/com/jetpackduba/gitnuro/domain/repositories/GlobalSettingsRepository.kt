@@ -4,6 +4,7 @@ import com.jetpackduba.gitnuro.domain.models.AppLanguage
 import com.jetpackduba.gitnuro.domain.models.GlobalConfig
 import com.jetpackduba.gitnuro.domain.models.AvatarProviderType
 import com.jetpackduba.gitnuro.domain.models.DiffTextViewType
+import com.jetpackduba.gitnuro.domain.models.LogStyle
 import com.jetpackduba.gitnuro.domain.models.ProxyType
 import com.jetpackduba.gitnuro.domain.models.RequestDeleteBranch
 import com.jetpackduba.gitnuro.domain.models.ui.WindowPlacement
@@ -24,6 +25,9 @@ interface GlobalSettingsRepository {
     val dateFormatUseRelative: Flow<Boolean?>
     val showAuthorInLog: Flow<Boolean?>
     val showAuthorWithEmailInLog: Flow<Boolean?>
+    val refsInGraphColumn: Flow<Boolean?>
+    val tintLogRows: Flow<Boolean?>
+    val logStyle: Flow<LogStyle?>
     val avatarProvider: Flow<AvatarProviderType?>
     val swapStatusPanes: Flow<Boolean?>
     val showChangesAsTree: Flow<Boolean?>
@@ -33,6 +37,7 @@ interface GlobalSettingsRepository {
     val groupBranchesWithRemotes: Flow<Boolean?>
     val requestDeleteBranch: Flow<RequestDeleteBranch?>
     val showDiffWithLog: Flow<Boolean?>
+    val hideSidePanel: Flow<Boolean?>
 
     // Git
     val pullWithRebase: Flow<Boolean?>

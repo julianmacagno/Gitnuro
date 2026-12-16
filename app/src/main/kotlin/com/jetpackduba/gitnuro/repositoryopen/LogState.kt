@@ -5,6 +5,7 @@ import androidx.compose.runtime.Immutable
 import com.jetpackduba.gitnuro.common.flows.combine
 import com.jetpackduba.gitnuro.domain.models.Branch
 import com.jetpackduba.gitnuro.domain.models.GraphCommits
+import com.jetpackduba.gitnuro.domain.models.LogStyle
 import com.jetpackduba.gitnuro.domain.models.StatusSummary
 import com.jetpackduba.gitnuro.domain.models.Tag
 import com.jetpackduba.gitnuro.ui.UiDataState
@@ -26,6 +27,9 @@ data class LogState(
     val groupBranchesWithRemotes: Boolean = true,
     val showAuthor: Boolean = false,
     val showAuthorWithEmail: Boolean = false,
+    val refsInGraphColumn: Boolean = false,
+    val tintRows: Boolean = false,
+    val logStyle: LogStyle = LogStyle.NORMAL,
 )
 
 fun combineLogState(

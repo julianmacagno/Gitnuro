@@ -18,46 +18,50 @@
 
 
     <!-- Home page -->
-    <string name="home_button_open_repository">Open a repository</string>
-    <string name="home_button_clone_repository">Clone a repository</string>
-    <string name="home_button_start_repository">Start a local repository</string>
-    <string name="home_label_additional_options">Additional options</string>
+    <string name="home_button_open_repository">Open repository</string>
+    <string name="home_button_clone_repository">Clone repository</string>
+    <string name="home_button_start_repository">New local repository</string>
+    <string name="home_label_additional_options">More options</string>
     <string name="home_button_source_code">Source code</string>
     <string name="home_button_report_bug">Report a bug</string>
-    <string name="home_button_additional_information">Additional information</string>
+    <string name="home_button_additional_information">More info</string>
     <string name="home_button_settings">Settings</string>
 
-    <string name="home_recent_repositories_search_label">Search for recent repositories</string>
-    <string name="home_recent_repositories_list_empty">Nothing to see here, open a repository first!</string>
-    <string name="home_recent_repositories_remove_repository">Remove repository from recent</string>
+    <string name="home_recent_repositories_search_label">Search recent repositories</string>
+    <string name="home_recent_repositories_list_empty">No recent repositories yet</string>
+    <string name="home_recent_repositories_remove_repository">Remove from recent</string>
+    <string name="repository_custom_name_edit">Change display name</string>
+    <string name="repository_custom_name_dialog_title">Display name</string>
+    <string name="repository_custom_name_dialog_subtitle">Shown instead of the folder name. Leave empty to use "%1$s"</string>
+    <string name="repository_custom_name_dialog_action">Save</string>
 
     <!-- Top menu -->
     <string name="menu_open">Open</string>
-    <string name="menu_open_dialog_title">Open a repository</string>
-    <string name="menu_open_tooltip">Open a different repository</string>
+    <string name="menu_open_dialog_title">Open repository</string>
+    <string name="menu_open_tooltip">Open another repository</string>
     <string name="menu_pull">Pull</string>
     <string name="menu_pull_default">Pull current branch</string>
-    <string name="menu_pull_rebase">Pull current branch with rebase</string>
-    <string name="menu_pull_tooltip_disabled">Pull not available without a remote repository</string>
+    <string name="menu_pull_rebase">Pull with rebase</string>
+    <string name="menu_pull_tooltip_disabled">No remote to pull from</string>
     <string name="menu_push">Push</string>
-    <string name="menu_push_tooltip">Push current branch changes</string>
-    <string name="menu_push_tooltip_disabled">Push not available without a remote repository</string>
+    <string name="menu_push_tooltip">Push current branch</string>
+    <string name="menu_push_tooltip_disabled">No remote to push to</string>
     <string name="menu_undo">Undo</string>
-    <string name="menu_undo_tooltip">Undo the last commit, merge, pull or rebase of the current branch</string>
+    <string name="menu_undo_tooltip">Undo last commit, merge, pull or rebase</string>
     <string name="menu_branch">Branch</string>
-    <string name="menu_branch_tooltip">Create a new branch</string>
+    <string name="menu_branch_tooltip">New branch</string>
     <string name="menu_stash">Stash</string>
     <string name="menu_stash_tooltip">Stash uncommitted changes</string>
-    <string name="menu_stash_tooltip_disabled">Change some files to be able to stash them</string>
+    <string name="menu_stash_tooltip_disabled">No changes to stash</string>
     <string name="menu_pop_stash">Pop stash</string>
-    <string name="menu_pop_stash_tooltip">Pop the last stash</string>
+    <string name="menu_pop_stash_tooltip">Pop last stash</string>
     <string name="menu_pop_stash_tooltip_disabled">No stashes to pop</string>
     <string name="menu_terminal">Terminal</string>
-    <string name="menu_terminal_tooltip">Open a terminal in the repository's path</string>
+    <string name="menu_terminal_tooltip">Open terminal in repository</string>
     <string name="menu_actions">Actions</string>
-    <string name="menu_actions_tooltip">Additional actions</string>
+    <string name="menu_actions_tooltip">More actions</string>
     <string name="menu_settings">Settings</string>
-    <string name="menu_settings_tooltip">GitIA's settings</string>
+    <string name="menu_settings_tooltip">GitIA settings</string>
 
     <string name="rebase_interactive_view_title">Rebase interactive</string>
     <string name="rebase_interactive_view_button_complete_rebase">Complete rebase</string>
@@ -66,20 +70,24 @@
     <string name="bottom_info_bar_name_and_email">%1$s &lt;%2$s&gt;</string>
     <string name="bottom_info_bar_name_not_set">Name not set</string>
     <string name="bottom_info_bar_email_not_set">Email not set</string>
-    <string name="bottom_info_bar_update_available">Update %1$s available, click to install</string>
+    <string name="bottom_info_bar_update_available">Install update %1$s</string>
     <string name="bottom_info_bar_update_installing">Installing update…</string>
-    <string name="bottom_info_bar_update_done">Update installed, restart GitIA to apply it</string>
+    <string name="bottom_info_bar_update_done">Update installed, restart to apply</string>
     <string name="bottom_info_bar_update_failed">Update failed, click to retry</string>
     <string name="bottom_info_bar_app_version">Version %1$s</string>
 
     <!-- Side pane view -->
-    <string name="side_pane_search_hint">Search for branches, tags &amp; more</string>
+    <string name="side_pane_search_hint">Search branches, tags &amp; more</string>
     <string name="side_pane_local_branches_title">Local branches</string>
     <string name="side_pane_local_branches_current_branch_label">HEAD</string>
     <string name="side_pane_remotes_title">Remotes</string>
     <string name="side_pane_tags_title">Tags</string>
     <string name="side_pane_stashes_title">Stashes</string>
     <string name="side_pane_submodules_title">Submodules</string>
+    <string name="side_pane_add_remote">Add remote</string>
+    <string name="side_pane_add_submodule">Add submodule</string>
+    <string name="side_pane_selector_minimize">Minimize</string>
+    <string name="side_pane_selector_expand">Expand</string>
 
     <!-- Uncommited changes view -->
     <string name="uncommited_changes_unstaged_title">Unstaged</string>
@@ -93,7 +101,7 @@
     <string name="uncommited_changes_staged_item_action">Unstage</string>
 
     <string name="uncommited_changes_text_input_label_message_read_only">Commit message (read-only)</string>
-    <string name="uncommited_changes_text_input_label_message">Write your commit message here</string>
+    <string name="uncommited_changes_text_input_label_message">Commit message</string>
     <string name="uncommited_changes_primary_button_commit">Commit</string>
     <string name="uncommited_changes_primary_button_amend">Amend</string>
     <string name="uncommited_changes_primary_button_merge">Merge</string>
@@ -103,16 +111,16 @@
     <string name="uncommited_changes_amend_check">Amend previous commit</string>
 
     <!-- Merge automatic stash -->
-    <string name="merge_automatic_stash_description">Automatic snapshot stash before merge of "%1$s" to "%2$s"</string>
-    <string name="pull_with_merge_automatic_stash_description">Automatic snapshot stash before pull of "%1$s"</string>
-    <string name="pull_with_merge_from_specific_branch_automatic_stash_description">Automatic snapshot stash before pull from "%1$s" to "%2$s"</string>
+    <string name="merge_automatic_stash_description">Auto-stash before merging "%1$s" into "%2$s"</string>
+    <string name="pull_with_merge_automatic_stash_description">Auto-stash before pulling "%1$s"</string>
+    <string name="pull_with_merge_from_specific_branch_automatic_stash_description">Auto-stash before pulling "%1$s" into "%2$s"</string>
 
     <!-- Status entries context menu -->
     <string name="status_entries_context_menu_delete_file">Delete file</string>
     <string name="status_entries_context_menu_file_history">File history</string>
     <string name="status_entries_context_menu_blame_file">Blame file</string>
-    <string name="status_entries_context_menu_discard_file_changes">Discard file changes</string>
-    <string name="status_entries_context_menu_open_file_in_folder">Open file in folder</string>
+    <string name="status_entries_context_menu_discard_file_changes">Discard changes</string>
+    <string name="status_entries_context_menu_open_file_in_folder">Show in folder</string>
     <string name="status_entries_context_menu_copy_file_absolute_path">Copy path</string>
     <string name="status_entries_context_menu_copy_file_relative_path">Copy relative path</string>
     <string name="status_entries_context_menu_delete_multiple_files">Delete %1$s files</string>
@@ -124,12 +132,14 @@
 
     <!-- Branch context menu -->
     <string name="branch_context_menu_checkout_branch">Checkout branch</string>
-    <string name="branch_context_menu_merge_branch">Merge branch</string>
+    <string name="branch_context_menu_merge_into">Merge "%1$s" into "%2$s"</string>
+    <string name="branch_context_menu_fetch_branch">Fetch</string>
+    <string name="branch_context_menu_pull_branch">Pull</string>
     <string name="branch_context_menu_rebase_branch">Rebase branch</string>
     <string name="branch_context_menu_push_current_to_target">Push "%1$s" to "%2$s"</string>
     <string name="branch_context_menu_pull_target_to_current">Pull "%1$s" to "%2$s"</string>
     <string name="branch_context_menu_rename_branch">Rename branch</string>
-    <string name="branch_context_menu_change_default_upstream_branch">Change default upstream branch</string>
+    <string name="branch_context_menu_change_default_upstream_branch">Change upstream</string>
     <string name="branch_context_menu_delete_remote_branch">Delete remote branch</string>
     <string name="branch_context_menu_delete_branch">Delete branch</string>
     <string name="branch_context_menu_copy_branch_name">Copy branch name</string>
@@ -137,17 +147,17 @@
     <!-- Committed changes context menu -->
     <string name="committed_changes_context_menu_blame_file">Blame file</string>
     <string name="committed_changes_context_menu_file_history">File history</string>
-    <string name="committed_changes_context_menu_open_file_in_folder">Open file in folder</string>
+    <string name="committed_changes_context_menu_open_file_in_folder">Show in folder</string>
 
     <!-- Log context menu -->
-    <string name="log_context_menu_show_status_to_amend">Show status to amend this commit</string>
+    <string name="log_context_menu_show_status_to_amend">Show status to amend</string>
     <string name="log_context_menu_checkout_commit">Checkout commit</string>
     <string name="log_context_menu_create_branch">Create branch</string>
     <string name="log_context_menu_create_tag">Create tag</string>
     <string name="log_context_menu_rebase_interactive">Rebase interactive</string>
     <string name="log_context_menu_revert_commit">Revert commit</string>
     <string name="log_context_menu_cherry_pick_commit">Cherry-pick commit</string>
-    <string name="log_context_menu_reset_current_branch_to_commit">Reset current branch to this commit</string>
+    <string name="log_context_menu_reset_current_branch_to_commit">Reset branch to commit</string>
 
     <!-- Pull context menu -->
     <string name="pull_context_menu_pull_with_merge">Pull with merge</string>
@@ -155,7 +165,7 @@
     <string name="pull_context_menu_fetch_all">Fetch all</string>
 
     <!-- Push context menu -->
-    <string name="push_context_menu_push_including_tags">Push including tags</string>
+    <string name="push_context_menu_push_including_tags">Push with tags</string>
     <string name="push_context_menu_force_push">Force push</string>
 
     <!-- Remote context menu -->
@@ -172,111 +182,121 @@
     <string name="stashes_context_menu_drop_stash">Drop stash</string>
 
     <!-- Status dir entries context menu -->
-    <string name="status_dir_entries_context_menu_unstage_changes">Unstage changes in the directory</string>
-    <string name="status_dir_entries_context_menu_stage_changes">Stage changes in the directory</string>
+    <string name="status_dir_entries_context_menu_unstage_changes">Unstage directory</string>
+    <string name="status_dir_entries_context_menu_stage_changes">Stage directory</string>
     <string name="status_dir_entries_context_menu_discard_changes">Discard changes</string>
 
     <!-- Submodules context menu -->
     <string name="submodules_context_menu_initialize_submodule">Initialize submodule</string>
-    <string name="submodules_context_menu_open_submodule_in_tab">Open submodule in new tab</string>
+    <string name="submodules_context_menu_open_submodule_in_tab">Open in new tab</string>
     <string name="submodules_context_menu_sync_submodule">Sync submodule</string>
     <string name="submodules_context_menu_update_submodule">Update submodule</string>
     <string name="submodules_context_menu_delete_submodule">Delete submodule</string>
 
     <!-- Tag context menu -->
-    <string name="tag_context_menu_checkout_tag_commit">Checkout tag's commit</string>
+    <string name="tag_context_menu_checkout_tag_commit">Checkout tag</string>
     <string name="tag_context_menu_delete_tag">Delete tag</string>
 
     <!-- Settings -->
     <string name="settings_title">Settings</string>
     <string name="settings_environment_default_clone_directory_title">Default clone directory</string>
-    <string name="settings_environment_default_clone_directory_description">Directory that will be used as default when cloning a repository</string>
+    <string name="settings_environment_default_clone_directory_description">Default directory for cloned repositories</string>
     <string name="settings_section_user_interface">User interface</string>
     <string name="settings_entry_appearance">Appearance</string>
     <string name="settings_entry_layout">Layout</string>
     <string name="settings_entry_datetime">Date/Time</string>
     <string name="settings_entry_commits_history">Commits history</string>
-    <string name="settings_section_git">GIT</string>
-    <string name="settings_entry_environment">Environment</string>
+    <string name="settings_section_git">Git</string>
     <string name="settings_entry_branches">Branches</string>
     <string name="settings_entry_remote_actions">Remote actions</string>
     <string name="settings_section_network">Network</string>
     <string name="settings_entry_proxy">Proxy</string>
-    <string name="settings_entry_auth">Authentication</string>
+    <string name="settings_entry_auth">Accounts</string>
     <string name="settings_entry_security">Security</string>
     <string name="settings_section_tools">Tools</string>
-    <string name="settings_entry_terminal">Terminal</string>
-    <string name="settings_entry_logs">Logs</string>
     <string name="settings_branches_fast_wordard_merge_title">Fast-forward merge</string>
-    <string name="settings_branches_fast_wordard_merge_description">Try to fast-forward merges when possible</string>
-    <string name="settings_branches_automatic_stash_title">Automatically stash uncommitted changes before merge</string>
-    <string name="settings_branches_automatic_stash_description">To avoid losing work if the merge is aborted, the app can create a snapshot of the uncommitted changes</string>
-    <string name="settings_branches_delete_requires_confirmation_title">Request confirmation for branch deletion</string>
-    <string name="settings_branches_delete_requires_confirmation_description">Applies for local and remote branches</string>
+    <string name="settings_branches_fast_wordard_merge_description">Fast-forward merges when possible</string>
+    <string name="settings_branches_automatic_stash_title">Auto-stash before merge</string>
+    <string name="settings_branches_automatic_stash_description">Snapshot uncommitted changes in case the merge is aborted</string>
+    <string name="settings_branches_delete_requires_confirmation_title">Confirm branch deletion</string>
+    <string name="settings_branches_delete_requires_confirmation_description">Local and remote branches</string>
     <string name="settings_branches_delete_requires_confirmation_option_always">Always</string>
     <string name="settings_branches_delete_requires_confirmation_option_unmerged">Unmerged</string>
     <string name="settings_branches_delete_requires_confirmation_option_never">Never</string>
-    <string name="settings_layout_swap_status_title">Swap position for staged/unstaged views</string>
-    <string name="settings_layout_swap_status_description">Show the list of unstaged changes above the list of staged changes</string>
+    <string name="settings_layout_swap_status_title">Swap staged/unstaged</string>
+    <string name="settings_layout_swap_status_description">Show unstaged changes above staged</string>
     <string name="settings_layout_diff_context_lines_title">Diff context lines</string>
-    <string name="settings_layout_diff_context_lines_description">Unchanged lines shown above and below each change (0-100)</string>
-    <string name="settings_layout_diff_with_log_title">Show diff view below the commits history</string>
-    <string name="settings_layout_diff_with_log_description">Allows you to keep both visible at the same time</string>
-    <string name="settings_datetime_use_system_format_title">Use system's Date/Time format</string>
-    <string name="settings_datetime_use_system_format_description">If enabled, current date would be shown as "%1$s"</string>
+    <string name="settings_layout_diff_context_lines_description">Unchanged lines around each change (0-100)</string>
+    <string name="settings_layout_diff_with_log_title">Diff below history</string>
+    <string name="settings_layout_diff_with_log_description">Keep both visible at once</string>
+    <string name="settings_layout_hide_side_panel_title">Hide side panel</string>
+    <string name="settings_layout_hide_side_panel_description">Branches, remotes, tags and stashes go to the top bar</string>
+    <string name="settings_datetime_use_system_format_title">System date/time format</string>
+    <string name="settings_datetime_use_system_format_description">Preview: "%1$s"</string>
     <string name="settings_datetime_custom_date_format_title">Custom date format</string>
-    <string name="settings_datetime_custom_date_format_description_invalid">Invalid date/time format</string>
-    <string name="settings_datetime_custom_date_format_description_valid">Current date would be shown as "%1$s"</string>
+    <string name="settings_datetime_custom_date_format_description_invalid">Invalid format</string>
+    <string name="settings_datetime_custom_date_format_description_valid">Preview: "%1$s"</string>
     <string name="settings_datetime_use_24h_title">Use 24h time</string>
     <string name="settings_datetime_relative_date_title">Relative date</string>
     <string name="settings_datetime_relative_date_description">Use "Today" and "Yesterday" instead of the date</string>
     <string name="settings_commmits_history_show_author_title">Show author</string>
-    <string name="settings_commmits_history_show_author_description">Display the commit's author</string>
+    <string name="settings_commmits_history_show_author_description">Show the commit author</string>
     <string name="settings_commmits_history_show_author_with_email_title">Show author email</string>
-    <string name="settings_commmits_history_show_author_with_email_description">Display the commit's author with their email</string>
+    <string name="settings_commmits_history_show_author_with_email_description">Show the author's email too</string>
+    <string name="settings_commmits_history_refs_in_graph_title">Branches beside graph</string>
+    <string name="settings_commmits_history_refs_in_graph_description">Branches and tags left of the graph</string>
+    <string name="settings_appearence_log_style_title">Graph style</string>
+    <string name="settings_appearence_log_style_description">How the commit graph looks</string>
+    <string name="settings_appearence_log_style_option_normal">Normal</string>
+    <string name="settings_appearence_log_style_option_flat">Flat</string>
+    <string name="settings_appearence_log_style_option_curved">Curved</string>
+    <string name="settings_appearence_log_style_option_metro">Metro</string>
+    <string name="settings_appearence_log_style_option_minimal">Minimal</string>
+    <string name="settings_appearence_tint_rows_title">Tint rows with branch color</string>
+    <string name="settings_appearence_tint_rows_description">A faint branch color behind each commit</string>
     <string name="settings_appearence_language_title">Language</string>
-    <string name="settings_appearence_language_description">Select the app's language</string>
+    <string name="settings_appearence_language_description">App language</string>
     <string name="settings_appearence_language_option_system_default">System default</string>
     <string name="settings_appearence_theme_title">Theme</string>
-    <string name="settings_appearence_theme_description">Select the UI theme</string>
+    <string name="settings_appearence_theme_description">UI theme</string>
     <string name="settings_appearence_theme_option_system_default">System default</string>
     <string name="settings_appearence_theme_option_light">Light</string>
     <string name="settings_appearence_theme_option_dark">Dark</string>
     <string name="settings_appearence_theme_option_custom">Custom</string>
     <string name="settings_appearence_custom_theme_title">Custom theme</string>
-    <string name="settings_appearence_custom_theme_description">Add a JSON to load the custom theme</string>
-    <string name="settings_appearence_line_spacing_title">Lists spacing</string>
-    <string name="settings_appearence_line_spacing_description">Spacing around lists items</string>
+    <string name="settings_appearence_custom_theme_description">Theme colors as JSON. Each color is an AARRGGBB hex string</string>
+    <string name="settings_appearence_line_spacing_title">List spacing</string>
+    <string name="settings_appearence_line_spacing_description">Space around list items</string>
     <string name="settings_appearence_line_spacing_option_spaced">Spaced</string>
     <string name="settings_appearence_line_spacing_option_compacted">Compact</string>
     <string name="settings_appearence_scale_title">Scale</string>
-    <string name="settings_appearence_scale_description">Adapt the size the UI to your preferred scale</string>
+    <string name="settings_appearence_scale_description">UI size</string>
     <string name="settings_appearence_avatar_provider_title">Avatar provider</string>
-    <string name="settings_appearence_avatar_provider_description">When using a provider, the e-mail addresses will be hashed using SHA256</string>
-    <string name="settings_appearence_group_branches_title">Group local branches with their remotes</string>
-    <string name="settings_appearence_group_branches_description">Grouping of local branches with their remote when they are in the same commit</string>
+    <string name="settings_appearence_avatar_provider_description">Emails are hashed with SHA256</string>
+    <string name="settings_appearence_group_branches_title">Group branches with remotes</string>
+    <string name="settings_appearence_group_branches_description">When both point to the same commit</string>
     <string name="settings_proxy_use_proxy_title">Use proxy</string>
-    <string name="settings_proxy_use_proxy_description">Set up your proxy configuration if needed</string>
+    <string name="settings_proxy_use_proxy_description">Connect through a proxy</string>
     <string name="settings_proxy_proxy_type_title">Proxy type</string>
-    <string name="settings_proxy_proxy_type_description">Pick between HTTP or SOCKS</string>
+    <string name="settings_proxy_proxy_type_description">HTTP or SOCKS</string>
     <string name="settings_proxy_host_name_title">Host name</string>
     <string name="settings_proxy_port_number_title">Port number</string>
     <string name="settings_proxy_proxy_authentication_title">Proxy authentication</string>
-    <string name="settings_proxy_proxy_authentication_description">Use your credentials to provide your identity the proxy server</string>
+    <string name="settings_proxy_proxy_authentication_description">Send credentials to the proxy</string>
     <string name="settings_proxy_login_title">Login</string>
     <string name="settings_proxy_password_title">Password</string>
-    <string name="settings_remote_actions_auto_fetch_all_title">Fetch all remotes automatically</string>
-    <string name="settings_remote_actions_auto_fetch_all_description">Fetch in the background when the window gets focus or the tab changes. It never pulls or merges</string>
-    <string name="settings_remote_actions_pull_with_rebase_title">Pull with rebase as default</string>
-    <string name="settings_remote_actions_pull_with_rebase_description">Rebase changes instead of merging when pulling</string>
+    <string name="settings_remote_actions_auto_fetch_all_title">Auto-fetch remotes</string>
+    <string name="settings_remote_actions_auto_fetch_all_description">On window focus or tab change. Never pulls or merges</string>
+    <string name="settings_remote_actions_pull_with_rebase_title">Pull with rebase</string>
+    <string name="settings_remote_actions_pull_with_rebase_description">Rebase instead of merge on pull</string>
     <string name="settings_remote_actions_force_push_with_lease_title">Force push with lease</string>
-    <string name="settings_remote_actions_force_push_with_lease_description">Check if the local version remote branch is up to date to avoid accidentally overriding unintended commits</string>
-    <string name="settings_authentication_cache_http_title">Cache HTTP credentials in memory</string>
-    <string name="settings_authentication_cache_http_description">If active, HTTP Credentials will be remembered until GitIA is closed</string>
-    <string name="settings_security_do_not_verify_ssl_title">Do not verify SSL security</string>
-    <string name="settings_security_do_not_verify_ssl_description">If active, you may connect to the remote server via insecure HTTPS connection</string>
+    <string name="settings_remote_actions_force_push_with_lease_description">Don't overwrite remote commits you haven't fetched</string>
+    <string name="settings_authentication_cache_http_title">Remember SSH key passphrases</string>
+    <string name="settings_authentication_cache_http_description">Remembered until GitIA closes</string>
+    <string name="settings_security_do_not_verify_ssl_title">Skip SSL verification</string>
+    <string name="settings_security_do_not_verify_ssl_description">Allows insecure HTTPS connections</string>
     <string name="settings_terminal_custom_terminal_title">Custom terminal path</string>
-    <string name="settings_terminal_custom_terminal_description">If empty, GitIA will try to open the default terminal emulator</string>
+    <string name="settings_terminal_custom_terminal_description">Leave empty to use the default terminal</string>
     <string name="settings_logs_open_logs_title">Logs</string>
     <string name="settings_logs_open_logs_description">Open the logs folder</string>
     <string name="settings_logs_open_logs_action">Open folder</string>
@@ -289,37 +309,37 @@
     <string name="error_dialog_copy_button_tooltip">Copy error</string>
 
     <!-- Clone -->
-    <string name="clone_error_invalid_directory">Invalid empty directory</string>
-    <string name="clone_error_invalid_url">Invalid empty URL</string>
-    <string name="clone_error_invalid_folder_name">Invalid empty folder name</string>
+    <string name="clone_error_invalid_directory">Directory required</string>
+    <string name="clone_error_invalid_url">URL required</string>
+    <string name="clone_error_invalid_folder_name">Folder name required</string>
 
     <!-- Diff -->
-    <string name="diff_pane_no_changes">No content changes to display</string>
+    <string name="diff_pane_no_changes">No content changes</string>
 
     <!-- Errors -->
-    <string name="error_create_branch_already_exists">Branch "%1$s" already exists, please try with a different name</string>
-    <string name="error_create_branch_name_not_allowed">Branch name "%1$s" is not allowed, please use only alphanumeric characters.</string>
+    <string name="error_create_branch_already_exists">Branch "%1$s" already exists</string>
+    <string name="error_create_branch_name_not_allowed">Invalid branch name "%1$s": use only alphanumeric characters</string>
 
-    <string name="error_hook_rejection">Commit rejected by hook "%1$s" with error: "%2$s"</string>
+    <string name="error_hook_rejection">Hook "%1$s" rejected the commit: "%2$s"</string>
 
-    <string name="error_repository_path_not_set">Repository path is not stored, if you believe this is a bug, please report it to GitIA's issue tracker.</string>
-    <string name="error_repository_read_error">Failed to read a repository: %1$s. Please verify the repository exists and it's accessible.</string>
+    <string name="error_repository_path_not_set">Repository path not stored. Report it on GitIA's issue tracker</string>
+    <string name="error_repository_read_error">Can't read repository: %1$s. Check it exists and is accessible</string>
 
     <string name="error_stash_no_data">No data to stash</string>
 
-    <string name="error_open_repository_dir_not_found">Failed to open repository, please verify it exists and it's accessible</string>
-    <string name="error_open_repository_path_is_not_dir">Failed to open repository, specified path is not a directory</string>
-    <string name="error_open_repository_repository_load">Failed to open repository, could not load repository: %1$s</string>
-    <string name="error_open_repository_repo_not_found">Failed to open repository, could not find a repository in the specified path</string>
+    <string name="error_open_repository_dir_not_found">Can't open repository: check it exists and is accessible</string>
+    <string name="error_open_repository_path_is_not_dir">Can't open repository: path is not a directory</string>
+    <string name="error_open_repository_repository_load">Can't load repository: %1$s</string>
+    <string name="error_open_repository_repo_not_found">No repository found at this path</string>
 
-    <string name="error_sign_ssh_key_not_found">Could not find signing key specified in your config</string>
+    <string name="error_sign_ssh_key_not_found">Signing key from your config not found</string>
 
     <!-- Tab groups -->
     <string name="tab_groups_new_group">New group...</string>
     <string name="tab_groups_rename_group">Rename group</string>
     <string name="tab_groups_delete_group">Delete group</string>
     <string name="tab_groups_new_group_title">New group</string>
-    <string name="tab_groups_dialog_subtitle">Groups keep their own set of open repositories</string>
+    <string name="tab_groups_dialog_subtitle">Each group has its own open repositories</string>
     <string name="tab_groups_dialog_create">Create</string>
     <string name="tab_groups_dialog_rename">Rename</string>
 
@@ -331,90 +351,121 @@
     <string name="add_edit_remote_push_url">Push URL</string>
 
     <!-- App info -->
-    <string name="app_info_open_source_projects">GitIA has been possible thanks to the following open source projects:</string>
+    <string name="app_info_open_source_projects">GitIA is built with these open source projects:</string>
 
     <!-- Author dialog -->
     <string name="author_dialog_global_settings">Global settings</string>
     <string name="author_dialog_repository_settings">Repository settings</string>
     <string name="author_dialog_name">Name</string>
     <string name="author_dialog_email">Email</string>
-    <string name="author_dialog_override_global_values">Repository-level values will override global values</string>
+    <string name="author_dialog_override_global_values">Repository values override global ones</string>
 
     <!-- Clone dialog -->
-    <string name="clone_dialog_clone_new_repository">Clone new repository</string>
+    <string name="clone_dialog_clone_new_repository">Clone repository</string>
     <string name="clone_dialog_clone_submodules_recursively">Clone submodules recursively</string>
     <string name="clone_dialog_action">Clone</string>
-    <string name="clone_accounts_or_choose">Or choose one of your repositories</string>
+    <string name="clone_accounts_or_choose">Or pick from your repositories</string>
     <string name="clone_accounts_select_repository">Select a repository</string>
     <string name="clone_accounts_add_account">+ Add account</string>
     <string name="clone_accounts_host">GitLab server</string>
     <string name="clone_accounts_token">Personal access token</string>
-    <string name="clone_accounts_token_hint_github">Create one in GitHub \u2192 Settings \u2192 Developer settings \u2192 Personal access tokens (classic) with the repo and workflow scopes.</string>
-    <string name="clone_accounts_token_hint_gitlab">Create one in GitLab \u2192 Preferences \u2192 Access tokens with the read_api, read_repository and write_repository scopes.</string>
+    <string name="clone_accounts_token_hint_github">GitHub → Settings → Developer settings → Personal access tokens (classic). Scopes: repo, workflow</string>
+    <string name="clone_accounts_token_hint_gitlab">GitLab → Preferences → Access tokens. Scopes: read_api, read_repository, write_repository</string>
     <string name="clone_accounts_enter_code">Enter this code at %1$s:</string>
-    <string name="clone_accounts_not_persisted">No git credential helper is configured, so the token will be forgotten when GitIA closes. Configure one (credential.helper) to keep it.</string>
-    <string name="clone_accounts_prefer_token">Recommended: use a personal access token. Browser sign-in can expire.</string>
+    <string name="clone_accounts_not_persisted">Git isn't installed: the token is forgotten when GitIA closes. Install git to keep it</string>
+    <string name="clone_accounts_prefer_token">Recommended: a personal access token. Browser sign-in can expire</string>
     <string name="clone_accounts_connect">Connect with token</string>
     <string name="clone_accounts_sign_in_browser">Sign in with browser</string>
     <string name="clone_accounts_copy_code">Copy code</string>
     <string name="clone_accounts_open_browser">Open browser</string>
-    <string name="clone_accounts_code_copied">The code was copied to your clipboard.</string>
+    <string name="clone_accounts_code_copied">Code copied to clipboard</string>
     <string name="clone_accounts_continue">Continue</string>
     <string name="clone_accounts_remove">Remove account</string>
     <string name="clone_accounts_retry">Retry</string>
     <string name="clone_accounts_reconnect">Reconnect</string>
     <string name="clone_accounts_copied">Copied!</string>
+    <string name="settings_accounts_title">GitHub and GitLab accounts</string>
+    <string name="settings_accounts_description">To pick your repositories when cloning</string>
+    <string name="settings_accounts_empty">No accounts yet</string>
+    <string name="settings_accounts_detect">Detect accounts</string>
+    <string name="settings_accounts_detect_none">No new accounts</string>
+    <string name="settings_accounts_detect_found">New accounts: %1$d</string>
+    <string name="settings_credentials_title">Push, pull and fetch credentials</string>
+    <string name="settings_credentials_description">Uses git credential helpers (gh, Git Credential Manager, keychain…). Others are saved in GitIA's git-credentials file</string>
+    <string name="clone_accounts_manage">Manage accounts</string>
+    <string name="clone_accounts_none">Add a GitHub or GitLab account to pick your repositories</string>
 
     <!-- Create branch dialog -->
     <string name="create_branch_dialog_title">New branch</string>
-    <string name="create_branch_dialog_subtitle">Create a new branch and check it out</string>
+    <string name="create_branch_dialog_subtitle">Create and check out a new branch</string>
     <string name="create_branch_dialog_action">Create branch</string>
 
     <!-- Create tag dialog -->
     <string name="create_tag_dialog_title">New tag</string>
-    <string name="create_tag_dialog_subtitle">Create a new tag on the specified commit</string>
+    <string name="create_tag_dialog_subtitle">Tag the selected commit</string>
     <string name="create_tag_dialog_action">Create tag</string>
 
     <!-- GPG password dialog -->
-    <string name="gpg_password_dialog_title">Introduce your GPG key's password</string>
-    <string name="gpg_password_dialog_subtitle">Your GPG key is protected with a password</string>
-    <string name="gpg_password_dialog_retry_message">Invalid password, please try again</string>
+    <string name="gpg_password_dialog_title">GPG key password</string>
+    <string name="gpg_password_dialog_subtitle">Your GPG key is password-protected</string>
+    <string name="gpg_password_dialog_retry_message">Invalid password, try again</string>
 
     <!-- HTTP credentials dialog -->
-    <string name="http_credentials_dialog_title">Introduce your remote server credentials</string>
+    <string name="http_credentials_dialog_title">Remote server credentials</string>
     <!-- TODO remove this \n and handle longer lines properly in the UI -->
-    <string name="http_credentials_dialog_subtitle">Your remote requires authentication with a\nusername and a password</string>
+    <string name="http_credentials_dialog_subtitle">Your remote requires a\nusername and password</string>
 
 
     <!-- Quick actions dialog -->
-    <string name="quick_actions_dialog_entry_open_in_file_manager">Open repository in file manager</string>
-    <string name="quick_actions_dialog_entry_clone_new_repository">Clone new repository</string>
-    <string name="quick_actions_dialog_entry_refresh_repository_data">Refresh repository data</string>
+    <string name="quick_actions_dialog_entry_open_in_file_manager">Open in file manager</string>
+    <string name="quick_actions_dialog_entry_clone_new_repository">Clone repository</string>
+    <string name="quick_actions_dialog_entry_refresh_repository_data">Refresh repository</string>
     <string name="quick_actions_dialog_entry_signoff_config">Signoff config</string>
-    <string name="quick_actions_dialog_search">Search for an action or press ESC to close the dialog</string>
+    <string name="quick_actions_dialog_search">Search actions (ESC to close)</string>
 
     <!-- Rename branch dialog -->
     <string name="rename_branch_dialog_title">Rename branch</string>
-    <string name="rename_branch_dialog_subtitle">Set a new name to the branch "%1$s"</string>
+    <string name="rename_branch_dialog_subtitle">New name for "%1$s"</string>
     <string name="rename_branch_dialog_action">Rename branch</string>
 
     <!-- Reset branch dialog -->
     <string name="reset_branch_dialog_title">Reset current branch</string>
-    <string name="reset_branch_dialog_subtitle">Reset the changes of your current branch to a \nprevious or different commit</string>
+    <string name="reset_branch_dialog_subtitle">Move the branch to another commit</string>
     <string name="reset_branch_dialog_action">Reset branch</string>
     <string name="reset_branch_dialog_entry_soft_title">Soft reset</string>
-    <string name="reset_branch_dialog_entry_soft_subtitle">Keep the changes in the index (staged)</string>
+    <string name="reset_branch_dialog_entry_soft_subtitle">Keep changes staged</string>
     <string name="reset_branch_dialog_entry_mixed_title">Mixed reset</string>
-    <string name="reset_branch_dialog_entry_mixed_subtitle">Keep the changes (unstaged)</string>
+    <string name="reset_branch_dialog_entry_mixed_subtitle">Keep changes unstaged</string>
     <string name="reset_branch_dialog_entry_hard_title">Hard reset</string>
-    <string name="reset_branch_dialog_entry_hard_subtitle">Discard all the changes</string>
+    <string name="reset_branch_dialog_entry_hard_subtitle">Discard all changes</string>
 
     <string name="whats_new_title">What's new</string>
     <string name="whats_new_version">Version %1$s</string>
     <string name="whats_new_section_new">New</string>
     <string name="whats_new_section_improved">Improved</string>
     <string name="whats_new_section_fixed">Fixed</string>
-    <string-array name="whats_new_new">
+    <string-array name="whats_new_2_4_new">
+        <item>Give repositories your own name, from the recent list or by right clicking their tab.</item>
+        <item>Option to hide the side panel and open branches, remotes, tags, stashes and submodules from the top bar. Right-click a selector to minimize it to just its icon.</item>
+        <item>Option to show branches and tags beside the graph, with the author's avatar in each commit.</item>
+        <item>Choose a style for the commit graph in settings: Normal, Flat, Curved, Metro or Minimal.</item>
+        <item>Option to tint each commit row with its branch color, separate from the graph style.</item>
+        <item>New color themes: Nord, Dracula, Gruvbox, Solarized, Catppuccin, Tokyo Night and Monokai, in Settings &gt; Appearance &gt; Theme, each with its own colors for the commit graph. Custom now starts from the colors of your current theme, ready to edit.</item>
+        <item>Fetch or pull any branch from its context menu without checking it out, and merge the current branch into another one.</item>
+        <item>Manage your GitHub and GitLab accounts in Settings &gt; Accounts. Accounts already saved in git are detected.</item>
+    </string-array>
+    <string-array name="whats_new_2_4_improved">
+        <item>Credentials are saved and read with git's own credential helpers, the same as on the command line.</item>
+        <item>The graph column fits its width to the lanes and branch names it shows. Drag the divider in its header to resize the branches beside it.</item>
+        <item>Widening the branches beside the graph shows more of them, and hovering a branch or tag shows its full name.</item>
+        <item>Simpler settings, with fewer tabs.</item>
+        <item>New defaults: side by side diff, 5 lines of context, automatic fetch of all remotes, merges without fast-forward and hidden side panel.</item>
+    </string-array>
+    <string-array name="whats_new_2_4_fixed">
+        <item>Credential helpers set up by the GitHub CLI (gh auth setup-git) no longer fail on Linux.</item>
+        <item>The top bar buttons no longer overlap, and the central ones are centered in the window.</item>
+    </string-array>
+    <string-array name="whats_new_2_3_new">
         <item>Organize your tabs in repository groups.</item>
         <item>Open several repositories at once.</item>
         <item>Stage, unstage or discard just the text you select in the diff.</item>
@@ -430,11 +481,11 @@
         <item>Renamed files are detected.</item>
         <item>Choose how many lines of context the diff shows.</item>
         <item>Delete several files at once.</item>
-        <item>Choose the app language: English, Spanish or Catalan.</item>
+        <item>Choose the app language: English or Spanish.</item>
         <item>Confirm before deleting branches, configurable from settings.</item>
         <item>Undo the last commit, merge, pull or rebase with the Undo button.</item>
     </string-array>
-    <string-array name="whats_new_improved">
+    <string-array name="whats_new_2_3_improved">
         <item>Works with Java 17 or newer.</item>
         <item>Better syntax highlighting.</item>
         <item>Unstaged changes are shown first.</item>
@@ -444,7 +495,7 @@
         <item>30% faster and 70% lighter.</item>
         <item>Twice as smooth scrolling on Linux.</item>
     </string-array>
-    <string-array name="whats_new_fixed">
+    <string-array name="whats_new_2_3_fixed">
         <item>The diff now closes after you commit the file.</item>
         <item>Interactive rebase now opens even with a diff open.</item>
         <item>Switching to another diff now starts at the top.</item>
@@ -456,29 +507,29 @@
     </string-array>
 
     <!-- Delete branch confirmation dialog -->
-    <string name="delete_branch_confirmation_dialog_title">Delete the following branches?</string>
-    <string name="delete_branch_confirmation_dialog_subtitle">This is a destructive operation that may result in data loss.</string>
+    <string name="delete_branch_confirmation_dialog_title">Delete these branches?</string>
+    <string name="delete_branch_confirmation_dialog_subtitle">This may cause data loss</string>
     <string name="delete_branch_confirmation_dialog_action">Delete</string>
 
     <!-- Set upstream branch dialog -->
     <string name="set_upstream_branch_dialog_title">Change upstream branch</string>
-    <string name="set_upstream_branch_dialog_subtitle">Set the upstream remote branch</string>
+    <string name="set_upstream_branch_dialog_subtitle">Remote branch to track</string>
     <string name="set_upstream_branch_dialog_label_remote">Remote</string>
     <string name="set_upstream_branch_dialog_label_branch">Branch</string>
 
     <!-- Sign off dialog -->
     <string name="sign_off_dialog_title">Edit sign-off</string>
-    <string name="sign_off_dialog_subtitle">Enable or disable the sign-off or adjust its format</string>
-    <string name="sign_off_dialog_option_enable_for_repository">Enable sign-off for this repository</string>
+    <string name="sign_off_dialog_subtitle">Toggle sign-off or edit its format</string>
+    <string name="sign_off_dialog_option_enable_for_repository">Enable for this repository</string>
 
     <!-- Ssh password dialog -->
-    <string name="ssh_password_dialog_title">Introduce your SSH key's password</string>
-    <string name="ssh_password_dialog_subtitle">Your SSH key is protected with a password</string>
-    <string name="ssh_password_dialog_retry">Invalid password, please try again</string>
+    <string name="ssh_password_dialog_title">SSH key password</string>
+    <string name="ssh_password_dialog_subtitle">Your SSH key is password-protected</string>
+    <string name="ssh_password_dialog_retry">Invalid password, try again</string>
 
     <!-- Stash with message dialog -->
     <string name="stash_with_message_dialog_title">Stash message</string>
-    <string name="stash_with_message_dialog_subtitle">Create a new stash with a custom message</string>
+    <string name="stash_with_message_dialog_subtitle">New stash with a custom message</string>
     <string name="stash_with_message_dialog_action">Stash</string>
 
     <!-- Base user password dialog -->

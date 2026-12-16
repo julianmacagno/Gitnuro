@@ -32,12 +32,27 @@ class GitAccountsViewModel @Inject constructor(
     private val openUrlInBrowserUseCase: OpenUrlInBrowserUseCase,
 ) : TabViewModel() {
     val accounts: StateFlow<List<GitAccount>> = repository.accounts
-    val selected = MutableStateFlow<GitAccount?>(repository.accounts.value.firstOrNull())
+    val selected = MutableStateFlow<GitAccount?>(null)
     val repos = MutableStateFlow<ReposState>(ReposState.Idle)
     val addState = MutableStateFlow<AddAccountState>(AddAccountState.Idle)
+    val detecting = MutableStateFlow(false)
+    val detected = MutableStateFlow<Int?>(null)
 
     private var addJob: Job? = null
     private var reposJob: Job? = null
+
+    init {
+        viewModelScope.launch { repository.detectOnFirstRun() }
+    }
+
+    fun detect() = viewModelScope.launch {
+        detecting.value = true
+        detected.value = try {
+            repository.detectFromCredentials()
+        } finally {
+            detecting.value = false
+        }
+    }
 
     fun select(account: GitAccount?) {
         selected.value = account
@@ -82,12 +97,10 @@ class GitAccountsViewModel @Inject constructor(
 
     fun onAccountAdded() {
         addState.value = AddAccountState.Idle
-        select(repository.accounts.value.lastOrNull())
     }
 
     fun remove(account: GitAccount) = viewModelScope.launch {
         repository.remove(account)
-        if (selected.value == account) select(repository.accounts.value.firstOrNull())
     }
 
     private fun runAdd(block: suspend () -> AddAccountState) {

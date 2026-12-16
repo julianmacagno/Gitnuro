@@ -31,8 +31,12 @@ import com.jetpackduba.gitnuro.data.repositories.configuration.PreferencesKeys.p
 import com.jetpackduba.gitnuro.data.repositories.configuration.PreferencesKeys.requestDeleteBranchPreference
 import com.jetpackduba.gitnuro.data.repositories.configuration.PreferencesKeys.scaleUiPreference
 import com.jetpackduba.gitnuro.data.repositories.configuration.PreferencesKeys.showAuthorInLogPreference
+import com.jetpackduba.gitnuro.data.repositories.configuration.PreferencesKeys.refsInGraphColumnPreference
+import com.jetpackduba.gitnuro.data.repositories.configuration.PreferencesKeys.tintLogRowsPreference
+import com.jetpackduba.gitnuro.data.repositories.configuration.PreferencesKeys.logStylePreference
 import com.jetpackduba.gitnuro.data.repositories.configuration.PreferencesKeys.showAuthorWithEmailInLogPreference
 import com.jetpackduba.gitnuro.data.repositories.configuration.PreferencesKeys.showChangesAsTreePreference
+import com.jetpackduba.gitnuro.data.repositories.configuration.PreferencesKeys.hideSidePanelPreference
 import com.jetpackduba.gitnuro.data.repositories.configuration.PreferencesKeys.showDiffWithLogPreference
 import com.jetpackduba.gitnuro.data.repositories.configuration.PreferencesKeys.swapStatusPanesPreference
 import com.jetpackduba.gitnuro.data.repositories.configuration.PreferencesKeys.terminalPathPreference
@@ -57,6 +61,7 @@ class DataStoreGlobalSettingsRepository @Inject constructor(
     private val proxyTypeMapper: ProxyTypeMapper,
     private val appLanguageMapper: AppLanguageMapper,
     private val requestDeleteBranchMapper: RequestDeleteBranchMapper,
+    private val logStyleMapper: LogStyleMapper,
 ) : GlobalSettingsRepository {
 
     // UI
@@ -76,7 +81,11 @@ class DataStoreGlobalSettingsRepository @Inject constructor(
     override val dateFormatUseRelative get() = dataStore[dateFormatUseRelativePreference]
     override val showAuthorInLog get() = dataStore[showAuthorInLogPreference]
     override val showAuthorWithEmailInLog get() = dataStore[showAuthorWithEmailInLogPreference]
+    override val refsInGraphColumn get() = dataStore[refsInGraphColumnPreference]
+    override val tintLogRows get() = dataStore[tintLogRowsPreference]
+    override val logStyle get() = dataStore[logStylePreference].map { logStyleMapper.toDomain(it) }
     override val showDiffWithLog = dataStore[showDiffWithLogPreference]
+    override val hideSidePanel = dataStore[hideSidePanelPreference]
 
     override val avatarProvider
         get() = dataStore[avatarProviderPreference].map {
@@ -132,6 +141,9 @@ class DataStoreGlobalSettingsRepository @Inject constructor(
                 is GlobalConfig.DateFormatUseRelative -> setValue(dateFormatUseRelativePreference, globalConfig.value)
                 is GlobalConfig.ShowAuthorInLog -> setValue(showAuthorInLogPreference, globalConfig.value)
                 is GlobalConfig.ShowAuthorInLogWithEmail -> setValue(showAuthorWithEmailInLogPreference, globalConfig.value)
+                is GlobalConfig.RefsInGraphColumn -> setValue(refsInGraphColumnPreference, globalConfig.value)
+                is GlobalConfig.TintLogRows -> setValue(tintLogRowsPreference, globalConfig.value)
+                is GlobalConfig.LogStyle -> setValue(logStylePreference, logStyleMapper.toData(globalConfig.value))
                 is GlobalConfig.FastForwardMerge -> setValue(fastForwardMergePreference, globalConfig.value)
                 is GlobalConfig.LinesHeight -> setValue(
                     linesHeightPreference,
@@ -173,6 +185,7 @@ class DataStoreGlobalSettingsRepository @Inject constructor(
                 is GlobalConfig.TerminalPath -> setValue(terminalPathPreference, globalConfig.value)
                 is GlobalConfig.GroupBranches -> setValue(groupBranchesWithRemotesPreference, globalConfig.value)
                 is GlobalConfig.ShowDiffWithLog -> setValue(showDiffWithLogPreference, globalConfig.value)
+                is GlobalConfig.HideSidePanel -> setValue(hideSidePanelPreference, globalConfig.value)
                 is GlobalConfig.RequestDeleteBranch -> setValue(
                     requestDeleteBranchPreference,
                     requestDeleteBranchMapper.toData(globalConfig.value)

@@ -4,6 +4,7 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import com.jetpackduba.gitnuro.data.DataStoreFilesProvider
 import com.jetpackduba.gitnuro.data.GlobalSettingsDataStore
 import com.jetpackduba.gitnuro.data.migrations.MigrationsDataStore
+import com.jetpackduba.gitnuro.data.repositories.customnames.RepositoryCustomNamesDataStore
 import com.jetpackduba.gitnuro.data.repositories.recent.RecentRepositoriesDataStore
 import com.jetpackduba.gitnuro.data.repositories.tabs.TabsOpenDataStore
 import com.jetpackduba.gitnuro.data.repositories.ui.UiStateDataStore
@@ -60,6 +61,18 @@ class DatastoreModule {
         )
 
         return UiStateDataStore(preferences)
+    }
+
+    @Singleton
+    @Provides
+    fun provideRepositoryCustomNamesDataStore(
+        dataStoreFilesProvider: DataStoreFilesProvider
+    ): RepositoryCustomNamesDataStore {
+        val preferences = PreferenceDataStoreFactory.createWithPath(
+            produceFile = { dataStoreFilesProvider.getRepositoryCustomNamesPath().toPath() }
+        )
+
+        return RepositoryCustomNamesDataStore(preferences)
     }
 
     @Singleton

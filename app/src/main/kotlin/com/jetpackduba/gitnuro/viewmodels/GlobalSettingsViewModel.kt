@@ -9,6 +9,7 @@ import com.jetpackduba.gitnuro.common.printError
 import com.jetpackduba.gitnuro.domain.models.AppLanguage
 import com.jetpackduba.gitnuro.domain.models.AvatarProviderType
 import com.jetpackduba.gitnuro.domain.models.GlobalConfig
+import com.jetpackduba.gitnuro.domain.models.LogStyle
 import com.jetpackduba.gitnuro.domain.models.ProxyType
 import com.jetpackduba.gitnuro.domain.models.RequestDeleteBranch
 import com.jetpackduba.gitnuro.domain.models.ui.LinesHeightType
@@ -26,7 +27,13 @@ class GlobalSettingsViewModel @Inject constructor(
     private val globalSettingsService: GlobalSettingsService,
     private val logsRepository: LogsRepository,
     private val openUrlInBrowserUseCase: OpenUrlInBrowserUseCase,
+    val accounts: GitAccountsViewModel,
 ) : TabViewModel() {
+    override fun onClear() {
+        accounts.onClear()
+        super.onClear()
+    }
+
     val settingsViewState = settingsState()
         .stateIn(emptySettingsState())
 
@@ -151,6 +158,14 @@ class GlobalSettingsViewModel @Inject constructor(
             state.copy(autoFetchAll = autoFetchAll)
         }.combine(globalSettingsService.diffContextLines) { state, diffContextLines ->
             state.copy(diffContextLines = diffContextLines)
+        }.combine(globalSettingsService.hideSidePanel) { state, hideSidePanel ->
+            state.copy(hideSidePanel = hideSidePanel)
+        }.combine(globalSettingsService.refsInGraphColumn) { state, value ->
+            state.copy(refsInGraphColumn = value)
+        }.combine(globalSettingsService.tintLogRows) { state, value ->
+            state.copy(tintLogRows = value)
+        }.combine(globalSettingsService.logStyle) { state, value ->
+            state.copy(logStyle = value)
         }
     }
 
@@ -173,8 +188,8 @@ class GlobalSettingsViewModel @Inject constructor(
             showDiffWithLog = false,
             pullWithRebase = false,
             pushWithLease = false,
-            autoFetchAll = false,
-            fastForwardMerge = false,
+            autoFetchAll = GlobalSettingsService.DEFAULT_AUTO_FETCH_ALL,
+            fastForwardMerge = GlobalSettingsService.DEFAULT_FAST_FORWARD_MERGE,
             autoStashOnMerge = false,
             requestDeleteBranch = RequestDeleteBranch.ALWAYS,
             cloneDefaultDirectory = "",
@@ -225,8 +240,12 @@ data class SettingsViewState(
     val verifySsl: Boolean,
     val cacheCredentialsInMemory: Boolean,
     val terminalPath: String?,
-    val autoFetchAll: Boolean = false,
+    val autoFetchAll: Boolean = GlobalSettingsService.DEFAULT_AUTO_FETCH_ALL,
     val diffContextLines: Int = GlobalSettingsService.DEFAULT_DIFF_CONTEXT_LINES,
+    val hideSidePanel: Boolean = GlobalSettingsService.DEFAULT_HIDE_SIDE_PANEL,
+    val refsInGraphColumn: Boolean = false,
+    val tintLogRows: Boolean = false,
+    val logStyle: LogStyle = GlobalSettingsService.DEFAULT_LOG_STYLE,
 )
 
 sealed interface SettingsAction {

@@ -11,7 +11,6 @@ import javax.inject.Singleton
     modules = [
         ShellModule::class,
         NetworkModule::class,
-        GitCredentialsManagerModule::class,
         RepositoriesModule::class,
         DatastoreModule::class,
         ServicesModule::class,

@@ -6,6 +6,9 @@ import com.jetpackduba.gitnuro.domain.models.Tag
 
 sealed interface LogAction {
     data class Merge(val branch: Branch) : LogAction
+    data class MergeCurrentInto(val branch: Branch) : LogAction
+    data class FetchBranch(val branch: Branch) : LogAction
+    data class PullBranch(val branch: Branch) : LogAction
     data class Rebase(val branch: Branch) : LogAction
     data class DeleteBranch(val branch: Branch) : LogAction
     data class CheckoutCommit(val commit: Commit) : LogAction

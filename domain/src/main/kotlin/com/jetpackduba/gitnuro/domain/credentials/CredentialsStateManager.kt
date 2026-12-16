@@ -1,7 +1,6 @@
 package com.jetpackduba.gitnuro.domain.credentials
 
 import androidx.compose.runtime.Immutable
-import com.jetpackduba.gitnuro.domain.models.CredentialsType
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
@@ -83,13 +82,7 @@ sealed interface CredentialsAccepted : CredentialsState {
     data class SshCredentialsAccepted(val password: String) : CredentialsAccepted
     data class GpgCredentialsAccepted(val password: String) : CredentialsAccepted
     data class HttpCredentialsAccepted(val user: String, val password: String) : CredentialsAccepted
-    data class LfsCredentialsAccepted(val user: String, val password: String) : CredentialsAccepted {
-        companion object {
-            fun fromCachedCredentials(credentials: CredentialsType.HttpCredentials): LfsCredentialsAccepted {
-                return LfsCredentialsAccepted(credentials.user, credentials.password)
-            }
-        }
-    }
+    data class LfsCredentialsAccepted(val user: String, val password: String) : CredentialsAccepted
 }
 
 sealed interface CredentialsRequest : CredentialsState {

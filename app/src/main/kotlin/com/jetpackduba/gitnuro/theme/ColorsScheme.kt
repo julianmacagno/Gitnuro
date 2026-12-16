@@ -4,6 +4,7 @@ package com.jetpackduba.gitnuro.theme
 
 import androidx.compose.material.Colors
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.UseSerializers
@@ -12,6 +13,7 @@ import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
 import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
+import kotlinx.serialization.json.Json
 
 
 @Serializable
@@ -48,6 +50,8 @@ data class ColorsScheme(
     val diffNumber: Color,
     val diffType: Color,
     val isLight: Boolean,
+    // Commit graph lanes. Optional in JSON so custom themes written before it still load
+    val graphColors: List<Color> = defaultGraphColors,
 ) {
     fun toComposeColors(): Colors {
         return Colors(
@@ -68,11 +72,17 @@ data class ColorsScheme(
     }
 }
 
+// encodeDefaults: graphColors must show up in the JSON users start editing from
+private val prettyJson = Json { prettyPrint = true; encodeDefaults = true }
+
+/** One field per line, colors as "AARRGGBB": the format the custom theme field reads back. */
+fun ColorsScheme.toPrettyJson(): String = prettyJson.encodeToString(ColorsScheme.serializer(), this)
+
 object ColorAsStringSerializer : KSerializer<Color> {
     override val descriptor: SerialDescriptor = PrimitiveSerialDescriptor("Color", PrimitiveKind.STRING)
 
     override fun serialize(encoder: Encoder, value: Color) {
-        encoder.encodeString("")
+        encoder.encodeString("%08X".format(value.toArgb()))
     }
 
     override fun deserialize(decoder: Decoder): Color {

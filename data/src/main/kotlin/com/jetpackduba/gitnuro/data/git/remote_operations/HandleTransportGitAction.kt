@@ -19,10 +19,10 @@ class HandleTransportGitAction @Inject constructor(
 ) {
     suspend operator fun <R> invoke(repositoryPath: String?, block: suspend CredentialsHandler.() -> R) =
         jgit.provideOptional(repositoryPath) { git ->
-            var cache: CredentialsCache? = null
+            val caches = mutableListOf<CredentialsCache>()
             val credentialsHandler = object : CredentialsHandler {
                 override fun handleTransport(transport: Transport?) {
-                    cache = when (transport) {
+                    caches += when (transport) {
                         is SshTransport -> {
                             val sshCredentialsProvider = sshCredentialsProvider.get()
                             transport.credentialsProvider = sshCredentialsProvider
@@ -37,15 +37,13 @@ class HandleTransportGitAction @Inject constructor(
                             httpCredentials
                         }
 
-                        else -> {
-                            null
-                        }
+                        else -> return
                     }
                 }
             }
 
             val result = credentialsHandler.block()
-            cache?.cacheCredentialsIfNeeded()
+            caches.forEach { it.cacheCredentialsIfNeeded() }
 
             result
         }

@@ -26,8 +26,10 @@ import com.jetpackduba.gitnuro.domain.models.ui.Theme
 import com.jetpackduba.gitnuro.extensions.handMouseClickable
 import com.jetpackduba.gitnuro.extensions.toSmartSystemString
 import com.jetpackduba.gitnuro.theme.backgroundSelected
+import com.jetpackduba.gitnuro.theme.colorsSchemeOf
 import com.jetpackduba.gitnuro.theme.onBackgroundSecondary
 import com.jetpackduba.gitnuro.theme.outlinedTextFieldColors
+import com.jetpackduba.gitnuro.theme.toPrettyJson
 import com.jetpackduba.gitnuro.ui.components.AdjustableOutlinedTextField
 import com.jetpackduba.gitnuro.ui.components.AppSwitch
 import com.jetpackduba.gitnuro.ui.components.PrimaryButton
@@ -60,90 +62,58 @@ sealed interface SettingsEntry {
         val icon: DrawableResource,
         val name: StringResource,
         val content: @Composable (SettingsViewState, onAction: (SettingsAction) -> Unit) -> Unit,
-    ) :
-        SettingsEntry
+    ) : SettingsEntry
+}
+
+private val accountsEntry = SettingsEntry.Entry(Res.drawable.person, Res.string.settings_entry_auth) { state, onAction ->
+    Accounts(state, onAction)
 }
 
 val settings = listOf(
     SettingsEntry.Section(Res.string.settings_section_user_interface),
-    SettingsEntry.Entry(
-        Res.drawable.palette,
-        Res.string.settings_entry_appearance
-    ) { state, onAction ->
+    SettingsEntry.Entry(Res.drawable.palette, Res.string.settings_entry_appearance) { state, onAction ->
         Appearance(state, onAction)
     },
     SettingsEntry.Entry(Res.drawable.layout, Res.string.settings_entry_layout) { state, onAction ->
         Layout(state, onAction)
+        Subsection(Res.string.settings_entry_commits_history)
+        CommitsHistory(state, onAction)
     },
     SettingsEntry.Entry(Res.drawable.schedule, Res.string.settings_entry_datetime) { state, onAction ->
-        DateTime(
-            state,
-            onAction
-        )
-    },
-    SettingsEntry.Entry(Res.drawable.list, Res.string.settings_entry_commits_history) { state, onAction ->
-        CommitsHistory(
-            state,
-            onAction
-        )
+        DateTime(state, onAction)
     },
 
     SettingsEntry.Section(Res.string.settings_section_git),
-    SettingsEntry.Entry(Res.drawable.folder, Res.string.settings_entry_environment) { state, onAction ->
-        Environment(
-            state,
-            onAction
-        )
-    },
     SettingsEntry.Entry(Res.drawable.branch, Res.string.settings_entry_branches) { state, onAction ->
-        Branches(
-            state,
-            onAction
-        )
+        Branches(state, onAction)
     },
-    SettingsEntry.Entry(
-        Res.drawable.cloud,
-        Res.string.settings_entry_remote_actions
-    ) { state, onAction -> RemoteActions(state, onAction) },
+    SettingsEntry.Entry(Res.drawable.cloud, Res.string.settings_entry_remote_actions) { state, onAction ->
+        RemoteActions(state, onAction)
+    },
+    SettingsEntry.Entry(Res.drawable.terminal, Res.string.settings_section_tools) { state, onAction ->
+        Environment(state, onAction)
+        Terminal(state, onAction)
+        Logs(onAction)
+    },
 
     SettingsEntry.Section(Res.string.settings_section_network),
+    accountsEntry,
     SettingsEntry.Entry(Res.drawable.network, Res.string.settings_entry_proxy) { state, onAction ->
-        Proxy(
-            state,
-            onAction
-        )
-    },
-    SettingsEntry.Entry(
-        Res.drawable.password,
-        Res.string.settings_entry_auth
-    ) { state, onAction -> Authentication(state, onAction) },
-    SettingsEntry.Entry(Res.drawable.security, Res.string.settings_entry_security) { state, onAction ->
-        Security(
-            state,
-            onAction
-        )
-    },
-
-    SettingsEntry.Section(Res.string.settings_section_tools),
-    SettingsEntry.Entry(Res.drawable.terminal, Res.string.settings_entry_terminal) { state, onAction ->
-        Terminal(
-            state,
-            onAction
-        )
-    },
-    SettingsEntry.Entry(Res.drawable.info, Res.string.settings_entry_logs) { state, onAction ->
-        Logs(onAction)
+        Proxy(state, onAction)
+        Subsection(Res.string.settings_entry_security)
+        Security(state, onAction)
     },
 )
 
 @Composable
 fun GlobalSettingsDialog(
     settingsViewModel: GlobalSettingsViewModel,
+    openAccounts: Boolean = false,
     onDismiss: () -> Unit,
 ) {
     var selectedCategory by remember {
         mutableStateOf(
-            settings.filterIsInstance<SettingsEntry.Entry>().first()
+            if (openAccounts) accountsEntry else settings.filterIsInstance<SettingsEntry.Entry>().first()
         )
     }
 
@@ -210,8 +180,12 @@ fun GlobalSettingsDialog(
                         .weight(1f, true)
                         .padding(start = 16.dp, top = 64.dp, end = 16.dp)
                 ) {
-                    selectedCategory.content(settingsViewState) { action ->
-                        settingsViewModel.onAction(action)
+                    CompositionLocalProvider(LocalGitAccounts provides settingsViewModel.accounts) {
+                        ScrollableColumn(modifier = Modifier.fillMaxSize()) {
+                            selectedCategory.content(settingsViewState) { action ->
+                                settingsViewModel.onAction(action)
+                            }
+                        }
                     }
                 }
 
@@ -355,6 +329,17 @@ private fun Section(name: String) {
 }
 
 @Composable
+private fun Subsection(name: StringResource) {
+    Text(
+        text = stringResource(name),
+        color = MaterialTheme.colors.onBackgroundSecondary,
+        style = MaterialTheme.typography.body2,
+        modifier = Modifier.padding(top = 24.dp, bottom = 4.dp),
+        fontWeight = FontWeight.SemiBold,
+    )
+}
+
+@Composable
 private fun RemoteActions(settingsViewState: SettingsViewState, onAction: (SettingsAction) -> Unit) {
     val pullRebase = settingsViewState.pullWithRebase
     val pushWithLease = settingsViewState.pushWithLease
@@ -388,20 +373,6 @@ private fun RemoteActions(settingsViewState: SettingsViewState, onAction: (Setti
     )
 }
 
-
-@Composable
-private fun Authentication(settingsViewState: SettingsViewState, onAction: (SettingsAction) -> Unit) {
-    val cacheCredentialsInMemory = settingsViewState.cacheCredentialsInMemory
-
-    SettingToggle(
-        title = stringResource(Res.string.settings_authentication_cache_http_title),
-        subtitle = stringResource(Res.string.settings_authentication_cache_http_description),
-        value = cacheCredentialsInMemory,
-        onValueChanged = { value ->
-            onAction(SettingsAction.SetConfig(GlobalConfig.CacheCredentialsInMemory(value)))
-        }
-    )
-}
 
 @Composable
 private fun Security(settingsViewState: SettingsViewState, onAction: (SettingsAction) -> Unit) {
@@ -532,6 +503,15 @@ private fun Layout(settingsViewState: SettingsViewState, onAction: (SettingsActi
         }
     )
 
+    SettingToggle(
+        title = stringResource(Res.string.settings_layout_hide_side_panel_title),
+        subtitle = stringResource(Res.string.settings_layout_hide_side_panel_description),
+        value = settingsViewState.hideSidePanel,
+        onValueChanged = { value ->
+            onAction(SettingsAction.SetConfig(GlobalConfig.HideSidePanel(value)))
+        }
+    )
+
     SettingIntInput(
         title = stringResource(Res.string.settings_layout_diff_context_lines_title),
         subtitle = stringResource(Res.string.settings_layout_diff_context_lines_description),
@@ -638,7 +618,29 @@ private fun CommitsHistory(settingsViewState: SettingsViewState, onAction: (Sett
             onAction(SettingsAction.SetConfig(GlobalConfig.ShowAuthorInLogWithEmail(value)))
         }
     )
+
+    SettingToggle(
+        title = stringResource(Res.string.settings_commmits_history_refs_in_graph_title),
+        subtitle = stringResource(Res.string.settings_commmits_history_refs_in_graph_description),
+        value = settingsViewState.refsInGraphColumn,
+        onValueChanged = { value ->
+            onAction(SettingsAction.SetConfig(GlobalConfig.RefsInGraphColumn(value)))
+        }
+    )
 }
+
+// The palettes' own names, not translated
+private val presetThemeNames = mapOf(
+    Theme.NORD to "Nord",
+    Theme.DRACULA to "Dracula",
+    Theme.GRUVBOX_DARK to "Gruvbox dark",
+    Theme.SOLARIZED_DARK to "Solarized dark",
+    Theme.SOLARIZED_LIGHT to "Solarized light",
+    Theme.CATPPUCCIN_MOCHA to "Catppuccin Mocha",
+    Theme.CATPPUCCIN_LATTE to "Catppuccin Latte",
+    Theme.TOKYO_NIGHT to "Tokyo Night",
+    Theme.MONOKAI to "Monokai",
+)
 
 @Composable
 private fun Appearance(settingsViewState: SettingsViewState, onAction: (SettingsAction) -> Unit) {
@@ -658,8 +660,12 @@ private fun Appearance(settingsViewState: SettingsViewState, onAction: (Settings
     val themeLists = listOf(
         DropDownOption(Theme.LIGHT, stringResource(Res.string.settings_appearence_theme_option_light)),
         DropDownOption(Theme.DARK, stringResource(Res.string.settings_appearence_theme_option_dark)),
+    ) + presetThemeNames.map { (theme, name) -> DropDownOption(theme, name) } + listOf(
         DropDownOption(Theme.CUSTOM, stringResource(Res.string.settings_appearence_theme_option_custom)),
     )
+
+    // Seeds an empty custom theme. Dark when the dialog opens already on Custom.
+    var themeBeforeCustom by remember { mutableStateOf(Theme.DARK) }
 
     SettingDropDown(
         title = stringResource(Res.string.settings_appearence_theme_title),
@@ -667,6 +673,7 @@ private fun Appearance(settingsViewState: SettingsViewState, onAction: (Settings
         dropDownOptions = themeLists,
         currentOption = currentTheme,
         onOptionSelected = { themeDropDown ->
+            if (currentTheme != Theme.CUSTOM) themeBeforeCustom = currentTheme
             onAction(SettingsAction.SetConfig(GlobalConfig.Theme(themeDropDown.value)))
         }
     )
@@ -675,6 +682,14 @@ private fun Appearance(settingsViewState: SettingsViewState, onAction: (Settings
         val scope = rememberCoroutineScope()
         var themeJson by remember { mutableStateOf(customTheme.orEmpty()) }
         var themeJob: Job? = null
+
+        // Never show an empty field: start from the theme in use so the format is right there to edit
+        LaunchedEffect(Unit) {
+            if (themeJson.isBlank()) {
+                themeJson = colorsSchemeOf(themeBeforeCustom).toPrettyJson()
+                onAction(SettingsAction.SetConfig(GlobalConfig.CustomTheme(themeJson)))
+            }
+        }
 
         SettingTextInput(
             title = stringResource(Res.string.settings_appearence_custom_theme_title),
@@ -714,6 +729,33 @@ private fun Appearance(settingsViewState: SettingsViewState, onAction: (Settings
         currentOption = currentLinesHeightType,
         onOptionSelected = { dropDown ->
             onAction(SettingsAction.SetConfig(GlobalConfig.LinesHeight(dropDown.value)))
+        }
+    )
+
+    val logStylesList = listOf(
+        DropDownOption(LogStyle.NORMAL, stringResource(Res.string.settings_appearence_log_style_option_normal)),
+        DropDownOption(LogStyle.FLAT, stringResource(Res.string.settings_appearence_log_style_option_flat)),
+        DropDownOption(LogStyle.CURVED, stringResource(Res.string.settings_appearence_log_style_option_curved)),
+        DropDownOption(LogStyle.METRO, stringResource(Res.string.settings_appearence_log_style_option_metro)),
+        DropDownOption(LogStyle.MINIMAL, stringResource(Res.string.settings_appearence_log_style_option_minimal)),
+    )
+
+    SettingDropDown(
+        title = stringResource(Res.string.settings_appearence_log_style_title),
+        subtitle = stringResource(Res.string.settings_appearence_log_style_description),
+        dropDownOptions = logStylesList,
+        currentOption = settingsViewState.logStyle,
+        onOptionSelected = { dropDown ->
+            onAction(SettingsAction.SetConfig(GlobalConfig.LogStyle(dropDown.value)))
+        }
+    )
+
+    SettingToggle(
+        title = stringResource(Res.string.settings_appearence_tint_rows_title),
+        subtitle = stringResource(Res.string.settings_appearence_tint_rows_description),
+        value = settingsViewState.tintLogRows,
+        onValueChanged = { value ->
+            onAction(SettingsAction.SetConfig(GlobalConfig.TintLogRows(value)))
         }
     )
 
@@ -795,7 +837,6 @@ private fun Appearance(settingsViewState: SettingsViewState, onAction: (Settings
 
 private val languagesLabels by lazy {
     mapOf(
-        AppLanguage.CATALAN to "Català",
         AppLanguage.ENGLISH to "English",
         AppLanguage.SPANISH to "Español",
     )
@@ -1015,7 +1056,7 @@ fun SettingTextInput(
 }
 
 @Composable
-private fun FieldTitles(
+internal fun FieldTitles(
     title: String,
     subtitle: String,
     enabled: Boolean = true,

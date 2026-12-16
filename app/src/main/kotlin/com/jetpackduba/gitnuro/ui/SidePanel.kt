@@ -43,7 +43,6 @@ fun SidePanel(
     viewModel: RepositoryOpenViewModel,
     onNavigate: (Screen) -> Unit,
 ) {
-    val filter by viewModel.filter.collectAsState()
     val selectedItem by viewModel.selectedItem.collectAsState()
 
     val branchesState by viewModel.branchesState.collectAsState()
@@ -52,25 +51,10 @@ fun SidePanel(
     val stashesState by viewModel.stashesState.collectAsState()
     val submodulesState by viewModel.submodulesState.collectAsState()
 
-    val searchFocusRequester = remember { FocusRequester() }
-    val tabFocusRequester = LocalTabFocusRequester.current
-
     Column {
-        FilterTextField(
-            value = filter,
-            onValueChange = { newValue ->
-                viewModel.newFilter(newValue)
-            },
-            modifier = Modifier
-                .padding(start = 8.dp)
-                .focusRequester(searchFocusRequester)
-                .onFocusChanged {
-                    if (it.isFocused) {
-                        viewModel.addSidePanelSearchToCloseables()
-                    } else {
-                        viewModel.removeSidePanelSearchFromCloseables()
-                    }
-                }
+        SidePanelFilter(
+            viewModel = viewModel,
+            modifier = Modifier.padding(start = 8.dp),
         )
 
         ScrollableLazyColumn(
@@ -115,6 +99,29 @@ fun SidePanel(
             )
         }
     }
+}
+
+@Composable
+fun SidePanelFilter(
+    viewModel: RepositoryOpenViewModel,
+    modifier: Modifier = Modifier,
+    searchFocusRequester: FocusRequester = remember { FocusRequester() },
+) {
+    val filter by viewModel.filter.collectAsState()
+
+    FilterTextField(
+        value = filter,
+        onValueChange = { newValue -> viewModel.newFilter(newValue) },
+        modifier = modifier
+            .focusRequester(searchFocusRequester)
+            .onFocusChanged {
+                if (it.isFocused) {
+                    viewModel.addSidePanelSearchToCloseables()
+                } else {
+                    viewModel.removeSidePanelSearchFromCloseables()
+                }
+            }
+    )
 }
 
 @Composable
@@ -167,12 +174,13 @@ fun LazyListScope.localBranches(
     viewModel: RepositoryOpenViewModel,
     onChangeDefaultUpstreamBranch: (Branch) -> Unit,
     onRenameBranch: (Branch) -> Unit,
+    inPopup: Boolean = false,
 ) {
-    val isExpanded = branchesState.isExpanded
+    val isExpanded = branchesState.isExpanded || inPopup
     val branches = branchesState.branches
     val currentBranch = branchesState.currentBranch
 
-    item {
+    if (!inPopup) item {
         ContextMenu(
             items = { emptyList() }
         ) {
@@ -200,6 +208,9 @@ fun LazyListScope.localBranches(
                 onBranchDoubleClicked = { viewModel.checkoutBranch(branch) },
                 onCheckoutBranch = { viewModel.checkoutBranch(it) },
                 onMergeBranch = { viewModel.mergeBranch(it) },
+                onMergeCurrentInto = { viewModel.mergeCurrentInto(it) },
+                onFetchBranch = { viewModel.fetchBranch(it) },
+                onPullBranch = { viewModel.pullBranch(it) },
                 onRebaseBranch = { viewModel.rebaseBranch(it) },
                 onDeleteBranch = { viewModel.deleteLocalBranch(it) },
                 onChangeDefaultUpstreamBranch = { onChangeDefaultUpstreamBranch(it) },
@@ -218,11 +229,21 @@ fun LazyListScope.remotes(
     remotesState: RemotesState,
     viewModel: RepositoryOpenViewModel,
     onShowAddEditRemoteDialog: (Remote?) -> Unit,
+    inPopup: Boolean = false,
 ) {
-    val isExpanded = remotesState.isExpanded
+    val isExpanded = remotesState.isExpanded || inPopup
     val remotes = remotesState.remotes
 
-    item {
+    if (inPopup) {
+        item {
+            SideMenuSubentry(
+                text = stringResource(Res.string.side_pane_add_remote),
+                iconResourcePath = Res.drawable.add,
+                isSelected = false,
+                onClick = { onShowAddEditRemoteDialog(null) },
+            )
+        }
+    } else item {
         SideMenuHeader(
             text = stringResource(Res.string.side_pane_remotes_title),
             icon = painterResource(Res.drawable.cloud),
@@ -278,6 +299,7 @@ fun LazyListScope.remotes(
                         onPullRemoteBranch = { viewModel.pullFromRemoteBranch(it) },
                         onRebaseRemoteBranch = { viewModel.rebaseBranch(it) },
                         onMergeRemoteBranch = { viewModel.mergeBranch(it) },
+                        onFetchBranch = { viewModel.fetchBranch(it) },
                         onCopyBranchNameToClipboard = {
                             scope.launch {
                                 clipboard.setClipboardText(it.simpleName)
@@ -295,11 +317,12 @@ fun LazyListScope.tags(
     tagsState: TagsState,
     viewModel: RepositoryOpenViewModel,
     selectedItem: SelectedItem,
+    inPopup: Boolean = false,
 ) {
-    val isExpanded = tagsState.isExpanded
+    val isExpanded = tagsState.isExpanded || inPopup
     val tags = tagsState.tags
 
-    item {
+    if (!inPopup) item {
         ContextMenu(
             items = { emptyList() }
         ) {
@@ -335,11 +358,12 @@ fun LazyListScope.stashes(
     onApplyStash: (Commit) -> Unit,
     onPopStash: (Commit) -> Unit,
     onDeleteStash: (Commit) -> Unit,
+    inPopup: Boolean = false,
 ) {
-    val isExpanded = stashesState.isExpanded
+    val isExpanded = stashesState.isExpanded || inPopup
     val stashes = stashesState.stashes
 
-    item {
+    if (!inPopup) item {
         ContextMenu(
             items = { emptyList() }
         ) {
@@ -372,11 +396,21 @@ fun LazyListScope.submodules(
     submodulesState: SubmodulesState,
     viewModel: RepositoryOpenViewModel,
     onAddSubmodule: () -> Unit,
+    inPopup: Boolean = false,
 ) {
-    val isExpanded = submodulesState.isExpanded
+    val isExpanded = submodulesState.isExpanded || inPopup
     val submodules = submodulesState.submodules
 
-    item {
+    if (inPopup) {
+        item {
+            SideMenuSubentry(
+                text = stringResource(Res.string.side_pane_add_submodule),
+                iconResourcePath = Res.drawable.add,
+                isSelected = false,
+                onClick = onAddSubmodule,
+            )
+        }
+    } else item {
         ContextMenu(
             items = { emptyList() }
         ) {
@@ -431,6 +465,9 @@ private fun Branch(
     onBranchDoubleClicked: () -> Unit,
     onCheckoutBranch: (Branch) -> Unit,
     onMergeBranch: (Branch) -> Unit,
+    onMergeCurrentInto: (Branch) -> Unit,
+    onFetchBranch: (Branch) -> Unit,
+    onPullBranch: (Branch) -> Unit,
     onRebaseBranch: (Branch) -> Unit,
     onDeleteBranch: (Branch) -> Unit,
     onChangeDefaultUpstreamBranch: (Branch) -> Unit,
@@ -448,6 +485,9 @@ private fun Branch(
                 isLocal = true,
                 onCheckoutBranch = onCheckoutBranch,
                 onMergeBranch = onMergeBranch,
+                onMergeCurrentInto = onMergeCurrentInto,
+                onFetchBranch = onFetchBranch,
+                onPullBranch = onPullBranch,
                 onDeleteBranch = onDeleteBranch,
                 onRebaseBranch = onRebaseBranch,
                 onPushToRemoteBranch = {},
@@ -530,6 +570,7 @@ private fun RemoteBranches(
     onPullRemoteBranch: (Branch) -> Unit,
     onRebaseRemoteBranch: (Branch) -> Unit,
     onMergeRemoteBranch: (Branch) -> Unit,
+    onFetchBranch: (Branch) -> Unit,
     onCopyBranchNameToClipboard: (Branch) -> Unit,
 ) {
     ContextMenu(
@@ -541,6 +582,9 @@ private fun RemoteBranches(
                 isLocal = false,
                 onCheckoutBranch = onCheckoutBranch,
                 onMergeBranch = onMergeRemoteBranch,
+                onMergeCurrentInto = {},
+                onFetchBranch = onFetchBranch,
+                onPullBranch = {},
                 onDeleteBranch = {},
                 onDeleteRemoteBranch = onDeleteBranch,
                 onRebaseBranch = onRebaseRemoteBranch,

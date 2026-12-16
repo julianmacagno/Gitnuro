@@ -16,6 +16,7 @@ class DataStoreUiStateRepository @Inject constructor(
     override val firstPaneWidth: Flow<Float?> = dataStore[firstPaneWidthPreference]
     override val thirdPaneWidth: Flow<Float?> = dataStore[thirdPaneWidthPreference]
     override val whatsNewSeenVersionCode: Flow<Int?> = dataStore[whatsNewSeenVersionCodePreference]
+    override val minimizedSidePanelSelectors: Flow<Set<String>?> = dataStore[minimizedSidePanelSelectorsPreference]
 
     override suspend fun windowPlacement(value: WindowPlacement) {
         dataStore.setValue(windowPlacementPreference, windowPlacementMapper.toData(value))
@@ -31,6 +32,10 @@ class DataStoreUiStateRepository @Inject constructor(
 
     override suspend fun whatsNewSeenVersionCode(value: Int) {
         dataStore.setValue(whatsNewSeenVersionCodePreference, value)
+    }
+
+    override suspend fun minimizedSidePanelSelectors(value: Set<String>) {
+        dataStore.setValue(minimizedSidePanelSelectorsPreference, value)
     }
 
     private fun Flow<Int?>.toWindowPlacement() = this.map {

@@ -22,39 +22,12 @@ class CredentialsCacheRepository @Inject constructor() : CredentialsRepository {
     // having a random key to encrypt the password may help in case of a memory dump attack
     private val encryptionKey = getRandomKey()
 
-    override fun getCachedHttpCredentials(url: String, isLfs: Boolean): CredentialsType.HttpCredentials? {
-        val credentials = credentialsCached.filterIsInstance<CredentialsType.HttpCredentials>().firstOrNull {
-            it.url == url && it.isLfs == isLfs
-        }
-
-        return credentials?.copy(password = credentials.password.cipherDecrypt())
-    }
-
     override fun getCachedSshCredentials(url: String): CredentialsType.SshCredentials? {
         val credentials = credentialsCached.filterIsInstance<CredentialsType.SshCredentials>().firstOrNull {
             it.url == url
         }
 
         return credentials?.copy(password = credentials.password.cipherDecrypt())
-    }
-
-    override suspend fun cacheHttpCredentials(credentials: CredentialsType.HttpCredentials) {
-        cacheHttpCredentials(credentials.url, credentials.user, credentials.password, credentials.isLfs)
-    }
-
-    override suspend fun cacheHttpCredentials(url: String, userName: String, password: String, isLfs: Boolean) {
-        val passwordEncrypted = password.cipherEncrypt()
-
-        credentialsLock.withLock {
-            val previouslyCached = credentialsCached.any {
-                it is CredentialsType.HttpCredentials && it.url == url
-            }
-
-            if (!previouslyCached) {
-                val credentials = CredentialsType.HttpCredentials(url, userName, passwordEncrypted, isLfs)
-                credentialsCached.add(credentials)
-            }
-        }
     }
 
     override suspend fun cacheSshCredentials(url: String, password: String) {

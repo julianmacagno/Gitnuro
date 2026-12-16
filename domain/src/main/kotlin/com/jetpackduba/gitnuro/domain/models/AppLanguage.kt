@@ -4,5 +4,4 @@ enum class AppLanguage {
     SYSTEM_DEFAULT,
     ENGLISH,
     SPANISH,
-    CATALAN,
 }

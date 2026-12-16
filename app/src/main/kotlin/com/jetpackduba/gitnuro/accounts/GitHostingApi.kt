@@ -20,7 +20,9 @@ enum class GitProvider(val label: String, val defaultHost: String) {
 }
 
 @Serializable
-data class GitAccount(val provider: GitProvider, val host: String, val username: String)
+data class GitAccount(val provider: GitProvider, val host: String, val username: String) {
+    val displayName get() = "${provider.label}: $username" + if (host != provider.defaultHost) " ($host)" else ""
+}
 
 data class RemoteRepo(val fullName: String, val description: String, val cloneUrl: String, val isPrivate: Boolean)
 

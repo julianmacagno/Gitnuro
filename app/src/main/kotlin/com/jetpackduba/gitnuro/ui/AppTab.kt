@@ -145,7 +145,7 @@ fun AppTab(
                             WelcomePage(
                                 repositoryTabViewModel = repositoryTabViewModel,
                                 onShowCloneDialog = { backStack.add(Screen.CloneRepository) },
-                                onShowSettings = { backStack.add(Screen.GlobalSettings) },
+                                onShowSettings = { backStack.add(Screen.GlobalSettings()) },
                                 onShowAppInfo = { backStack.add(Screen.AppInfo) }
                             )
                         }
@@ -172,6 +172,7 @@ fun AppTab(
                             val viewModel = tabViewModel(entry, { it.settingsViewModel() })
                             GlobalSettingsDialog(
                                 settingsViewModel = viewModel,
+                                openAccounts = entry.openAccounts,
                                 onDismiss = { backStack.removeLastOrNull() },
                             )
                         }
@@ -189,6 +190,7 @@ fun AppTab(
                             CloneDialog(
                                 cloneViewModel = tabViewModel(entry) { it.cloneViewModel() },
                                 onClose = { backStack.removeLastOrNull() },
+                                onManageAccounts = { backStack.add(Screen.GlobalSettings(openAccounts = true)) },
                                 onOpenRepository = { dir ->
                                     repositoryTabViewModel.openRepository(dir.absolutePath)
                                 },

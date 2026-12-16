@@ -82,6 +82,7 @@ class RepositoryOpenViewModel @Inject constructor(
     private val getWorktreeUseCase: GetWorktreeUseCase,
     private val historyViewModelProvider: Provider<HistoryViewModel>,
     private val recentRepositoriesRepository: RecentRepositoriesRepository,
+    repositoryCustomNamesRepository: RepositoryCustomNamesRepository,
     private val openFilePickerUseCase: OpenFilePickerUseCase,
     private val filterValidRepositoriesUseCase: FilterValidRepositoriesUseCase,
     private val openUrlInBrowserUseCase: OpenUrlInBrowserUseCase,
@@ -93,6 +94,7 @@ class RepositoryOpenViewModel @Inject constructor(
     private val blameFileUseCase: BlameFileUseCase,
     updatesRepository: UpdatesRepository,
     private val fetchRemotesUseCase: FetchRemotesUseCase,
+    private val fetchBranchUseCase: FetchBranchUseCase,
     private val deleteRemoteInfoUseCase: DeleteRemoteInfoUseCase,
     private val checkoutCommitUseCase: CheckoutCommitUseCase,
     private val deleteBranchUseCase: DeleteBranchUseCase,
@@ -140,6 +142,7 @@ class RepositoryOpenViewModel @Inject constructor(
     private val stashChangesUseCase: StashChangesUseCase,
     private val openRepositoryInTerminalGitAction: OpenRepositoryInTerminalGitAction,
     private val isBranchMergedUseCase: IsBranchMergedUseCase,
+    private val uiStateRepository: UiStateRepository,
 ) : IVerticalSplitPaneConfig by verticalSplitPaneConfig,
     TabViewModel() {
     val completedTasks = repositoryStateRepository.completedTasks
@@ -156,6 +159,14 @@ class RepositoryOpenViewModel @Inject constructor(
             viewModelScope,
             SharingStarted.Eagerly,
             emptyList()
+        )
+
+    val repositoryCustomNames: StateFlow<Map<String, String>> = repositoryCustomNamesRepository
+        .customNames
+        .stateIn(
+            viewModelScope,
+            SharingStarted.Eagerly,
+            emptyMap()
         )
 
     val displayLastLoadedTabs = combine(
@@ -227,6 +238,17 @@ class RepositoryOpenViewModel @Inject constructor(
         field = MutableStateFlow<DiffSelected?>(null)
 
     val showDiffWithLog = appSettings.showDiffWithLog
+    val hideSidePanel = appSettings.hideSidePanel
+
+    /** Ids of the toolbar selectors (shown instead of the side panel) that are collapsed to just their icon */
+    val minimizedSidePanelSelectors = uiStateRepository.minimizedSidePanelSelectors
+        .map { it.orEmpty() }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
+
+    fun toggleSidePanelSelectorMinimized(id: String) = viewModelScope.launch {
+        val current = minimizedSidePanelSelectors.value
+        uiStateRepository.minimizedSidePanelSelectors(if (id in current) current - id else current + id)
+    }
 
     private val closeableViews = ArrayDeque<CloseableView>()
     private val closeableViewsMutex = Mutex()
@@ -400,6 +422,9 @@ class RepositoryOpenViewModel @Inject constructor(
         showAuthor = appSettings.showAuthorInLog,
         showAuthorWithEmail = appSettings.showAuthorWithEmailInLog,
     )
+        .combine(appSettings.refsInGraphColumn) { state, value -> state.copy(refsInGraphColumn = value) }
+        .combine(appSettings.tintLogRows) { state, value -> state.copy(tintRows = value) }
+        .combine(appSettings.logStyle) { state, value -> state.copy(logStyle = value) }
         .stateIn(LogState(true))
 
 
@@ -575,6 +600,34 @@ class RepositoryOpenViewModel @Inject constructor(
                     currentBranch.value.data?.simpleName.orEmpty(),
                 ),
             )
+        }
+    }
+
+    /** Merges the current branch into [target] (checking [target] out). */
+    fun mergeCurrentInto(target: Branch) {
+        val current = currentBranch.value.data ?: return
+
+        viewModelScope.launch {
+            mergeBranchUseCase(
+                current,
+                automaticStashDescription = getString(
+                    Res.string.merge_automatic_stash_description,
+                    current.simpleName,
+                    target.simpleName,
+                ),
+                into = target,
+            )
+        }
+    }
+
+    fun fetchBranch(branch: Branch) = fetchBranchUseCase(branch, fastForwardLocal = false)
+
+    /** Pulls the current branch as usual; any other local branch is fast-forwarded to its upstream. */
+    fun pullBranch(branch: Branch) {
+        if (branch.isSameBranch(currentBranch.value.data)) {
+            pull(PullType.DEFAULT)
+        } else {
+            fetchBranchUseCase(branch, fastForwardLocal = true)
         }
     }
 
@@ -799,6 +852,7 @@ class RepositoryOpenViewModel @Inject constructor(
 
     var savedSearchFilter: String = ""
     var graphPadding = 0f
+    var refsPadding = 0f
 
     private var lastIndexUsedToLoadData = 0
     private val loadItemsMutex = Mutex()
@@ -833,6 +887,9 @@ class RepositoryOpenViewModel @Inject constructor(
             is LogAction.DeleteStash -> deleteStash(action.commit)
             is LogAction.DeleteTag -> deleteTag(action.tag)
             is LogAction.Merge -> mergeBranch(action.branch)
+            is LogAction.MergeCurrentInto -> mergeCurrentInto(action.branch)
+            is LogAction.FetchBranch -> fetchBranch(action.branch)
+            is LogAction.PullBranch -> pullBranch(action.branch)
             is LogAction.PopStash -> popStash(action.commit)
             is LogAction.PullFromRemoteBranch -> pullFromRemoteBranch(action.branch)
             is LogAction.PushToRemoteBranch -> pushToRemoteBranch(action.branch)

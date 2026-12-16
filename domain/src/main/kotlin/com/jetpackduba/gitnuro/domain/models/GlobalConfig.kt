@@ -23,6 +23,9 @@ sealed interface GlobalConfig {
     data class DateFormatUseRelative(val value: Boolean) : GlobalConfig
     data class ShowAuthorInLog(val value: Boolean) : GlobalConfig
     data class ShowAuthorInLogWithEmail(val value: Boolean) : GlobalConfig
+    data class RefsInGraphColumn(val value: Boolean) : GlobalConfig
+    data class TintLogRows(val value: Boolean) : GlobalConfig
+    data class LogStyle(val value: com.jetpackduba.gitnuro.domain.models.LogStyle) : GlobalConfig
     data class CloneDefaultDirectory(val value: String) : GlobalConfig
     data class CacheCredentialsInMemory(val value: Boolean) : GlobalConfig
     data class AvatarProvider(val value: AvatarProviderType) : GlobalConfig
@@ -37,5 +40,6 @@ sealed interface GlobalConfig {
     data class TerminalPath(val value: String) : GlobalConfig
     data class GroupBranches(val value: Boolean) : GlobalConfig
     data class ShowDiffWithLog(val value: Boolean) : GlobalConfig
+    data class HideSidePanel(val value: Boolean) : GlobalConfig
     data class RequestDeleteBranch(val value: com.jetpackduba.gitnuro.domain.models.RequestDeleteBranch) : GlobalConfig
 }

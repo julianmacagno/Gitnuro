@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.sp
 import com.jetpackduba.gitnuro.app.generated.resources.*
 import com.jetpackduba.gitnuro.data.git.animatedImages
 import com.jetpackduba.gitnuro.domain.DiffMatchPatch
+import com.jetpackduba.gitnuro.domain.services.GlobalSettingsService
 import com.jetpackduba.gitnuro.domain.extensions.*
 import com.jetpackduba.gitnuro.domain.models.*
 import com.jetpackduba.gitnuro.domain.repositories.CloseableView
@@ -130,7 +131,7 @@ fun DiffPane(
     onCloseDiffView: () -> Unit,
 ) {
     val diffResultState = viewModel.diffResult.collectAsState()
-    val textDiffType by viewModel.diffTypeFlow.collectAsState(DiffTextViewType.Unified)
+    val textDiffType by viewModel.diffTypeFlow.collectAsState(GlobalSettingsService.DEFAULT_DIFF_TEXT_VIEW_TYPE)
     val isDisplayFullFile by viewModel.isDisplayFullFile.collectAsState(false)
     val viewDiffResult = diffResultState.value ?: return
     val isRepositoryInSafeState by viewModel.isRepositoryInSafeState.collectAsState(false)

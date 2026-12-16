@@ -162,6 +162,10 @@ interface TabScopeGitActionsModule {
 
     @Binds
     @TabScope
+    fun bindsFetchBranchGitAction(action: FetchBranchGitAction): IFetchBranchGitAction
+
+    @Binds
+    @TabScope
     fun bindsFindCommitGitAction(action: FindCommitGitAction): IFindCommitGitAction
 
     @Binds
