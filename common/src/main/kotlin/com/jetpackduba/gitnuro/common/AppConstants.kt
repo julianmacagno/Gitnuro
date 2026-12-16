@@ -27,8 +27,8 @@ object AppConstants {
     const val APP_NAME = "GitIA"
     const val APP_DESCRIPTION =
         "GitIA is an enhanced, AI-developed fork of Gitnuro, a Git client that allows you to manage multiple repositories with a modern experience and live visual representation of your repositories' state."
-    const val APP_VERSION = "2.4"
-    const val APP_VERSION_CODE = 31
+    const val APP_VERSION = "2.4.1"
+    const val APP_VERSION_CODE = 32
     const val UPSTREAM_URL = "https://github.com/JetpackDuba/Gitnuro"
     const val UPSTREAM_SPONSOR_URL = "https://github.com/sponsors/JetpackDuba"
     const val GPL_URL = "https://www.gnu.org/licenses/gpl-3.0.html"
@@ -36,7 +36,7 @@ object AppConstants {
     const val UPDATE_JAR_URL = "$REPOSITORY_URL/releases/latest/download/GitIA-universal.jar"
     const val GITHUB_OAUTH_CLIENT_ID = "Ov23liZN3Ot0DAozXtpF"
     const val GITLAB_OAUTH_CLIENT_ID = "f537d8de2de273da9763bba53ce05591cb3c902ea5951098e2fd550e06fe970a"
-    const val VERSION_CHECK_URL = "https://raw.githubusercontent.com/julianmacagno/Gitnuro/main/latest.json"
+    const val LATEST_RELEASE_API_URL = "https://api.github.com/repos/julianmacagno/Gitnuro/releases/latest"
 }
 
 

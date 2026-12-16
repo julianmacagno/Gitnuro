@@ -9,6 +9,7 @@ import java.nio.file.Path
 import java.nio.file.StandardCopyOption
 import java.nio.file.attribute.PosixFilePermissions
 import kotlin.io.path.createDirectories
+import kotlin.io.path.createFile
 import kotlin.io.path.deleteIfExists
 import kotlin.io.path.div
 import kotlin.io.path.exists
@@ -58,14 +59,53 @@ object Installer {
         return true
     }
 
-    fun spawnInstallFrom(jar: Path): Process =
-        ProcessBuilder(javaBin.toString(), "-jar", jar.toString(), "--install").inheritIO().start()
+    /**
+     * Windows can't replace a jar that a running JVM has open, and the copy only retries for a minute, so the installer
+     * waits for this app to exit (however long that takes) and installs then.
+     */
+    fun spawnInstallFrom(jar: Path): Process {
+        val command = mutableListOf(javaBin.toString(), "-jar", jar.toString(), "--install")
+        val builder = ProcessBuilder(command)
+
+        if (isWindows) {
+            command += listOf(AFTER_EXIT_ARG, ProcessHandle.current().pid().toString())
+            // javaw has no console to inherit: a log next to the jar is the only trace if the install fails
+            builder.redirectErrorStream(true).redirectOutput(jar.resolveSibling("install.log").toFile())
+        } else {
+            builder.inheritIO()
+        }
+
+        return builder.start()
+    }
+
+    /**
+     * Opens the installed app, installed from an update jar by [installer]; the caller exits right after.
+     * On Windows a pending install waits for the app to exit, and the app can't start before it has replaced the jar,
+     * so a marker next to [updateJar] makes that installer launch the app when it is done. If the installer is no
+     * longer running (it failed) there is nobody to read the marker, so the app is launched right away.
+     */
+    fun restartInstalled(updateJar: Path, installer: Process) {
+        if (isWindows && installer.isAlive) updateJar.resolveSibling(RESTART_MARKER).createFile() else launchInstalled()
+    }
+
+    private fun launchInstalled() {
+        val command = when {
+            isWindows -> listOf("cmd", "/c", "start", "", windowsShortcut().toString())
+            isMac -> listOf("open", "-n", (home / "Applications/GitIA.app").toString())
+            else -> listOf((home / ".local/bin/gitia").toString())
+        }
+
+        ProcessBuilder(command).inheritIO().start()
+    }
 
     fun run(argList: Array<String>): Boolean {
         val install = "--install" in argList
         val uninstall = "--uninstall" in argList
 
         if (!install && !uninstall) return false
+
+        val afterExit = argList.getOrNull(argList.indexOf(AFTER_EXIT_ARG) + 1)?.toLongOrNull()
+        afterExit?.let { pid -> ProcessHandle.of(pid).ifPresent { it.onExit().join() } }
 
         when {
             isWindows -> if (install) installWindows() else uninstallWindows()
@@ -74,6 +114,9 @@ object Installer {
         }
 
         println(if (install) "${AppConstants.APP_NAME} installed" else "${AppConstants.APP_NAME} uninstalled")
+
+        // the app asked to restart while this install was waiting for it to exit
+        if (afterExit != null && currentJar().resolveSibling(RESTART_MARKER).exists()) launchInstalled()
         return true
     }
 
@@ -229,7 +272,7 @@ object Installer {
                 Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING)
                 return
             } catch (e: IOException) {
-                if (!isWindows || ++attempt >= 120) throw e
+                if (!isWindows || ++attempt >= WINDOWS_MAX_MOVE_ATTEMPTS) throw e
                 Thread.sleep(500)
             }
         }
@@ -257,5 +300,9 @@ object Installer {
         check(exitCode == 0) { "${command.first()} failed with exit code $exitCode" }
     }
 
+    // 0.5 s each: up to an hour, in case another GitIA window keeps the jar open after this one exited
+    private const val WINDOWS_MAX_MOVE_ATTEMPTS = 7200
+    private const val AFTER_EXIT_ARG = "--after-exit"
+    private const val RESTART_MARKER = "restart"
     private const val WINDOWS_UNINSTALL_KEY = "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\GitIA"
 }

@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -44,6 +45,7 @@ fun BottomInfoBar(
 
         if (newUpdate != null) {
             val installState by UpdateInstaller.state.collectAsState()
+            LaunchedEffect(newUpdate.appVersion) { UpdateInstaller.prefetch(newUpdate.appVersion) }
 
             SecondaryButton(
                 text = when (installState) {
@@ -52,7 +54,10 @@ fun BottomInfoBar(
                     UpdateInstaller.State.DONE -> stringResource(Res.string.bottom_info_bar_update_done)
                     UpdateInstaller.State.FAILED -> stringResource(Res.string.bottom_info_bar_update_failed)
                 },
-                onClick = { UpdateInstaller.install() },
+                onClick = {
+                    if (installState == UpdateInstaller.State.DONE) UpdateInstaller.restart()
+                    else UpdateInstaller.install(newUpdate.appVersion)
+                },
                 backgroundButton = MaterialTheme.colors.primary,
                 modifier = Modifier.padding(end = 16.dp)
             )
