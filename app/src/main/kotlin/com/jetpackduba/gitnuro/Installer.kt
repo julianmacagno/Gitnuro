@@ -65,18 +65,27 @@ object Installer {
      */
     fun spawnInstallFrom(jar: Path): Process {
         val command = mutableListOf(javaBin.toString(), "-jar", jar.toString(), "--install")
-        if (isWindows) command += listOf(AFTER_EXIT_ARG, ProcessHandle.current().pid().toString())
+        val builder = ProcessBuilder(command)
 
-        return ProcessBuilder(command).inheritIO().start()
+        if (isWindows) {
+            command += listOf(AFTER_EXIT_ARG, ProcessHandle.current().pid().toString())
+            // javaw has no console to inherit: a log next to the jar is the only trace if the install fails
+            builder.redirectErrorStream(true).redirectOutput(jar.resolveSibling("install.log").toFile())
+        } else {
+            builder.inheritIO()
+        }
+
+        return builder.start()
     }
 
     /**
-     * Opens the installed app, installed from [updateJar] by [spawnInstallFrom]; the caller exits right after.
-     * On Windows the app can't start before the pending install has replaced the jar, so it leaves a marker next to
-     * [updateJar] and that installer launches the app when it is done.
+     * Opens the installed app, installed from an update jar by [installer]; the caller exits right after.
+     * On Windows a pending install waits for the app to exit, and the app can't start before it has replaced the jar,
+     * so a marker next to [updateJar] makes that installer launch the app when it is done. If the installer is no
+     * longer running (it failed) there is nobody to read the marker, so the app is launched right away.
      */
-    fun restartInstalled(updateJar: Path) {
-        if (isWindows) updateJar.resolveSibling(RESTART_MARKER).createFile() else launchInstalled()
+    fun restartInstalled(updateJar: Path, installer: Process) {
+        if (isWindows && installer.isAlive) updateJar.resolveSibling(RESTART_MARKER).createFile() else launchInstalled()
     }
 
     private fun launchInstalled() {
@@ -263,7 +272,7 @@ object Installer {
                 Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING)
                 return
             } catch (e: IOException) {
-                if (!isWindows || ++attempt >= 120) throw e
+                if (!isWindows || ++attempt >= WINDOWS_MAX_MOVE_ATTEMPTS) throw e
                 Thread.sleep(500)
             }
         }
@@ -291,6 +300,8 @@ object Installer {
         check(exitCode == 0) { "${command.first()} failed with exit code $exitCode" }
     }
 
+    // 0.5 s each: up to an hour, in case another GitIA window keeps the jar open after this one exited
+    private const val WINDOWS_MAX_MOVE_ATTEMPTS = 7200
     private const val AFTER_EXIT_ARG = "--after-exit"
     private const val RESTART_MARKER = "restart"
     private const val WINDOWS_UNINSTALL_KEY = "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\GitIA"

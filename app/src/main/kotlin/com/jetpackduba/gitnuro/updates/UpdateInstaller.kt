@@ -35,7 +35,7 @@ object UpdateInstaller {
     private class Download(val version: String, val jar: Deferred<Path>)
 
     private var download: Download? = null
-    private var installedFrom: Path? = null
+    private var installedFrom: Pair<Path, Process>? = null
 
     /**
      * Downloads the jar of [version] once, into a private directory of the system temp folder (the OS cleans it, like
@@ -80,8 +80,8 @@ object UpdateInstaller {
             try {
                 val jar = prefetch(version).await()
 
-                installedFrom = jar
                 val process = Installer.spawnInstallFrom(jar)
+                installedFrom = jar to process
                 if (process.waitFor(10, TimeUnit.SECONDS)) check(process.exitValue() == 0) { "Installer failed" }
 
                 _state.value = State.DONE
@@ -94,7 +94,7 @@ object UpdateInstaller {
 
     /** Opens the installed (new) app and closes this one. */
     fun restart() {
-        installedFrom?.let(Installer::restartInstalled)
+        installedFrom?.let { (jar, installer) -> Installer.restartInstalled(jar, installer) }
         exitProcess(0)
     }
 }
