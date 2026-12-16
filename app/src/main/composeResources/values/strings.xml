@@ -464,6 +464,7 @@
     <string-array name="whats_new_2_4_fixed">
         <item>Credential helpers set up by the GitHub CLI (gh auth setup-git) no longer fail on Linux.</item>
         <item>The top bar buttons no longer overlap, and the central ones are centered in the window.</item>
+        <item>Branches beside the graph use all the room of their column, instead of cutting a long name beside a short one, and tags show too when they fit.</item>
     </string-array>
     <string-array name="whats_new_2_3_new">
         <item>Organize your tabs in repository groups.</item>

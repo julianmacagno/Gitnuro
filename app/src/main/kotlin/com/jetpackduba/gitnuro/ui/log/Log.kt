@@ -114,8 +114,10 @@ private const val REFS_MIN_WIDTH = 80
 private const val REFS_MAX_WIDTH = 360
 private const val REFS_MIN_SLACK = 40f
 
-// Space around the label text: chip padding, ref icon, text padding and the line that joins it with the node
-private const val REFS_CHIP_EXTRA_WIDTH = 60
+// Space around the label text: chip padding, ref icon and text padding
+private const val REFS_CHIP_EXTRA_WIDTH = 46
+// The line that joins the labels with the node, once per row
+private const val REFS_LINE_WIDTH = 14
 private const val REFS_REMOTE_ICON_WIDTH = 26
 private const val REFS_CURRENT_BRANCH_ICON_WIDTH = 18
 private const val REFS_COUNTER_WIDTH = 32
@@ -1131,7 +1133,7 @@ fun CommitMessage(
 
 /**
  * Tags and branches of a commit. [compact] shows the refs that fit the refs area of the graph column (the current
- * branch first, tags only when there are no branches) plus a "+N" counter for the rest. [flat] uses colored labels instead of bordered chips.
+ * branch first, then the other branches, then tags) plus a "+N" counter for the rest. [flat] uses colored labels instead of bordered chips.
  */
 @Composable
 fun CommitRefs(
@@ -1173,41 +1175,43 @@ fun CommitRefs(
         // Compact: the refs that fit, so widening the column shows more of them
         val fittingRefs = if (compact) {
             val widths = remember(sortedBranches, tags, currentBranch, style, density) {
-                if (sortedBranches.isNotEmpty()) {
-                    sortedBranches.map { (branch, trackingRemoteBranch) ->
-                        textMeasurer.refLabelWidth(branch.logName, style, density, trackingRemoteBranch != null, branch.isSameBranch(currentBranch))
-                    }
-                } else {
-                    tags.map { textMeasurer.refLabelWidth(it.simpleName, style, density) }
-                }
+                sortedBranches.map { (branch, trackingRemoteBranch) ->
+                    textMeasurer.refLabelWidth(branch.logName, style, density, trackingRemoteBranch != null, branch.isSameBranch(currentBranch))
+                } + tags.map { textMeasurer.refLabelWidth(it.simpleName, style, density) }
             }
-            fittingRefsCount(widths, maxWidth.value, hiddenAfter = if (sortedBranches.isNotEmpty()) tags.size else 0)
+            fittingRefsCount(widths, maxWidth.value - REFS_LINE_WIDTH)
         } else {
             Int.MAX_VALUE
         }
         val shownBranches = if (compact) sortedBranches.take(fittingRefs) else branchesGrouped
-        val shownTags = when {
-            !compact -> tags
-            shownBranches.isEmpty() -> tags.take(fittingRefs)
-            else -> emptyList()
-        }
+        val shownTags = if (compact) tags.take((fittingRefs - sortedBranches.size).coerceAtLeast(0)) else tags
         val hiddenRefs = tags.filterNot { it in shownTags }.map { it.simpleName } +
                 branchesGrouped.filterNot { it in shownBranches }.map { it.first.logName }
 
         Row(verticalAlignment = Alignment.CenterVertically) {
-            for (tag in shownTags) {
-                Box(modifier = Modifier.weight(1f, fill = false)) {
-                    TagChip(
-                        tag = tag,
-                        color = color,
-                        onCheckoutTag = { onCheckoutTag(tag) },
-                        onDeleteTag = { onDeleteTag(tag) },
-                    )
+            // Compact: the refs before the last one fit whole, so only the last one shrinks. Equal weights would cap
+            // every label to an equal share of the row, cutting a long name beside a short one.
+            val shrink = Modifier.weight(1f, fill = false)
+            val tagChips: @Composable () -> Unit = {
+                for ((i, tag) in shownTags.withIndex()) {
+                    Box(modifier = if (!compact || i == shownTags.lastIndex) shrink else Modifier) {
+                        TagChip(
+                            tag = tag,
+                            color = color,
+                            onCheckoutTag = { onCheckoutTag(tag) },
+                            onDeleteTag = { onDeleteTag(tag) },
+                        )
+                    }
                 }
             }
 
-            for ((branch, trackingRemoteBranch) in shownBranches) {
-                Box(modifier = Modifier.weight(1f, fill = false)) {
+            // Compact: branches first, as they come first when fitting
+            if (!compact) tagChips()
+
+            for ((i, branchPair) in shownBranches.withIndex()) {
+                val (branch, trackingRemoteBranch) = branchPair
+                val isLast = i == shownBranches.lastIndex && shownTags.isEmpty()
+                Box(modifier = if (!compact || isLast) shrink else Modifier) {
                     BranchChip(
                         branch = branch,
                         trackingRemoteBranch = trackingRemoteBranch,
@@ -1230,6 +1234,8 @@ fun CommitRefs(
                     )
                 }
             }
+
+            if (compact) tagChips()
 
             if (hiddenRefs.isNotEmpty()) {
                 InstantTooltip(
@@ -1280,7 +1286,7 @@ private fun rememberRefsWidth(logState: LogState): Float {
                 density = density,
                 trackingRemote = shownBranch?.second != null,
                 isCurrentBranch = shownBranch?.first?.isSameBranch(logState.currentBranch) == true,
-            ) + (if (branches.size + tags.size > 1) REFS_COUNTER_WIDTH else 0)
+            ) + REFS_LINE_WIDTH + (if (branches.size + tags.size > 1) REFS_COUNTER_WIDTH else 0)
 
             (shownBranch != null) to width
         }.partition { it.first }
@@ -1290,7 +1296,7 @@ private fun rememberRefsWidth(logState: LogState): Float {
 }
 
 /**
- * Width in dp of a ref label of [CommitRefs] in compact mode, with its icons and the line that joins it with the node.
+ * Width in dp of a ref label of [CommitRefs] in compact mode, with its icons.
  */
 private fun TextMeasurer.refLabelWidth(
     label: String,
@@ -1305,13 +1311,13 @@ private fun TextMeasurer.refLabelWidth(
 
 /**
  * How many labels of [widths] fit one after another in [available] dp, leaving room for the "+N" counter when some
- * are left out, [hiddenAfter] being refs that are never shown. The first one is always shown, ellipsized if needed.
+ * are left out. The first one is always shown, ellipsized if needed.
  */
-internal fun fittingRefsCount(widths: List<Float>, available: Float, hiddenAfter: Int): Int {
+internal fun fittingRefsCount(widths: List<Float>, available: Float): Int {
     var used = 0f
     for (i in widths.indices) {
         used += widths[i]
-        val hidden = widths.size - i - 1 + hiddenAfter
+        val hidden = widths.size - i - 1
         if (i > 0 && used + (if (hidden > 0) REFS_COUNTER_WIDTH else 0) > available) return i
     }
     return widths.size
