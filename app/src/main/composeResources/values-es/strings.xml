@@ -449,6 +449,7 @@
     <string-array name="whats_new_2_4_fixed">
         <item>Los credential helpers configurados por GitHub CLI (gh auth setup-git) ya no fallan en Linux.</item>
         <item>Los botones de la barra superior ya no se superponen, y los centrales quedan centrados en la ventana.</item>
+        <item>Las ramas al lado del grafo usan todo el ancho de su columna, en vez de cortar un nombre largo al lado de uno corto, y los tags también se muestran si entran.</item>
     </string-array>
     <string-array name="whats_new_2_3_new">
         <item>Organiza tus pestañas en grupos de repositorios.</item>
