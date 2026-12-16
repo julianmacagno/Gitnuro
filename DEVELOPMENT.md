@@ -77,16 +77,15 @@ never released.
 
 ## Releasing
 
-The app checks `latest.json` in this repository (`AppConstants.VERSION_CHECK_URL`) and shows an update notice when its
-`appCode` is greater than `AppConstants.APP_VERSION_CODE`. To release:
+The app asks the GitHub API for the latest published release (`AppConstants.LATEST_RELEASE_API_URL`; drafts and
+prereleases don't count) and shows an update notice when its tag (e.g. `v2.5`) is a higher version than
+`AppConstants.APP_VERSION`. Nothing needs to be published besides the release itself. To release:
 
 1. Bump `AppConstants.APP_VERSION` and `AppConstants.APP_VERSION_CODE` (always increase the code), and `projectVersion` in
    `app/build.gradle.kts`.
-2. Update `appVersion` and `appCode` in `latest.json` with the same values.
-3. Update the What's new of the release (see below).
-4. Merge to `main`, push the tag (`git tag v<version> && git push --tags`) and publish the draft release created by the
-   workflow. `latest.json` must reach `main` only after the release is published, otherwise users get a notice with
-   nothing to download.
+2. Update the What's new of the release (see below).
+3. Merge to `main`, push the tag (`git tag v<version> && git push --tags`) and publish the draft release created by the
+   workflow. Users get the notice only once the release is published.
 
 ### What's new
 

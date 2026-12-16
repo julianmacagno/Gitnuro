@@ -72,7 +72,7 @@
     <string name="bottom_info_bar_email_not_set">Email not set</string>
     <string name="bottom_info_bar_update_available">Install update %1$s</string>
     <string name="bottom_info_bar_update_installing">Installing update…</string>
-    <string name="bottom_info_bar_update_done">Update installed, restart to apply</string>
+    <string name="bottom_info_bar_update_done">Update installed, click to restart</string>
     <string name="bottom_info_bar_update_failed">Update failed, click to retry</string>
     <string name="bottom_info_bar_app_version">Version %1$s</string>
 

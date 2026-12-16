@@ -491,7 +491,7 @@
         <item>Un hook que falla vuelve a mostrar su nombre.</item>
     </string-array>
     <string name="bottom_info_bar_update_installing">Instalando la actualización…</string>
-    <string name="bottom_info_bar_update_done">Actualizado, reinicia GitIA</string>
+    <string name="bottom_info_bar_update_done">Actualizado, clic para reiniciar</string>
     <string name="bottom_info_bar_update_failed">Error al actualizar, clic para reintentar</string>
     <string name="status_entries_context_menu_delete_multiple_files">Eliminar %1$s archivos</string>
     <string name="settings_layout_diff_context_lines_title">Líneas de contexto del diff</string>
